@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<title>지관 산하의 사주 명당 찾기</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fortune-skeleton" content="입력">
+<!--
+  사주 명당 찾기·지역 궁합 입력형 미니앱 골격.
+  생년월일(생시는 선택)로 사주 여덟 글자를 뽑아 오행을 세고, 가장 모자란 오행(부족 오행)을 채울 지역 1·2·3순위를 고르거나(찾기),
+  지금 사는 곳·이사 갈 곳 한 곳과의 궁합을 판정한다(사는 곳·이사 갈 곳).
+  계산·자료 읽기·결과 두루마리·조사 헬퍼가 이미 들어 있다. 제목·문구·색·그림만 요청에 맞춘다.
+
+  ★★ 먼저 읽을 것 — 고치는 길은 셋뿐이다
+    1) 문구(결과 머리 head·판정 한 줄·궁합 근거·추천 이유·채우는 법·공유 버튼 글·개인정보 한 줄·꼬리말·캐릭터 이름)와 결과 그림은 CFG 객체만 바꾼다.
+       기본값은 기준 미니앱 원문이다. 결과 해설은 해요체, 산하 말풍선(대화 LINES·채우는 법)만 반말이다.
+       요청문이 따옴표로 문장을 주면 골격 문장을 지우지 않고 그 문장을 골격 문장 앞에 이어 붙인다(골격 문장 안에 글자 그대로 있으면 둔다).
+       개인정보 안내 문장이면 fine을 그 문장으로 대체한다(이어 붙이지 않는다). 꼬리말은 기준 미니앱에 없으니 요청문에 있어도 넣지 않는다.
+       판정 한 줄(gradeLine)과 추천 이유(why)는 고정이다. 요청문이 그 문장 자체를 글자로 줄 때만 바꾸고 CFG["asked"]의 같은 이름 칸을 true로 켠다.
+       켜지 않고 바꾸면 합치기가 「확인 실패」로 끝난다. 요청문이 내용만 설명하면(「궁합 판정 한 줄」·「추천 이유」) 골격 문장을 그대로 둔다.
+       결과 화면의 공유 칸(공유·다시 버튼, 알림 줄, 글 상자)과 공유 글·공유 순서에는 줄을 더하거나 고치지 않는다(합치기가 대조한다).
+       공유 지시와 개인정보 문구가 부딪쳐 보여도 화면에 줄을 더하지 않고 최종 답에 한 줄 알린다.
+    2) 결과 모양은 render()·compatHTML()·pickWhy()를 직접 고친다. 첫 화면은 #intro 안의 HTML을 직접 고친다.
+    3) 대화형 입력(말풍선·선택지 카드)은 맨 아래 대화형 자리(id가 chatInit인 script 요소, assets/명당-대화.js)가 맡는다. 폼형이면 그 줄을 지운다.
+       대사(LINES)를 바꾸려면 그 파일을 작업 폴더로 복사해 고치고 합칠 때 --chat <그 파일> 로 넘긴다(스킬 폴더의 파일은 고치지 않는다).
+    × 외부 스크립트·SDK·CDN을 불러오지 않는다. 요청문이 카카오 SDK를 말해도 공유는 share → 클립보드 → 글 상자 순서이고, 최종 답에 그 차이를 한 줄 적는다.
+    × 하지 않는 것: 결과 HTML이나 이 파일을 따로 만든 스크립트(채팅 스크립트·빌드 파이썬 따위)에서 문자열 바꾸기로 덧입히기, 골격 위에 화면을 새로 짜기,
+      계산 파일(assets/명당-계산.js) 고치기·그 함수와 상수를 이 파일에서 다시 정의하기,
+      .art·.layout·.intro-copy·#goBtn·.quote 규칙 더하거나 바꾸기. 합치기는 scripts/tojeong_merge.py 로만 하고, 뒤 명령은 && 로 잇는다.
+      합치기가 「확인 실패 — 납품 금지」를 찍으면 출력 파일은 만들어지지 않는다. 골격 줄로 되돌려 다시 합친다.
+
+  ★ 계산(사주·hashKey·fnv32·급과 정렬·궁합 점수·검산·CASES)은 이 파일에 없다. assets/명당-계산.js 가 합칠 때 계산 자리(id가 calc인 script 요소)에 들어간다.
+    해시 입력은 시드 + "|" + 시도 + 반각 공백 + 이름 (예: 1990-5-15|jin|인천 미추홀구, references/region-ohaeng/추천-규칙.md).
+    로드 때 baselineProblems()가 검산 상수와 전국 추천 한 번(hashKey를 거침)을 확인하고, 어긋나면 「기준 어긋남」을 띄우고 start()가 막힌다.
+    요청문과 계산이 갈리면 문서가 이긴다. 요청문 문장은 CFG·LINES에만 쓴다. 지역 오행 값은 regions.json 자리에서만 온다.
+
+  시작: 이 골격을 작업 폴더의 "<이름>.html"로 파일 복사하고 Read·Edit로 고친다.
+  끝: 자료 자리를 채워 한 파일을 만든다(토정비결과 같은 합치기 스크립트를 쓴다).
+    python3 scripts/tojeong_merge.py <이름>.html --out <이름>-완성.html [--img keyart=<세로 그림> --img keyartWide=<가로 그림>] [--chat <고친 대화 파일>]
+    --img 이름은 IMAGES 칸 이름이고 하이픈·밑줄·대소문자를 가리지 않는다(keyart-wide = keyartWide, result_wood = result-wood).
+    따옴표로 감싼 "@@경로@@" 자리를 따옴표까지 바꾼다. .json 은 파일 내용 그대로 들어간다. 그림을 주지 않으면 수묵 자리표시(SVG)로 보인다.
+
+  ★ 검증 계약 — 이름을 바꾸지 마세요. CASES의 입력을 칸에 넣고 #startBtn을 눌렀을 때의 결과로 확인합니다.
+    #intro 안의 입력 칸(name 속성) · #startBtn · #result · #restartBtn · #formError
+    window["__test"] = {kind:"입력", screen, resultId, error, cases, reset(), josa(), spread(), fromHash(해시 글)}
+    공유 해시 검사는 해시마다 새로 연 페이지(또는 reload 뒤)에서 보거나 window["__test"]["fromHash"]("b=s-1990-5-15-0-jin&r=busan")으로 본다.
+    같은 문서에서 주소 해시만 바꾸면 loadHash()가 다시 읽지 않아 앞 결과가 그대로 남는다.
+    resultId: 찾기는 "시도 이름 · 시도 이름 · 시도 이름"(밖에서 채운 곳은 이름 뒤 *), 궁합은 판정 글자(찰떡궁합·무던·삐걱삐걱)
+  ★ 폼 요소와 제출 이벤트를 쓰지 않는다. #startBtn은 type="button"이고 click과 입력 칸의 Enter로 start()를 부른다
+    (폼 제출이 막힌 미리보기 프레임에서도 결과로 넘어가게 하려는 것이다)
+  ★ 배치: 959px 이하는 그림 띠 → 입력 → 결과 한 줄. 960px 이상은 가로 그림이 화면 전체 배경(위쪽 기준, 고정)이고 인물은 왼쪽 빈 칸 가운데,
+    내용은 오른쪽 560px 칸이다(요청문의 「전체 배경 + 오른쪽 560px」와 같다). 390·1280·1440에서 잘리거나 겹치지 않게 짜 두었다.
+    .art·.layout·.intro-copy·#goBtn·.quote 규칙을 다시 쓰지 않는다(합치기가 대조한다). 바꿔도 되는 것은 색·글자·문구·구름 칸이다.
+
+  자리:
+    LUNAR        @@assets/토정비결-음력표.json@@ — 한국천문연구원 음력표(음력 생일 → 양력)
+    REGION_DATA  @@references/region-ohaeng/regions.json@@ — 지역 228곳의 오행
+    IMAGES       @@user:<이름>@@ — 사용자가 준 그림(keyart 세로, keyartWide 가로, result 결과 머리 그림 한 장,
+                 result-wood·fire·earth·metal·water 오행별 결과 그림, icon-calm·laugh·surprised·cautious 말풍선 얼굴,
+                 cloud-a·b·c 구름 조각, fig·fig-wide 인물층). 없으면 빈 글자
+    계산         @@assets/명당-계산.js@@ — 계산 자리(id가 calc인 script 요소). 사주·해시·추천·궁합·검산·CASES. 합칠 때 파일 내용이 그대로 들어가고,
+                 그 파일이 기준과 다르거나 HTML 쪽에서 그 함수·상수를 다시 정의하면 합치기가 실패한다
+    대화형       @@assets/명당-대화.js@@ — 대화형 자리(id가 chatInit인 script 요소). 합칠 때 파일 내용이 그대로 들어간다
+-->
+<style>
+  :root{
+    --hanji:#fbfaf7; --hanji2:#ecebe6; --paper:#ecebe6; --ink:#1f2026; --ink2:#5b5d65; --line:#dcd9d1;
+    --seal:#8c3b33; --rod:#2b2d33; --mist:#7f8796;
+    --wood:#3f8f6b; --fire:#c8503c; --earth:#c99a2e; --metal:#8e98a6; --water:#2d3f7a;
+    --good:#2f5d4a; --plain:#5b5d65; --care:#8c3b33;
+    --font:"AppleMyungjo","Nanum Myeongjo","Batang","Noto Serif KR",serif;
+    --font-ui:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    --r:16px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;
+    background:radial-gradient(120% 80% at 70% 10%,#f7f6f2 0%,#e9e8e3 55%,#dddcd6 100%);}
+  button,input,select{font:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:3px solid #5b6a8a;outline-offset:2px;}
+  [hidden]{display:none !important;}
+
+  /* ★ 배치 고정 — 좁은 화면: 그림 띠 위, 내용 아래 / 넓은 화면(960px 이상): 가로 그림이 화면 전체 배경(cover, 위쪽 기준)이고
+     인물 가운데가 왼쪽 빈 칸 가운데에 오며, 내용은 오른쪽 560px 칸(기준 미니앱 배치, 요청문의 「전체 배경 + 오른쪽 560px」와 같다).
+     이 블록과 .art·.layout·.page 규칙은 다시 쓰지 않는다 — 합치기 스크립트가 골격 그대로인지 대조한다 */
+  .layout{min-height:100vh;}
+  .art{position:relative;height:min(52vh,440px);overflow:hidden;background:linear-gradient(180deg,#f4f3ef,#e4e3dd);}
+  .art img,.art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;}
+  .art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,rgba(236,235,230,0),var(--paper));}
+  .page{position:relative;width:100%;max-width:560px;margin:-72px auto 0;padding:0 16px calc(40px + env(safe-area-inset-bottom));}
+  @media (min-width:960px){
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 560px;padding-right:max(24px,calc((100vw - 1400px) / 2));}
+    /* 가로 그림(16:10, 인물 가운데가 그림 폭의 29.73%)을 화면 전체에 깔고 인물 가운데를 왼쪽 빈 칸 가운데에 맞춘다.
+       그림 왼쪽 끝을 [화면 폭 − 그림 폭, 0] 안에 묶어 빈틈이 없고, 위쪽 기준이라 갓·깃털이 잘리지 않는다 */
+    .art{position:fixed;inset:0;z-index:0;height:100vh;}
+    .art img{object-position:clamp(calc(100vw - max(100vw, 160vh)), calc((100vw - 560px - max(24px, (100vw - 1400px) / 2)) / 2 - 0.2973 * max(100vw, 160vh)), 0px) top;}
+    .art::after{content:none;}
+    .page{grid-column:2;z-index:1;margin:0;max-width:none;padding:56px 0 56px;}
+  }
+
+  /* 첫 화면 글 — 좁은 화면은 가운데 정렬로 그림 띠 아래쪽에 겹치고(좌우 안쪽 24px), 넓은 화면은 오른쪽 560px 칸 안쪽 32px에서 왼쪽 정렬·버튼 폭 360px.
+     기준 미니앱 값이다. 1440에서 글 왼쪽 끝 x=888, 버튼 888~1248. 이 블록의 padding·margin·width·정렬을 다시 쓰지 않는다 */
+  .intro-copy{position:relative;padding:0 8px 22px;text-align:center;}
+  .eyebrow{margin:0 0 6px;font-size:14px;letter-spacing:.12em;color:var(--mist);}
+  h1{margin:0;font-size:clamp(34px,9.6vw,48px);line-height:1.18;font-weight:700;letter-spacing:-.01em;text-shadow:0 1px 14px rgba(255,255,255,.8);}
+  h1 .han{display:block;margin-bottom:8px;font-size:15px;font-weight:400;letter-spacing:.2em;color:var(--seal);}
+  .quote{margin:14px 0 22px;font-size:16px;color:var(--ink2);}
+  .quote::before{content:"「 ";color:var(--seal);} .quote::after{content:" 」";color:var(--seal);}
+  .fine{margin:14px 0 0;font-family:var(--font-ui);font-size:12.5px;color:#6b6d73;}
+  .panel{min-width:0;background:var(--hanji);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;box-shadow:0 8px 26px rgba(31,32,38,.08);}
+  .panel:focus{outline:none;}
+  .row{margin:0 0 14px;}
+  .row > .label{display:block;margin:0 0 6px;font-family:var(--font-ui);font-size:14px;font-weight:700;color:var(--ink);}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg label{flex:1 1 0;min-width:0;}
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg span{display:block;height:100%;text-align:center;padding:10px 6px;line-height:1.35;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:var(--font-ui);font-size:14px;}
+  .seg input:checked + span{border-color:var(--ink);background:var(--ink);color:var(--hanji);}
+  .seg input:focus-visible + span{outline:3px solid #5b6a8a;outline-offset:2px;}
+  .date{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px;}
+  .date label{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .lab{font-family:var(--font-ui);font-size:12px;color:var(--ink2);}
+  select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);}
+  .check{display:flex;align-items:center;gap:8px;margin-top:8px;font-family:var(--font-ui);font-size:14px;color:var(--ink2);}
+  .leap{margin-top:10px;font-size:15px;color:var(--ink);} .leap input{width:20px;height:20px;} .leap.off{color:#a59a88;}
+  .hint{margin:6px 0 0;font-family:var(--font-ui);font-size:12.5px;color:var(--ink2);}
+  .error{min-height:1.4em;margin:4px 0 10px;font-family:var(--font-ui);font-size:14px;color:var(--seal);}
+  /* 버튼 — 주 버튼은 먹 그라데이션, 폭은 칸 가득(넓은 화면 첫 화면만 360px) */
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 22px;border:1px solid var(--ink);border-radius:14px;
+    background:linear-gradient(180deg,#3a3c44,var(--ink));color:#f4f2ec;font-size:17px;font-weight:700;letter-spacing:.04em;box-shadow:0 6px 20px rgba(31,32,38,.22);
+    transition:background-color .15s,border-color .15s,box-shadow .15s,transform .12s cubic-bezier(.23,1,.32,1);}
+  .btn:hover{box-shadow:0 8px 24px rgba(31,32,38,.28);}
+  .btn:active:not(:disabled){transform:scale(.97);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:#c9c7c0;box-shadow:none;}
+  .btn.ghost:hover{background:rgba(31,32,38,.05);border-color:rgba(31,32,38,.45);}
+
+  /* 위 막대(결과·대화) — 원본: 3칸(40px 둥근 뒤로 · 가운데 점 + 이름 · 40px 빈칸), 종이색 #ecebe6 단색(흐림 없음), 아래 옅은 선.
+     좁은 화면은 화면 폭 가득, 960px 이상은 좌우 12px 들여 두루마리 종이 폭에 맞추고 아래 모서리만 16px 둥글게. 화면 위에 붙는다(sticky) */
+  .topbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:8px;min-height:56px;
+    margin:0 -16px 12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--paper);border-bottom:1px solid rgba(31,32,38,.08);}
+  .back{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(31,32,38,.2);background:rgba(255,255,255,.5);color:var(--ink);font-size:18px;line-height:1;
+    transition:background-color .15s,transform .12s cubic-bezier(.23,1,.32,1);}
+  .back::after{content:"";position:absolute;inset:-2px;}   /* 누를 자리 44px */
+  .back:hover{background:#fff;}
+  .back:active{transform:scale(.95);}
+  .top-name{margin:0;text-align:center;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--mist);vertical-align:middle;}
+  /* 좁은 화면에서 결과·대화(on-chat 은 대화형이 붙인다)를 볼 때는 위 그림 띠를 화면 전체 배경으로 바꾼다 — 키아트를 흐리게(blur 28px, 35%) 깔고
+     아래에 산 능선 두 겹을 둔다(기준 미니앱의 .page-bg). 그 위에 상단 바 → 결과 그림(화면 폭 가득, 4:3) → 두루마리(좌우 12px, 그림에 26px 겹침) 순이다 */
+  .art .ridges{display:none;}
+  @media (max-width:959px){
+    body.on-result .art,body.on-chat .art{position:fixed;inset:0;z-index:0;height:auto;background:none;}
+    body.on-result #artImg,body.on-result #artFallback,body.on-chat #artImg,body.on-chat #artFallback{inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);
+      object-position:50% 50%;filter:blur(28px);opacity:.35;transform:scale(1.08);}
+    body.on-result .art::after,body.on-chat .art::after{content:none;}
+    body.on-result .art .ridges,body.on-chat .art .ridges{display:block;inset:auto 0 0 0;height:34vh;}
+    body.on-result .page,body.on-chat .page{z-index:1;margin-top:0;}
+    body.on-result .res-art{margin:0 -16px;border-radius:0;}
+    body.on-result .scroll{margin:-26px -4px 0;}
+  }
+  @media (min-width:960px){
+    .intro-copy{padding:0 32px 28px;text-align:left;min-height:calc(100vh - 112px);display:flex;flex-direction:column;justify-content:center;}
+    .intro-copy > *{align-self:stretch;}
+    h1{font-size:52px;}
+    .intro-copy .btn,.fine{max-width:360px;}
+    body.on-result .page{padding-top:0;}
+    .topbar{margin:0 12px 16px;border-radius:0 0 16px 16px;}     /* 위 막대 폭 = 두루마리 종이 폭 */
+    body.on-result .res-art{margin:0 12px;border-radius:18px 18px 0 0;}
+    body.on-result .scroll{margin:8px 12px 0;}
+    body.on-result .res-art:not([hidden]) + .scroll{margin-top:-26px;}
+  }
+
+  /* 결과 두루마리 */
+  .scroll{position:relative;margin:8px 6px 0;background:var(--hanji);border-radius:18px;padding:20px 18px 22px;box-shadow:0 8px 26px rgba(31,32,38,.14);}
+  /* 두루마리 축: 원본 — 위쪽 하나만(좌우 4px 넘치게, 높이 10px), 먹빛보다 옅은 회보라(도포 색). 아래 축 없음 */
+  .scroll::before{content:"";position:absolute;left:-4px;right:-4px;top:-5px;height:10px;border-radius:5px;background:linear-gradient(180deg,#8f8c9a,#6a6775);}
+  .res-art{margin:0 0 -18px;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3;background:#e4e3dd;}
+  .res-art img{width:100%;height:100%;object-fit:cover;display:block;}
+  .res-eyebrow{margin:0;text-align:center;font-size:13px;color:var(--ink2);}
+  .res-eyebrow span{color:#8a7f6e;}
+  .res-title{margin:8px 0 14px;text-align:center;font-size:22px;line-height:1.4;}
+  .res-title strong{font-size:30px;}
+  .res-verdict{margin:4px 0 0;text-align:center;}
+  .res-need{margin:6px 0 0;text-align:center;font-size:15px;color:var(--ink2);}
+  .t-0{color:#3f7d5c;} .t-1{color:#b8483a;} .t-2{color:#a07a1f;} .t-3{color:#6c7383;} .t-4{color:#2c3f74;}
+  .res-title .t-0{color:var(--wood);} .res-title .t-1{color:var(--fire);} .res-title .t-2{color:#a87c16;} .res-title .t-3{color:#6b7583;} .res-title .t-4{color:var(--water);}
+  /* 판정: 색 바탕 낙관(合·平·愼)을 글자 앞에 둔다 */
+  .verdict{display:inline-flex;align-items:center;gap:10px;font-weight:700;line-height:1;}
+  .verdict .vd{font-size:44px;letter-spacing:.04em;}
+  .verdict .seal{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:6px;color:#fff;font-size:24px;transform:rotate(-6deg);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.08);}
+  .v-good{color:#2f6b4f;} .v-good .seal{background:#2f6b4f;}
+  .v-plain{color:#5f6168;} .v-plain .seal{background:#85878d;}
+  .v-care{color:#9a3b33;} .v-care .seal{background:#8c3b33;}
+  .blk{margin-top:16px;}
+  .blk h3{margin:0 0 8px;font-size:16px;color:#8a3a2c;border-left:4px solid #9a97ad;padding-left:8px;}
+  .blk h3 small{margin-left:4px;font-size:12.5px;font-weight:400;color:var(--ink2);}
+  .blk h4{margin:14px 0 6px;font-size:15px;}
+  .blk p{margin:0 0 6px;font-size:15.5px;}
+  /* 사주 기둥: 시주·일주·월주·연주 네 칸, 칸마다 천간·지지 두 타일(오행 색 바탕 + 한자 + 「음 · 오행」) */
+  .pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--hanji);}
+  .col{display:flex;flex-direction:column;gap:5px;min-width:0;text-align:center;}
+  .ph{font-family:var(--font-ui);font-size:12px;color:var(--ink2);}
+  .ch{display:flex;flex-direction:column;align-items:center;padding:6px 2px 4px;border-radius:10px;color:#fff;}
+  .ch b{font-size:26px;line-height:1.15;font-weight:400;}
+  .ch small{font-family:var(--font-ui);font-size:11.5px;opacity:.95;white-space:nowrap;}
+  .ch.none{background:#e4dccb;color:#8a7f6e;}
+  /* 오행 막대: 이름(+뜻) · 막대 · 개수 · 「보완」 꼬리표(부족 오행 줄에만) */
+  .bars{list-style:none;margin:0;padding:10px 12px;display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:14px;background:var(--hanji);}
+  .bars li{display:grid;grid-template-columns:50px minmax(0,1fr) 22px 34px;align-items:center;gap:8px;}
+  .bl{font-size:15px;font-weight:700;} .bl small{margin-left:3px;font-family:var(--font-ui);font-size:11px;font-weight:400;color:var(--ink2);}
+  .bt{height:12px;border-radius:6px;background:#e9dfca;overflow:hidden;}
+  .bf{display:block;height:100%;border-radius:6px;}
+  .bn{text-align:right;font-weight:700;}
+  .need-tag{padding:1px 6px;border-radius:999px;background:#9a3e2e;color:#fff;font-family:var(--font-ui);font-size:11px;font-style:normal;font-weight:700;text-align:center;}
+  /* 추천 카드 — 원본. 2·3순위는 한 단계 낮게(32px 테두리 원 번호, 이름 17px, 이유 14px 회색) */
+  .picks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .pick{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:#fbfaf7;border:1px solid #e2e0da;}
+  .rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--ink2);border:1px solid #c9c7c0;
+    font-size:15px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+  .rank small{display:none;}
+  .pk{min-width:0;}
+  .pk-name{margin:0 !important;font-size:17px !important;font-weight:700;line-height:1.4;}
+  .pick .pk-why{margin-top:2px !important;color:var(--ink2);font-size:14px !important;}
+  /* 1순위(.lead)는 화면의 주인공: 흰 바탕, 테두리 대신 인주색 옅은 링 + 그림자, 안쪽 20px, 인주색 「1순위」 표지(26px), 이름 30px, 이유 15.5px 먹색 */
+  .pick.lead{display:block;padding:20px 20px 18px;margin-bottom:8px;border:0;border-radius:16px;background:#fff;
+    box-shadow:0 0 0 1px rgba(140,59,51,.22),0 2px 4px rgba(31,32,38,.05),0 8px 24px rgba(31,32,38,.08);}
+  .pick.lead .rank{display:inline-flex;width:auto;height:26px;padding:0 10px;border:0;border-radius:6px;background:var(--seal);color:#fff;font-size:13px;gap:1px;margin-bottom:10px;}
+  .pick.lead .rank small{display:inline;font-size:13px;font-weight:700;}
+  .pick.lead .pk-name{font-size:30px !important;line-height:1.25;letter-spacing:-.01em;}
+  .pick.lead .sido{font-size:14px;vertical-align:6px;}
+  .pick.lead .pk-why{margin-top:10px !important;color:var(--ink);font-size:15.5px !important;line-height:1.7;}
+  .sido{font-family:var(--font-ui);font-size:13px;font-weight:400;color:var(--ink2);background:var(--hanji2);padding:1px 7px;border-radius:6px;vertical-align:2px;}
+  .out-tag{margin-left:6px;padding:1px 7px;border:1px solid #c9c7c0;border-radius:999px;font-family:var(--font-ui);font-size:12px;font-style:normal;font-weight:400;color:#6b6d73;vertical-align:2px;}
+  .pk-el{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px !important;}
+  .chip{font-family:var(--font-ui);font-size:12px;color:#fff;padding:1px 9px;border-radius:999px;}
+  .el-0{background:var(--wood);} .el-1{background:var(--fire);} .el-2{background:var(--earth);} .el-3{background:var(--metal);} .el-4{background:var(--water);}
+  .pk-why{font-size:14.5px !important;color:#3d3630;}
+  .data-notes{margin:8px 0 0;padding-left:18px;font-family:var(--font-ui);font-size:12.5px;color:var(--ink2);}
+  .small-picks .pick{padding:10px 12px;}
+  .small-picks .rank{width:30px;height:30px;font-size:15px;}
+  .bp-grade{margin-left:4px;font-size:15px;font-weight:700;}
+  /* 궁합 카드: 그 땅(시도 꼬리표 · 이름 · 오행 칩) → 판정 → 3칸 눈금(삐걱삐걱·무던·찰떡궁합) → 한 줄 → 오행마다 관계 */
+  .cp-card{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fbfaf7;}
+  .cp-place{margin:0 !important;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:18px !important;font-weight:700;}
+  .cp-place .pk-el{display:inline-flex;margin:0 !important;}
+  .cp-verdict{margin:12px 0 10px !important;} .cp-verdict .vd{font-size:36px;}
+  .cp-scale{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:4px 0 10px;padding:0;font-family:var(--font-ui);font-size:11.5px;text-align:center;color:#85878d;}
+  .cp-scale li{padding-top:3px;border-top:4px solid #e2e0da;}
+  .cp-scale li.on{border-top-color:var(--ink);color:var(--ink);font-weight:700;}
+  .cp-line{margin:0 0 6px !important;font-weight:700;}
+  .cp-why{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;}
+  #compat h4{margin:16px 0 6px;font-size:15px;}
+  /* 산하 말풍선(대화·「모자란 기운 채우는 법」) — 왼쪽 동그란 얼굴 46px + 한지색 말풍선(이름표 + 글). 대화형이 없어도 결과에서 쓴다 */
+  .msg{display:flex;gap:10px;align-items:flex-start;max-width:100%;}
+  .face{width:46px;height:46px;border-radius:50%;flex:none;object-fit:cover;border:2px solid #fff;background:#e8e6e0;box-shadow:0 1px 6px rgba(31,32,38,.18);
+    display:grid;place-items:center;color:var(--seal);font-size:18px;font-weight:700;}
+  .bubble{position:relative;background:var(--hanji);color:var(--ink);border-radius:4px 18px 18px 18px;padding:8px 14px 10px;max-width:calc(100% - 64px);
+    box-shadow:0 2px 10px rgba(31,32,38,.08);border:1px solid rgba(31,32,38,.06);}
+  .bubble p{margin:0;font-size:16px;}
+  .who{display:block;font-size:12px;font-weight:700;color:var(--mist);margin-bottom:2px;}
+  .fill-say .bubble{max-width:calc(100% - 56px);}
+  .fill-tips{margin:6px 0 4px;padding-left:0;list-style:none;font-size:15px;line-height:1.55;}
+  .fill-tips li{padding:4px 0;border-top:1px dashed #dcd9d1;}
+  .fill-tips li:first-child{border-top:0;}
+  .fill-tips b{margin-right:6px;font-size:13px;}
+  .blk p.fill-note{margin:2px 0 0;font-family:var(--font-ui);font-size:12.5px;color:#6b6d73;}
+  .small{font-family:var(--font-ui);font-size:13px !important;color:var(--ink2);}
+  .disclaimer{margin:14px 0 0;text-align:center;font-family:var(--font-ui);font-size:13px;color:var(--ink2);}
+  .disclaimer + .disclaimer{margin-top:4px;}
+  .how{margin-top:14px;border-top:1px dashed #c9c7c0;padding-top:10px;font-family:var(--font-ui);font-size:13.5px;color:var(--ink2);}
+  .credit{margin:18px 0 0;text-align:center;font-family:var(--font-ui);font-size:12px;color:#8a8c92;}
+  .baseline-alert{margin:0 0 12px;padding:10px 12px;border:2px solid var(--seal);border-radius:12px;background:#fff;color:var(--seal);font-family:var(--font-ui);font-size:14px;font-weight:700;}
+  .how summary{cursor:pointer;font-weight:700;color:var(--seal);min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;border-radius:8px;}
+  .how summary::-webkit-details-marker{display:none;}
+  .how summary::before{content:"▸";transition:transform .15s cubic-bezier(.23,1,.32,1);}
+  .how[open] summary::before{transform:rotate(90deg);}
+  .how summary:hover{color:#6e2c22;}
+  .how ul{padding-left:18px;margin:6px 0 0;}
+  .how li{margin-bottom:4px;}
+  /* 공유·다시: 원본 — 가운데 정렬, 각 232×44px(15px 글자, 12px 둥글게). 공유는 카카오 노랑 #fee500·글자 #191919·18px 말풍선 아이콘,
+     다시는 테두리만. 라벨은 CFG["shareLabel"]. 외부 SDK는 부르지 않는다(공유 순서는 아래 share → 클립보드 → 글 상자) */
+  .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;}
+  .actions .btn{flex:0 0 232px;width:232px;min-height:44px;padding:0 18px;font-size:15px;border-radius:12px;letter-spacing:0;}
+  .actions .kakao{gap:6px;background:#fee500;color:#191919;border:1px solid #fee500;box-shadow:none;}
+  .actions .kakao:hover{background:#f5dc00;border-color:#f5dc00;box-shadow:none;}
+  .actions .ghost{color:var(--ink);border-color:#c9c7c0;}
+  .kakao-ic{width:18px;height:18px;flex:none;}
+  .share-msg{min-height:1.4em;margin:10px 0 0;font-family:var(--font-ui);font-size:14px;color:var(--ink2);text-align:center;}
+  .share-wrap{margin-top:8px;}
+  .share-wrap label{display:block;margin-bottom:6px;font-family:var(--font-ui);font-size:13px;color:#6b6d73;}
+  .share-box{width:100%;min-height:120px;padding:12px;border:1px solid #c9c7c0;border-radius:12px;background:#fbfaf7;color:var(--ink);font:inherit;font-size:14px;line-height:1.5;resize:vertical;}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:30;max-width:min(92vw,420px);margin:0;padding:10px 16px;border-radius:999px;
+    background:rgba(31,32,38,.92);color:#f4f2ec;font-family:var(--font-ui);font-size:14px;text-align:center;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="art" aria-hidden="true">
+    <!-- 수묵 자리표시: IMAGES 의 keyart(세로)·keyartWide(가로) 그림이 있으면 그 그림으로 바뀐다 -->
+    <svg id="artFallback" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f5f1"/><stop offset="1" stop-color="#dcdbd4"/></linearGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <rect width="600" height="900" fill="url(#sky)"/>
+      <circle cx="400" cy="210" r="96" fill="#fbfaf7" stroke="#d8d6ce" stroke-width="2"/>
+      <path d="M0 520 L90 400 L160 460 L250 330 L340 450 L420 380 L520 470 L600 420 L600 900 L0 900Z" fill="#9aa0a6" opacity=".45" filter="url(#blur)"/>
+      <path d="M0 610 L70 540 L150 590 L230 500 L320 600 L410 540 L500 610 L600 560 L600 900 L0 900Z" fill="#5f646c" opacity=".55" filter="url(#blur)"/>
+      <path d="M0 720 L110 650 L210 700 L300 640 L400 720 L520 670 L600 700 L600 900 L0 900Z" fill="#2b2d33" opacity=".7"/>
+      <path d="M0 790 C150 770 450 810 600 785 L600 900 L0 900Z" fill="#ecebe6"/>
+    </svg>
+    <img id="artImg" alt="" hidden>
+    <!-- 산 능선 두 겹: 좁은 화면의 결과·대화 배경에서만 보인다 -->
+    <svg class="ridges" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 300 C160 220 260 250 380 190 C520 120 600 210 720 170 C860 120 960 230 1100 180 C1240 130 1340 200 1440 170 L1440 420 L0 420Z" fill="#c9cbcf" opacity=".45"/><path d="M0 350 C200 290 300 330 460 280 C620 230 700 320 860 290 C1020 260 1120 330 1280 300 C1360 285 1400 300 1440 290 L1440 420 L0 420Z" fill="#bfc1c6" opacity=".5"/></svg>
+  </div>
+
+  <main class="page">
+    <!-- 첫 화면 + 입력 -->
+    <section id="intro" data-screen="intro">
+      <!-- 첫 화면 글: 작은 머리(주제) → 한자 한 줄 + 제목 두 줄 → 「 」 한 줄 → 찾아가기 버튼(입력 판으로 내려감) → 안내 한 줄.
+           캐릭터 이름(지관 산하)을 바꾸면 <title>·제목·버튼·상단 바 이름(#scrollName)을 함께 바꾼다 -->
+      <div class="intro-copy">
+        <p class="eyebrow">사주 오행 × 팔도 명당</p>
+        <h1 id="appTitle"><span class="han" lang="zh">四柱 明堂</span>지관 산하의<br>사주 명당 찾기</h1>
+        <p class="quote">네 사주에 모자란 기운, 땅으로 채워 줄게</p>
+        <button type="button" class="btn" id="goBtn">지관 산하 찾아가기</button>
+        <p class="fine" id="fineLine">생년월일은 이 화면 안에서만 계산하고 어디로도 보내지 않아요.</p>
+        <!-- 위 한 줄은 CFG["fine"]이 채운다. 문구를 바꿀 때는 CFG만 바꾼다 -->
+      </div>
+      <p class="baseline-alert" id="baselineAlert" role="alert" hidden></p>
+      <div class="panel" id="formPanel" tabindex="-1">
+        <div class="row" id="modeRow">
+          <span class="label" id="modeLabel">무엇을 볼까요</span>
+          <div class="seg" role="radiogroup" aria-labelledby="modeLabel">
+            <label><input type="radio" name="mode" value="find" checked><span>나와 맞는 곳 찾기</span></label>
+            <label><input type="radio" name="mode" value="live"><span>지금 사는 곳 궁합</span></label>
+            <label><input type="radio" name="mode" value="move"><span>이사 갈 곳 궁합</span></label>
+          </div>
+        </div>
+        <div class="row" id="dateRow">
+          <span class="label" id="birthLabel">생년월일</span>
+          <div class="seg" role="radiogroup" aria-label="양력·음력" style="margin-bottom:6px">
+            <label><input type="radio" name="cal" value="solar" checked><span>양력</span></label>
+            <label><input type="radio" name="cal" value="lunar"><span>음력</span></label>
+          </div>
+          <div class="date" aria-labelledby="birthLabel">
+            <label><span class="lab">해</span><select name="year" aria-label="태어난 해"></select></label>
+            <label><span class="lab">달</span><select name="month" aria-label="태어난 달"></select></label>
+            <label><span class="lab">날</span><select name="day" aria-label="태어난 날"></select></label>
+          </div>
+          <!-- 윤달 칸은 늘 보이고, 음력이고 그해 그 달에 윤달이 있을 때만 켜진다(꺼진 동안 옅은 색) -->
+          <label class="check leap off" id="leapBox"><input type="checkbox" name="leap" disabled> 윤달이에요</label>
+        </div>
+        <div class="row" id="hourRow">
+          <label class="label" for="hourSel">태어난 시</label>
+          <select name="hour" id="hourSel"></select>
+          <p class="hint">23~24시는 「밤 자시」예요. 다음 날의 일주로 봐요.</p>
+        </div>
+        <div class="row" id="sidoRow">
+          <label class="label" for="sidoSel" id="sidoLabel">마음에 둔 시도</label>
+          <select name="sido" id="sidoSel"></select>
+        </div>
+        <div class="row" id="placeRow" hidden>
+          <label class="label" for="placeSel">시군구</label>
+          <select name="place" id="placeSel"></select>
+        </div>
+        <p class="error" id="formError" role="alert"></p>
+        <button type="button" class="btn" id="startBtn">명당 찾기</button>
+      </div>
+    </section>
+
+    <!-- 결과 두루마리 -->
+    <section id="result" data-screen="result" hidden aria-live="polite">
+      <!-- 상단 바: 뒤로(첫 화면으로, 입력값은 그대로) · 「캐릭터 이름 + 의 명당 두루마리」 · 오른쪽 빈 칸 -->
+      <div class="topbar">
+        <button type="button" class="back" id="backBtn" aria-label="처음으로">←</button>
+        <p class="top-name"><span class="dot" aria-hidden="true"></span><span id="scrollName">산하의 명당 두루마리</span></p>
+        <span aria-hidden="true"></span>
+      </div>
+      <div class="res-art" id="resArt" hidden><img id="resArtImg" alt=""></div>
+      <article class="scroll" id="scroll">
+        <div id="scrollBody"></div>
+        <div class="actions">
+          <button type="button" class="btn kakao" id="shareBtn"><svg class="kakao-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.2-2.8c.5.1 1 .1 1.5.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span id="shareLabel">카카오톡으로 공유하기</span></button>
+          <button type="button" class="btn ghost" id="restartBtn">다른 생년월일 넣기</button>
+        </div>
+        <p class="share-msg" id="shareMsg" role="status" aria-live="polite"></p>
+        <div class="share-wrap" id="shareWrap" hidden><label for="shareBox">아래 글을 눌러 모두 고른 뒤 복사해 주세요</label>
+          <textarea class="share-box" id="shareBox" readonly hidden rows="7"></textarea></div>
+      </article>
+    </section>
+    <p class="credit" id="credit" hidden></p>
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </main>
+</div>
+
+<script>
+/* ===================== 자료 자리 — 합칠 때 채워진다 ===================== */
+const LUNAR = "@@assets/토정비결-음력표.json@@";
+const REGION_DATA = "@@references/region-ohaeng/regions.json@@";
+const IMAGES = {
+  keyart: "@@user:keyart@@",
+  keyartWide: "@@user:keyartWide@@",
+  result: "@@user:result@@",
+  "result-wood": "@@user:result-wood@@", "result-fire": "@@user:result-fire@@", "result-earth": "@@user:result-earth@@",
+  "result-metal": "@@user:result-metal@@", "result-water": "@@user:result-water@@",
+  "icon-calm": "@@user:icon-calm@@", "icon-laugh": "@@user:icon-laugh@@", "icon-surprised": "@@user:icon-surprised@@", "icon-cautious": "@@user:icon-cautious@@",
+  "cloud-a": "@@user:cloud-a@@", "cloud-b": "@@user:cloud-b@@", "cloud-c": "@@user:cloud-c@@",
+  fig: "@@user:fig@@", "fig-wide": "@@user:fig-wide@@",
+};
+</script>
+<script id="calc">
+"@@assets/명당-계산.js@@";
+</script>
+<script>
+/* ===================== 화면 ===================== */
+const $ = id => document.getElementById(id);
+const intro = $("intro"), result = $("result");
+const field = name => intro.querySelector(`[name="${name}"]`);
+const YEAR_TO = new Date().getFullYear();
+let screen = "intro", current = null, lastError = "";
+const REGIONS = (typeof REGION_DATA === "object" && REGION_DATA.regions) ? REGION_DATA.regions : [];
+const SIDO_ORDER = (typeof REGION_DATA === "object" && REGION_DATA.sido_order) ? REGION_DATA.sido_order : [];
+// 오행별 땅의 성격(자료 3의 지형·성향 키워드). land·key·person·lack 네 칸이 이유·보완할 오행 문장에 들어간다
+const EL_LAND = [
+  {land: "울창한 산림이 뻗은 동쪽 산줄기", key: "생명력·성장·시작", person: "진취적이고 의리가 있는", lack: "새로 시작하고 뻗어 나갈 힘"},
+  {land: "따뜻한 남쪽", key: "열정·표현력·추진력", person: "화려하고 사람들과 잘 어울리는", lack: "나를 드러내고 밀고 나갈 불씨"},
+  {land: "사방을 잇는 한반도 한가운데", key: "포용·중재·안정·신뢰", person: "너그럽고 믿음직한", lack: "흔들리지 않는 중심과 안정"},
+  {land: "너른 평야와 곡창", key: "결실·수확·실리", person: "맺고 끊음이 분명한", lack: "마무리하고 거두는 결단"},
+  {land: "큰 강과 서해가 닿는 북쪽", key: "지혜·흐름·유연함", person: "유연하고 배우기를 즐기는", lack: "막힘없이 흐르는 지혜와 여유"},
+];
+const EL_NAME = ["나무", "불", "흙", "쇠", "물"];          // 오행 막대 이름 옆 작은 뜻
+/* ===================== CFG — 문구·그림은 여기만 바꾼다 =====================
+   기본값은 기준 미니앱 원문이다. 말투: 결과 해설(머리·보완 오행 설명·동점 규칙·추천 이유·궁합 판정 한 줄과 근거·면책)은 해요체,
+   산하 말풍선(대화 LINES·「모자란 기운 채우는 법」 fill)만 반말이다. 요청문이 따옴표로 문장을 주면 골격 문장을 지우지 않고 그 문장을 골격 문장 앞에 이어 붙인다
+   (요청문 문장이 골격 문장 안에 글자 그대로 있으면 붙이지 않는다). render()·첫 화면 HTML을 다른 스크립트에서 문자열 바꾸기로 덧입히지 않는다.
+   낱말 뒤에 붙는 말(은/는·이/가·을/를·과/와·이랑/랑·으로/로·이야/야·이에요/예요)은 손으로 쓰지 않고 josa(낱말, "과")처럼 붙인다.
+   head: 결과 머리. 찾기 「채워야 할 기운은 / 수(水)예요」(needEnd 는 josa 로 붙어 이에요/예요), 궁합 「지금 사는 마포구와 나의 궁합은」(with 는 josa 로 붙어 과/와)
+     + 판정 + 「채워야 할 기운은 수(水)예요」. 요청문이 다른 머리를 주면 이 칸 넷만 바꾼다(예: need "너한테 필요한 기운은", needEnd "이야", with "이랑", compat "너의 궁합은").
+   gradeLine: 궁합 카드의 판정 한 줄(지금 사는 곳 live / 이사 갈 곳 move × 찰떡궁합 good·무던 plain·삐걱삐걱 care). ★ 고정 — 아래 asked 참고.
+   why: 추천 이유(1·2·3순위). ★ 고정 — 아래 asked 참고. 「~라고 해서」·「~다고 해요」 꼴의 전언이고 감탄·효과 단정·꼬리말이 없어 이미 기준을 지킨다.
+   asked: gradeLine·why를 요청문 문장으로 바꿨다는 표시. 요청문이 그 문장 자체를 글자로 줬을 때만 그 칸을 true로 켜고 문장을 바꾼다(최종 답에 한 줄 적는다).
+     false인데 gradeLine·why가 골격과 다르면 합치기가 「확인 실패」로 끝난다. 요청문이 내용만 설명하면 둘 다 false로 두고 문장도 그대로 둔다.
+   rel·tie·whyMore·outside·short·best: 궁합 근거, 동점 규칙, 함께 품은 오행 덧붙임, 시도 밖 머리, 시도 안이 모자랄 때 한 줄, 이미 가장 잘 맞을 때.
+   fill: 「모자란 기운 채우는 법」 산하 말풍선(반말). 오행별 색·방향·음식·습관 표(tips), 판정별 머리말(head, 궁합 갈래), 첫 줄(intro), 단정하지 않는 끝 줄(note).
+   shareLabel: 공유 버튼 글(요청문 [카카오톡으로 공유하기]). 버튼은 카카오 노랑이지만 외부 SDK를 부르지 않는다 — 공유는 share → 클립보드 → 글 상자 순서다.
+   fine: 첫 화면 버튼 아래 개인정보 한 줄. 요청문이 개인정보 안내 문장을 주면 fine을 그 문장으로 바꾼다(골격 문장에 이어 붙이지 않는다).
+   footer: 화면 맨 아래 작은 꼬리말(빈 글자면 숨김). 기준 미니앱에는 꼬리말이 없으니 요청문에 꼬리말이 있어도 빈 글자로 둔다.
+   cloud: 구름 3조각(da·db·dc)이 화면을 한 번 지나가는 초. narrow 좁은 화면, wide 960px 이상. 46~88초 밖은 그 끝으로 맞춘다(대화형 파일이 읽는다).
+   cloudOpacity: 구름 da·db·dc 불투명도의 위 끝(아래 끝은 그 0.6배, 7~13초 주기). 원본 값(narrow [1, 0.9, 1], wide [0.85, 0.75, 0.9])을 그대로 둔다. 요청문의 60~100%는 이 값으로 이미 충족되니 바꾸지 않는다.
+   dateMin: 받는 생일의 첫날(끝은 오늘). start()와 대화형 생일 카드가 범위 밖 날을 막는다.
+   resultArt: 보완 오행(목·화·토·금·수 순)마다 결과 머리 그림. 비었으면 IMAGES["result"] 한 장을 쓴다 */
+const CFG = {
+  guide: "산하",                                         // 캐릭터 이름(말풍선 이름표)
+  guideFull: "지관 산하",                                 // 대화 화면 위 막대 이름
+  fine: "생년월일은 이 화면 안에서만 계산하고 어디로도 보내지 않아요.",
+  footer: "",
+  cloud: {narrow: [54, 80, 46], wide: [62, 88, 46]},        // 구름 da·db·dc 한 번 지나가는 초(46~88)
+  cloudOpacity: {narrow: [1, 0.9, 1], wide: [0.85, 0.75, 0.9]},
+  dateMin: "1940-01-01",                                 // 받는 생일의 첫날(양력). 끝은 오늘. 해 메뉴도 이 해부터
+  head: {need: "채워야 할 기운은", needEnd: "이에요", with: "과", compat: "나의 궁합은"},
+  shareLabel: "카카오톡으로 공유하기",
+  asked: {gradeLine: false, why: false},                 // 요청문이 그 문장 자체를 글자로 줬을 때만 true. false면 아래 gradeLine·why는 골격 그대로여야 합쳐진다
+  gradeLine: {
+    live: {good: "지금 터와 찰떡궁합이에요. 굳이 옮길 이유가 없어요.", plain: "무난한 터예요. 생활에서 모자란 기운을 조금 보태면 좋아요.",
+      care: "모자란 기운이 채워지기 어려운 터라, 생활에서 그 기운을 꼭 챙겨 주세요."},
+    move: {good: "잘 고르셨어요. 그 땅과 찰떡궁합이에요.", plain: "무난한 터예요. 들어가 살면서 모자란 기운을 보태면 돼요.",
+      care: "이사 전에 한 번 더 살펴보세요. 아래에 더 잘 맞는 곳도 있어요."},
+  },
+  // 궁합 근거 — 그 땅의 오행 하나마다 한 줄. a = {E: "수(水)" 꼴, T: 부족 오행 한 글자, n: 그 오행 개수}
+  rel: {
+    need: a => `${a["E"]} 기운은 모자란 바로 그 기운이라 가장 반가워요.`,
+    feed: a => `${a["E"]} 기운은 모자란 ${a["T"]} 기운을 낳아 주니(상생) 든든한 뒷배예요.`,
+    plain: a => `${a["E"]} 기운은 사주와 부딪치지도 크게 돕지도 않는 무난한 기운이에요.`,
+    much: a => `${a["E"]} 기운은 사주에 이미 ${a["n"]}개로 가장 많은 기운이라, 더해지면 한쪽으로 기울 수 있어요.`,
+    clash: a => `${a["E"]} 기운은 모자란 ${a["T"]} 기운을 누르는(상극) 기운이라 조심하는 게 좋아요.`,
+  },
+  // 동점 규칙 한 줄. a = {T: 보완 오행, others: 같이 적은 오행들(「·」로 이음), day: 일간 오행, gen: 일간을 낳는 오행}
+  tie: a => `${josa(a["T"], "과")} ${a["others"]} 기운이 똑같이 적어요. 일간(태어난 날의 천간)이 ${a["day"]} 기운이라, ` +
+    `${a["gen"]} 기운부터 상생 순서(목→화→토→금→수)로 세어 먼저 오는 ${a["T"]} 기운을 보완 오행으로 잡았어요.`,
+  // 추천 이유 1·2·3순위. a = {name, sido, E: "수(水)", T: "수", land, key, key1(key 의 첫 낱말), person, lack} (EL_LAND 낱말)
+  why: [
+    a => `${josa(a["name"], "은")} ${a["E"]} 기운으로 분류되는 땅이에요. ${a["land"]}의 기운을 닮아 ${josa(a["key"], "을")} 북돋운다고 해서 가장 먼저 추천해요.`,
+    a => `${a["sido"]}의 ${a["name"]}도 ${a["T"]} 땅이에요. ${a["person"]} 기운이 흐르는 곳이라, 모자란 ${josa(a["lack"], "을")} 채우기 좋아요.`,
+    a => `${a["name"]} 역시 ${a["T"]} 기운이 깃든 곳이에요. 오래 머물지 않고 다녀오기만 해도 ${a["key1"]}의 기운을 얻어 온다고 해요.`,
+  ],
+  // 다른 오행을 함께 품은 땅의 덧붙임. a = {O: 그 오행 한 글자, n: 사주의 그 오행 개수}
+  whyMore: {
+    second: a => `게다가 ${a["O"]} 기운도 함께 품었는데, 사주에서 두 번째로 모자란 기운이라 한 번에 둘을 채우는 셈이에요.`,
+    none: a => `${a["O"]} 기운도 함께 품었는데, 사주에 없는 기운이라 덤으로 얻는 셈이에요.`,
+    other: a => `${a["O"]} 기운도 함께 품은 땅인데, 사주에 ${josa(a["O"], "은")} ${a["n"]}개라 넘치지 않아요.`,
+  },
+  outside: a => `${a["sido"]} 밖에서 고른 곳이에요. `,
+  // 마음에 둔 시도 안에서 3곳이 안 될 때 결과의 한 줄(해요체). a = {sido, T, n}. 대화의 산하 한 줄(반말)은 대화형 LINES["short"]
+  short: {
+    none: a => `${a["sido"]}에는 ${a["T"]} 기운을 품은 땅이 없어요. 대신 다른 시도에서 세 곳을 골랐어요.`,
+    few: a => `${a["sido"]}에서 ${a["T"]} 기운을 품은 땅은 ${a["n"]}곳뿐이에요. 모자란 자리는 다른 시도에서 채웠어요.`,
+  },
+  best: "이미 가장 잘 맞는 터예요. 팔도를 다 뒤져도 이보다 나은 곳은 없어요.",
+  // 「모자란 기운 채우는 법」 — 산하 말풍선(웃음 얼굴, 반말). 가장 모자란 오행의 색·음식·습관 3줄, 두 번째로 모자란 오행이 사주에 없거나 개수가 같으면
+  // 가장 모자란 오행 색·음식 + 두 번째 오행 습관. 궁합 갈래는 판정별 head 가 첫 줄 앞에 붙는다
+  fill: {
+    title: "모자란 기운 채우는 법",
+    tips: [
+      {color: "초록이나 푸른빛 옷·소품을 하나 걸쳐 봐", dir: "동쪽 창을 열고 아침 볕을 들여 봐", food: "푸른 잎채소나 새콤한 과일을 식탁에 자주 올려 봐", habit: "아침 산책을 하거나 화분 하나 키워 보는 것도 괜찮아"},
+      {color: "빨강·주황 포인트를 한두 군데 줘 봐", dir: "남쪽으로 밝게 트인 자리에 앉아 봐", food: "토마토·대추처럼 붉은 음식이나 따뜻한 차를 곁들여 봐", habit: "낮에 햇볕 좀 쬐고, 집 안을 환하게 밝혀 둬"},
+      {color: "황토색·베이지 계열로 차분하게 맞춰 봐", dir: "집 한가운데를 늘 깔끔하게 정돈해 둬", food: "고구마·호박·잡곡처럼 누런 곡식을 챙겨 봐", habit: "끼니를 제때 챙기고, 흙으로 빚은 그릇을 써 봐"},
+      {color: "흰색·은색 소품으로 깔끔한 느낌을 내 봐", dir: "서쪽 자리를 비우고 깔끔하게 둬", food: "무·배·도라지처럼 하얀 음식을 곁들여 봐", habit: "물건을 정리하고, 쇠붙이 소품 하나 두는 것도 괜찮아"},
+      {color: "검정·남색 옷이나 소품을 골라 봐", dir: "북쪽 자리를 조용하게 둬", food: "검은콩·미역·김 같은 검은 음식을 챙겨 봐", habit: "물가를 걷거나 물을 넉넉히 마셔 봐"},
+    ],
+    label: {color: "색", dir: "방향", food: "음식", habit: "습관"},
+    head: {good: "지금처럼 지내면서 이렇게 더하면 좋아", plain: "생활에서 조금씩 보태 봐", care: "이것만은 꼭 챙겨"},
+    intro: a => `모자란 ${a["T"]} 기운, 생활에서 이렇게 채워 봐` + (a["T2"] ? `. ${a["T2"]} 기운도 적으니까 같이 챙기고.` : "."),
+    note: "꼭 효과가 있다는 건 아니고, 기분 전환 삼아 해 보면 좋다는 거야.",
+  },
+  resultArt: [IMAGES["result-wood"], IMAGES["result-fire"], IMAGES["result-earth"], IMAGES["result-metal"], IMAGES["result-water"]],
+};
+const GRADE_LINE = CFG["gradeLine"];
+// 낱말 뒤에 붙는 말만(받침에 맞춰): tail("수(水)", "이에요") → "예요"
+function tail(word, kind){ return josa(word, kind).slice(String(word).length); }
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c])); }
+function fillSelect(sel, items){ sel.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+function range(a, b, suffix){ const o = []; for(let i = a; i <= b; i++) o.push([String(i), i + suffix]); return o; }
+function radio(name){ const c = intro.querySelector(`[name="${name}"]:checked`); return c ? c.value : ""; }
+function setRadio(name, v){ for(const e of intro.querySelectorAll(`[name="${name}"]`)) e.checked = e.value === String(v); }
+
+function show(name){
+  screen = name;
+  intro.hidden = name !== "intro";
+  result.hidden = name !== "result";
+  document.body.classList.toggle("on-result", name === "result");
+  window.scrollTo(0, 0);
+}
+function updateForm(){
+  const mode = radio("mode");
+  $("placeRow").hidden = mode === "find";
+  $("sidoLabel").textContent = mode === "find" ? "마음에 둔 시도" : (mode === "live" ? "지금 사는 시도" : "이사 갈 시도");
+  const first = mode === "find" ? [["", "특별히 원하는 지역 없음(전국)"]] : [["", "시도를 골라 주세요"]];
+  const keep = field("sido").value;
+  fillSelect(field("sido"), first.concat(SIDO_ORDER.map(s => [s, s])));
+  field("sido").value = SIDO_ORDER.includes(keep) ? keep : "";
+  updatePlaces();
+  $("startBtn").textContent = mode === "find" ? "명당 찾기" : "궁합 보기";
+}
+function updatePlaces(){
+  const sido = field("sido").value;
+  const keep = field("place").value;
+  const names = REGIONS.filter(r => r.sido === sido).map(r => r.name);
+  fillSelect(field("place"), [["", sido ? "시군구를 골라 주세요" : "시도를 먼저 골라 주세요"]].concat(names.map(n => [n, n])));
+  field("place").value = names.includes(keep) ? keep : "";
+}
+function updateLeapBox(){
+  const show = radio("cal") === "lunar" && hasLeapMonth(+field("year").value, +field("month").value);
+  field("leap").disabled = !show;
+  $("leapBox").classList.toggle("off", !show);
+  if(!show) field("leap").checked = false;
+}
+function readInput(){
+  return {mode: radio("mode"), cal: radio("cal"), year: +field("year").value, month: +field("month").value, day: +field("day").value,
+    leap: field("leap").checked, hour: field("hour").value, sido: field("sido").value, place: field("place").value};
+}
+function fail(msg){ lastError = msg; $("formError").textContent = msg; return null; }
+
+/* 화면 넘기기 자리 — 대화형(assets/명당-대화.js)이 이 넷을 바꿔 끼운다. 골격 단추 처리기는 늘 FLOW를 부른다 */
+const FLOW = {
+  enter(){                                         // #goBtn: 입력 판으로 내려간다
+    const panel = $("formPanel");
+    panel.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    panel.focus({preventScroll: true});
+  },
+  toResult(res){ show("result"); },                // start()가 결과를 그린 뒤
+  back(){ reset(); },                              // 결과 상단 바 ←
+  restart(){ reset(); },                           // #restartBtn
+};
+const BASELINE = baselineProblems();
+function start(){
+  lastError = ""; $("formError").textContent = "";
+  if(BASELINE.length) return fail("기준 어긋남: " + BASELINE[0]);
+  if(!REGIONS.length || typeof LUNAR !== "object") return fail("자료가 아직 없어요. 합치기 스크립트로 자료를 채운 파일을 열어 주세요.");
+  const v = readInput();
+  if(!v.year || !v.month || !v.day) return fail("태어난 해·달·날을 골라 주세요.");
+  if(v.cal === "solar" && !isRealSolarDate(v.year, v.month, v.day)) return fail(`${v.year}년 ${v.month}월에는 ${v.day}일이 없어요.`);
+  if(v.cal === "lunar" && !lunarToSolar(v.year, v.month, v.day, v.leap)) return fail("음력표에 없는 날이에요. 달·날·윤달을 다시 골라 주세요.");
+  const sol = v.cal === "lunar" ? lunarToSolar(v.year, v.month, v.day, v.leap) : {y: v.year, m: v.month, d: v.day};
+  const now = new Date(), [fy, fm, fd] = CFG["dateMin"].split("-").map(Number);
+  if(dayNumberOf(sol.y, sol.m, sol.d) < dayNumberOf(fy, fm, fd) || dayNumberOf(sol.y, sol.m, sol.d) > dayNumberOf(now.getFullYear(), now.getMonth() + 1, now.getDate()))
+    return fail(`${fy}년 ${fm}월 ${fd}일부터 오늘까지의 생일을 골라 주세요.`);
+  let place = null;
+  if(v.mode !== "find"){
+    place = REGIONS.find(r => r.sido === v.sido && r.name === v.place) || null;
+    if(!place) return fail(v.mode === "live" ? "지금 사는 시도와 시군구를 골라 주세요." : "이사 갈 시도와 시군구를 골라 주세요.");
+  }
+  const res = analyze({cal: v.cal, y: v.year, m: v.month, d: v.day, leap: v.leap}, v.hour, REGIONS, v.mode === "find" ? v.sido : "");
+  if(!res) return fail("날짜를 양력으로 바꾸지 못했어요. 다시 골라 주세요.");
+  res.mode = v.mode; res.place = place; res.input = v;
+  if(place){ res.compat = compat(res, place); res.better = betterPlaces(REGIONS, res, place); }
+  current = res;
+  render(res);
+  FLOW.toResult(res);
+  return res;
+}
+
+function chips(els){ return `<span class="pk-el">${els.map(k => `<span class="chip el-${EL.indexOf(k)}">${esc(k)}</span>`).join("")}</span>`; }
+// 추천 지역은 모두 보완 오행 땅이라 보완 오행 칩은 되풀이하지 않고, 함께 품은 다른 오행만 「○ 기운도 품음」 칩으로 보인다(원본과 같다)
+function extraEl(p, t){
+  const more = p.r.el.filter(k => k !== EL[t]);
+  return more.length ? `<p class="pk-el">${more.map(k => `<span class="chip el-${EL.indexOf(k)}">${esc(k)} 기운도 품음</span>`).join("")}</p>` : "";
+}
+function verdictHTML(c){
+  return `<strong class="verdict v-${c.tone}"><span class="seal" aria-hidden="true" lang="zh">${c.seal}</span><span class="vd">${esc(c.grade)}</span></strong>`;
+}
+// 추천 이유: 순위마다 CFG["why"] 한 줄 + 다른 오행을 함께 품었으면 CFG["whyMore"] 한 문장. 밖에서 채운 곳은 앞에 CFG["outside"]
+function pickWhy(res, p, rank){
+  const t = res.target, L = EL_LAND[t];
+  let s = CFG["why"][rank]({name: p.r.name, sido: p.r.sido, E: elName(t), T: EL[t], land: L.land, key: L.key, key1: L.key.split("·")[0], person: L.person, lack: L.lack});
+  if(p.other !== null && p.other !== undefined){
+    const o = p.other, more = CFG["whyMore"], a = {O: EL[o], n: res.counts[o]};
+    s += " " + (o === res.need[1] ? more["second"](a) : (res.counts[o] === 0 ? more["none"](a) : more["other"](a)));
+  }
+  return p.outside ? CFG["outside"]({sido: res.input.sido}) + s : s;
+}
+// 사주 기둥 타일 하나: 오행 색 바탕 + 한자 + 「음 · 오행」. 생시를 모르면 시주 두 칸은 「? / 모름」
+function pillarTile(g, part){
+  if(!g) return `<div class="ch none"><b>?</b><small>모름</small></div>`;
+  const idx = part === "stem" ? g.stem : g.branch, el = part === "stem" ? STEM_EL[idx] : BRANCH_EL[idx];
+  const [han, ko] = part === "stem" ? [STEMS[idx], STEMS_KO[idx]] : [BRANCHES[idx], BRANCHES_KO[idx]];
+  return `<div class="ch el-${el}"><b lang="zh">${han}</b><small>${ko} · ${EL[el]}</small></div>`;
+}
+function tieLine(res){
+  const t = res.target, gen = (res.dayEl + 4) % 5;
+  return CFG["tie"]({T: EL[t], others: res.tied.filter(e => e !== t).map(e => EL[e]).join("·"), day: EL[res.dayEl], gen: EL[gen]});
+}
+function shortLine(res){
+  // 마음에 둔 시도 안에서 3곳이 안 될 때 결과의 한 줄(해요체). 3곳이면 빈 글자
+  const v = res.input, inside = res.picks.filter(x => !x.outside).length;
+  if(res.mode !== "find" || !v.sido || inside >= 3) return "";
+  return CFG["short"][inside ? "few" : "none"]({sido: v.sido, T: EL[res.target], n: inside});
+}
+// 「모자란 기운 채우는 법」: 가장 모자란 오행 색·음식·습관. 두 번째로 모자란 오행이 사주에 없거나 개수가 같으면 그 오행 습관으로 하나 바꾼다
+function fillTips(res){
+  const t = res.target, n2 = res.need[1];
+  const both = n2 !== undefined && n2 !== t && (res.counts[n2] === 0 || res.counts[n2] === res.counts[t]);
+  const tips = (both ? ["color", "food"] : ["color", "food", "habit"]).map(k => [t, k]);
+  if(both) tips.push([n2, "habit"]);
+  return {both, n2, tips};
+}
+function fillHTML(res){
+  const F = CFG["fill"], f = fillTips(res), t = res.target;
+  const head = res.mode !== "find" ? F["head"][res.compat.tone] + ". " : "";
+  const src = IMAGES["icon-laugh"] || IMAGES["icon-calm"];
+  const face = src ? `<img class="face" alt="${esc(CFG["guideFull"])} 얼굴(웃음)" src="${src}">` : `<span class="face" aria-hidden="true">${esc(CFG["guide"].charAt(0))}</span>`;
+  return `<section class="blk" id="fill" aria-label="${esc(F["title"])}"><h3>${esc(F["title"])}</h3><div class="msg fill-say">${face}<div class="bubble"><span class="who">${esc(CFG["guide"])}</span>` +
+    `<p>${esc(head + F["intro"]({T: EL[t], T2: f.both ? EL[f.n2] : ""}))}</p><ul class="fill-tips">${f.tips.map(([e, k]) =>
+      `<li><b class="t-${e}">${EL[e]} · ${esc(F["label"][k])}</b> ${esc(F["tips"][e][k])}</li>`).join("")}</ul><p class="fill-note">${esc(F["note"])}</p></div></div></section>`;
+}
+function compatHTML(res){
+  const {compat: c, place, better: bp, target: t, input: v} = res;
+  const live = v.mode === "live";
+  const head = bp.better ? "더 잘 맞는 곳" : (bp.list.length ? "비슷하게 좋은 곳" : "더 잘 맞는 곳");
+  return `<section class="blk" id="compat"><h3>${live ? "지금 사는 곳" : "이사 갈 곳"}과의 궁합</h3>
+    <div class="cp-card"><p class="cp-place"><span class="sido">${esc(place.sido)}</span> ${esc(place.name)} ${chips(place.el)}</p>
+      <p class="cp-verdict">${verdictHTML(c)}</p>
+      <ol class="cp-scale" aria-label="판정: 삐걱삐걱·무던·찰떡궁합">${["삐걱삐걱", "무던", "찰떡궁합"].map(g => `<li${g === c.grade ? ' class="on"' : ""}>${g}</li>`).join("")}</ol>
+      <p class="cp-line">${esc(GRADE_LINE[live ? "live" : "move"][c.tone])}</p>
+      <ul class="cp-why">${c.rels.map(x => `<li>${esc(CFG["rel"][x.rel]({E: elName(x.el), T: EL[t], n: res.counts[x.el]}))}</li>`).join("")}</ul>
+      ${place.note ? `<p class="small">${esc(place.note)}</p>` : ""}</div>
+    <h4>${head}</h4>${bp.list.length ? `<ol class="picks small-picks">${bp.list.map((x, i) => { const g = compat(res, x.r);
+      return `<li class="pick"><span class="rank">${i + 1}</span><div class="pk"><p class="pk-name"><span class="sido">${esc(x.r.sido)}</span> ${esc(x.r.name)} <small class="bp-grade v-${g.tone}">${esc(g.grade)}</small></p>${chips(x.r.el)}</div></li>`; }).join("")}</ol>`
+      : `<p class="small">${esc(CFG["best"])}</p>`}</section>`;
+}
+/* 공유 글 — 기준 미니앱 문장 그대로: [제목] / 생일 · 시진 이름(범위·변환 날짜 없음) / 보완할 기운(시도를 골랐으면 「· 부산 안에서 고른 명당」) / 추천 줄(오행은 「·」로 잇는다) */
+function shareTextOf(res){
+  const v = res.input, t = res.target, hour = HOURS.find(h => h.key === v.hour);
+  const head = [`[${document.title}]`,
+    (v.cal === "lunar" ? `${v.year}년 ${v.leap ? "윤" : ""}${v.month}월 ${v.day}일 (음력)` : `${v.year}년 ${v.month}월 ${v.day}일 (양력)`) + " · " + (hour ? hour.label : "생시 모름"),
+    `보완할 기운: ${elName(t)}` + (v.mode === "find" && v.sido ? ` · ${v.sido}${res.picks.some(x => !x.outside) ? " 안에서" : " 밖에서"} 고른 명당` : "")];
+  if(res.mode === "find") return head.concat(res.picks.map((x, i) => `${i + 1}. ${x.r.sido} ${x.r.name} (${x.r.el.join("·")})${x.outside ? " · " + v.sido + " 밖" : ""}`)).join("\n");
+  return head.concat([`${v.mode === "live" ? "지금 사는 곳" : "이사 갈 곳"}: ${res.place.sido} ${res.place.name} · ${res.compat.grade}`])
+    .concat(res.better.list.length ? [`${res.better.better ? "더 잘 맞는 곳" : "비슷하게 좋은 곳"}: ${res.better.list.map(x => `${x.r.sido} ${x.r.name}(${compat(res, x.r).grade})`).join(", ")}`] : [])
+    .join("\n");
+}
+function render(res){
+  const t = res.target, p = res.pillars, s = res.solar, v = res.input;
+  const hour = HOURS.find(h => h.key === v.hour);
+  const lunar = solarToLunar(s.y, s.m, s.d);
+  // 날짜 두 줄: 「1990년 5월 15일 (양력) · 진시(7~9시)」 / 「음력 1990년 4월 21일」(음력으로 넣었으면 둘째 줄이 양력)
+  const born = (v.cal === "lunar" ? `${v.year}년 ${v.leap ? "윤" : ""}${v.month}월 ${v.day}일 (음력)` : `${s.y}년 ${s.m}월 ${s.d}일 (양력)`) +
+    " · " + (hour ? `${hour.label}(${hour.range})` : "생시 모름");
+  const conv = v.cal === "lunar" ? `양력 ${s.y}년 ${s.m}월 ${s.d}일` : (lunar ? `음력 ${lunar.y}년 ${lunar.leap ? "윤" : ""}${lunar.m}월 ${lunar.d}일` : "");
+  const cols = [["시", p.hour], ["일", p.day], ["월", p.month], ["연", p.year]];
+  const max = Math.max(...res.counts, 3), total = p.hour ? 8 : 6, L = EL_LAND[t];
+  let h = `<p class="res-eyebrow">${esc(born)}${conv ? `<br><span>${esc(conv)}</span>` : ""}</p>`;
+  // 1) 머리(CFG["head"]): 찾기는 「채워야 할 기운은 / 수(水)예요」, 궁합은 「지금 사는 마포구와 나의 궁합은」 + 판정 + 「채워야 할 기운은 수(水)예요」.
+  //    낱말 뒤 조사(과/와·이에요/예요)는 josa()·tail()이 받침에 맞춰 붙인다
+  const H = CFG["head"];
+  if(res.mode === "find") h += `<h2 class="res-title">${esc(H["need"])}<br><strong class="t-${t}">${elName(t)}</strong>${esc(tail(elName(t), H["needEnd"]))}</h2>`;
+  else h += `<h2 class="res-title">${v.mode === "live" ? "지금 사는 " : "이사 갈 "}${esc(josa(res.place.name, H["with"]))} ${esc(H["compat"])}</h2>
+    <p class="res-verdict">${verdictHTML(res.compat)}</p><p class="res-need">${esc(H["need"])} <b class="t-${t}">${elName(t)}</b>${esc(tail(elName(t), H["needEnd"]))}</p>`;
+  // 2) 사주 기둥 타일
+  h += `<section class="blk"><h3>사주 ${total === 8 ? "여덟" : "여섯"} 글자</h3><div class="pillars" aria-label="사주 ${total === 8 ? "여덟" : "여섯"} 글자">${cols.map(c =>
+    `<div class="col"><span class="ph">${c[0]}주</span>${pillarTile(c[1], "stem")}${pillarTile(c[1], "branch")}</div>`).join("")}</div>
+    ${hour && hour.next ? `<p class="small">밤 자시(23~24시)라 일주는 다음 날로 봤어요.</p>` : ""}</section>`;
+  // 3) 오행 막대 + 「보완」 꼬리표
+  h += `<section class="blk"><h3>오행 분포 <small>${total}글자 중</small></h3><ul class="bars">${res.counts.map((n, e) =>
+    `<li${e === t ? ' class="need"' : ""}><span class="bl">${EL[e]}<small>${EL_NAME[e]}</small></span><span class="bt"><span class="bf el-${e}" style="width:${(n / max * 100).toFixed(1)}%"></span></span><span class="bn">${n}</span>${e === t ? '<em class="need-tag">보완</em>' : "<span></span>"}</li>`).join("")}</ul></section>`;
+  // 4) 보완할 오행 — 막대 바로 아래(추천·궁합보다 위)
+  h += `<section class="blk"><h3>보완할 오행</h3><p>${EL[t]} 기운이 ${res.counts[t]}개로 가장 적어요. ${josa(EL[t], "은")} ${josa(L.lack, "을")} 뜻해요. ` +
+    `${EL[t]} 땅은 ${L.land}의 기운이라, ${L.person} 성향이 강하다고 봐요.</p>${res.tied.length > 1 ? `<p class="small">${esc(tieLine(res))}</p>` : ""}</section>`;
+  // 5) 모든 갈래: 「모자란 기운 채우는 법」 산하 말풍선(반말)
+  h += fillHTML(res);
+  // 6) 찾기: 추천 1·2·3(1순위는 .lead 카드, 2·3순위는 한 단계 낮게) / 궁합: 궁합 카드(눈금·관계) → 더 잘 맞는 곳
+  if(res.mode === "find"){
+    const inside = res.picks.filter(x => !x.outside).length;
+    const title = v.sido ? `${esc(v.sido)} ${inside ? "안에서" : "밖에서"} 고른 명당` : "추천 지역";
+    const short = shortLine(res);
+    const notes = res.picks.filter(x => x.r.note).map(x => `<li>${esc(x.r.sido + " " + x.r.name)}: ${esc(x.r.note)}</li>`).join("");
+    h += `<section class="blk" aria-label="추천 지역"><h3>${title}</h3>${short ? `<p class="small" id="sidoShort">${esc(short)}</p>` : ""}<ol class="picks">${res.picks.map((x, i) =>
+      `<li class="pick${i === 0 ? " lead" : ""}${x.outside ? " outside" : ""}"><span class="rank">${i + 1}<small>순위</small></span><div class="pk"><p class="pk-name"><span class="sido">${esc(x.r.sido)}</span> ${esc(x.r.name)}${x.outside ? `<em class="out-tag">${esc(v.sido)} 밖</em>` : ""}</p>` +
+      `${extraEl(x, t)}<p class="pk-why">${esc(pickWhy(res, x, i))}</p></div></li>`).join("")}</ol>${notes ? `<ul class="data-notes">${notes}</ul>` : ""}</section>`;
+  } else h += compatHTML(res);
+  h += `<p class="disclaimer">재미로 보는 풀이예요. 이사·진학 같은 큰 결정은 실제 사정을 먼저 살펴 주세요.</p>
+    <p class="disclaimer">지역 오행은 풍수·사주 쪽에서 전해 오는 분류(근거가 밝혀지지 않은 민간 자료)를 옮긴 것이에요.</p>
+    <details class="how"><summary>어떻게 계산했나요</summary><ul>
+      <li>연주는 입춘, 월주는 절기(입춘·경칩·청명…)가 바뀌는 시각으로 나눠요. 절기 시각은 태양 위치를 계산해 한국 표준시로 맞추고(오차 10분 안쪽), 생시를 모르면 그날 정오로 봐요.</li>
+      <li>밤 자시(23~24시)에 태어나면 다음 날의 일주로 봐요. 시주는 시진(2시간)마다 정해요.</li>
+      <li>여덟(또는 여섯) 글자의 천간·지지를 각자 하나의 오행으로 세요. 지장간은 세지 않아요.</li>
+      <li>가장 적은 오행을 보완 오행으로 삼아요. 동점이면 일간을 낳는 오행부터 상생 순서로 세어 먼저 오는 것을 골라요.</li>
+      <li>지금 사는 곳·이사 갈 곳 궁합은 그 땅의 오행을 하나씩 봐요. 보완 오행 그 자체를 가장 좋게, 그다음 보완 오행을 낳는 오행, 그 밖의 오행, 내 사주에 가장 많은 오행, 보완 오행을 누르는 오행 순으로 낮게 쳐요. 두 오행 땅은 좋은 쪽을 조금 더 크게 쳐서 찰떡궁합·무던·삐걱삐걱 셋 중 하나로 판정해요.</li>
+      <li>보완 오행 하나만 가진 지역(또는 두 번째로 모자란 오행까지 함께 가진 지역)을 먼저, 그다음 다른 두 오행 지역을 봐요. 다른 한 오행이 내 사주에 가장 많은 오행이면 빼요. 같은 시도는 한 번만 넣고, 순서는 생년월일·생시로 정해져 같은 입력이면 늘 같아요.</li></ul></details>`;
+  $("scrollBody").innerHTML = h;
+  shareBoxOn(false); $("shareMsg").textContent = "";
+  $("shareLabel").textContent = CFG["shareLabel"];
+  const art = CFG["resultArt"][t] || IMAGES.result;
+  if(art){ $("resArtImg").src = art; $("resArt").hidden = false; } else $("resArt").hidden = true;
+  res.id = res.mode === "find" ? res.picks.map(x => x.r.sido + " " + x.r.name + (x.outside ? "*" : "")).join(" · ") : res.compat.grade;
+  res.shareText = shareTextOf(res);
+}
+function reset(){
+  current = null; lastError = "";
+  $("formError").textContent = ""; $("scrollBody").innerHTML = ""; shareBoxOn(false); $("shareMsg").textContent = ""; $("resArt").hidden = true;
+  show("intro");
+}
+
+fillSelect(field("year"), range(+CFG["dateMin"].slice(0, 4), YEAR_TO, "년"));
+fillSelect(field("month"), range(1, 12, "월"));
+fillSelect(field("day"), range(1, 31, "일"));
+field("year").value = "1990";
+fillSelect(field("hour"), [[HOUR_NONE, "모름"]].concat(HOURS.map(h => [h.key, `${h.label} (${h.range})`])));
+updateForm();
+const wide = matchMedia("(min-width: 960px)");
+function paintArt(){
+  const src = (wide.matches && IMAGES.keyartWide) || IMAGES.keyart || "";
+  $("artImg").hidden = !src; $("artFallback").style.display = src ? "none" : "";
+  if(src) $("artImg").src = src;
+}
+paintArt();
+if(wide.addEventListener) wide.addEventListener("change", paintArt);
+for(const e of intro.querySelectorAll('[name="mode"]')) e.addEventListener("change", updateForm);
+field("sido").addEventListener("change", updatePlaces);
+for(const n of ["cal", "year", "month"]) for(const e of intro.querySelectorAll(`[name="${n}"]`)) e.addEventListener("change", updateLeapBox);
+$("startBtn").addEventListener("click", start);
+intro.addEventListener("keydown", ev => {
+  if(ev.key === "Enter" && ev.target.matches("input, select")){ ev.preventDefault(); start(); }
+});
+$("restartBtn").addEventListener("click", () => FLOW.restart());
+$("backBtn").addEventListener("click", () => FLOW.back());
+$("goBtn").addEventListener("click", ev => { ev.stopPropagation(); FLOW.enter(); });
+$("fineLine").textContent = CFG["fine"];
+$("shareLabel").textContent = CFG["shareLabel"];
+$("credit").textContent = CFG["footer"]; $("credit").hidden = !CFG["footer"];
+if(BASELINE.length){ $("baselineAlert").textContent = "기준 어긋남 — " + BASELINE.join(" / "); $("baselineAlert").hidden = false; console.error("기준 어긋남", BASELINE); }
+/* 공유: 글 + 결과 링크(주소가 http(s)일 때만, 해시는 계산 파일의 resultHash). 공유 시트(share) → 클립보드 → 글 상자. iframe 안이면 바로 글 상자 */
+const framed = (() => { try { return window.top !== window.self; } catch(e){ return true; } })();
+function shareLink(){
+  const base = location.href.split("#")[0], h = current ? resultHash(current.input) : "";
+  return /^https?:/.test(base) && h ? base + "#" + h : "";
+}
+function shareBoxOn(on){ $("shareWrap").hidden = !on; $("shareBox").hidden = !on; }
+let toastTimer = 0;
+function toast(msg){
+  $("shareMsg").textContent = msg;
+  const el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 2400);
+}
+// 복사 명령(클립보드 API를 못 쓸 때): 화면 밖 글 상자를 골라 복사
+function copyByCommand(text){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document["execCommand"]("copy"); } catch(e){ ok = false; }
+  ta.remove();
+  return ok;
+}
+/* 공유 순서(원본에서 카카오 SDK 단계만 뺐다 — 외부 스크립트·SDK·CDN을 불러오지 않는다): 공유 시트(share) → 클립보드 + 토스트 → 복사 명령 + 토스트 → 글 상자.
+   iframe 안이면 공유·클립보드 권한이 없으니 바로 글 상자 */
+$("shareBtn").addEventListener("click", async () => {
+  if(!current) return;
+  const box = $("shareBox"), link = shareLink(), text = current.shareText + (link ? "\n" + link : "");
+  shareBoxOn(false); $("shareMsg").textContent = "";
+  const showBox = () => {
+    box.value = text; shareBoxOn(true);
+    $("shareMsg").textContent = "이 화면에서는 바로 복사할 수 없어요. 아래 글을 복사해 나눠 주세요.";
+    box.focus({preventScroll: true}); box.select();
+  };
+  if(framed){ showBox(); return; }
+  const nav = navigator, copied = "결과와 링크를 복사했어요. 붙여 넣어 나눠 주세요.";
+  if(nav["share"]){ try { await nav["share"]({title: document.title, text}); $("shareMsg").textContent = "공유했어요."; return; } catch(e){ if(e && e.name === "AbortError") return; } }
+  if(nav["clipboard"] && nav["clipboard"]["writeText"] && window.isSecureContext){ try { await nav["clipboard"]["writeText"](text); toast(copied); return; } catch(e){} }
+  if(copyByCommand(text)){ toast(copied); return; }
+  showBox();
+});
+/* 공유 링크(#b=…)로 열면 바로 결과. 해시는 열 때 한 번만 읽고, 보는 중에 주소 해시가 바뀌어도 다시 읽지 않는다(기준 미니앱과 같다).
+   틀린 해시는 무시한다 — 처음 열 때는 첫 화면, 보던 중이면 보던 화면을 그대로 둔다. loadHash()는 고치지 않는다(합치기 스크립트가 대조한다) */
+function loadHash(){
+  const v = parseHash(location.hash);
+  if(!v) return false;
+  window.__test.fill(v);
+  if(start()) return true;
+  reset();
+  return false;
+}
+document.addEventListener("DOMContentLoaded", loadHash);
+
+/* 공유 글 사례 — 기준 미니앱에서 같은 입력으로 「공유하기」를 눌러 받은 글(끝의 결과 링크 줄은 뺀다). 제목을 바꾸면 첫 줄 [제목]도 함께 바꾼다.
+   window["__test"]["share"]()가 빈 배열이어야 한다 */
+const SHARE_CASES = [
+  {name: "찾기 전국", input: {mode: "find", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: ""},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水)\n1. 인천 미추홀구 (수)\n2. 전남 강진군 (수)\n3. 제주 제주시 (수)"},
+  {name: "찾기 생시 모름(두 오행은 ·)", input: {mode: "find", cal: "solar", year: 1990, month: 5, day: 15, hour: "none", sido: ""},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 생시 모름\n보완할 기운: 수(水)\n1. 대구 수성구 (수)\n2. 제주 제주시 (수)\n3. 강원 동해시 (목·수)"},
+  {name: "찾기 부산 안에서", input: {mode: "find", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: "부산"},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水) · 부산 안에서 고른 명당\n1. 부산 사상구 (수)\n2. 부산 북구 (수)\n3. 부산 사하구 (수)"},
+  {name: "찾기 대구(밖에서 채움)", input: {mode: "find", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: "대구"},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水) · 대구 안에서 고른 명당\n1. 대구 수성구 (수)\n2. 대구 북구 (수)\n3. 인천 미추홀구 (수) · 대구 밖"},
+  {name: "찾기 세종(안에 없음)", input: {mode: "find", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: "세종"},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水) · 세종 밖에서 고른 명당\n1. 인천 미추홀구 (수) · 세종 밖\n2. 전남 강진군 (수) · 세종 밖\n3. 제주 제주시 (수) · 세종 밖"},
+  {name: "찾기 음력 윤달", input: {mode: "find", cal: "lunar", year: 2020, month: 4, day: 10, leap: true, hour: "o", sido: ""},
+    text: "[지관 산하의 사주 명당 찾기]\n2020년 윤4월 10일 (음력) · 오시\n보완할 기운: 토(土)\n1. 전북 임실군 (토)\n2. 서울 중구 (토)\n3. 충북 충주시 (토)"},
+  {name: "지금 사는 곳 서울 종로구", input: {mode: "live", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: "서울", place: "종로구"},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水)\n지금 사는 곳: 서울 종로구 · 삐걱삐걱\n더 잘 맞는 곳: 서울 영등포구(찰떡궁합), 서울 강북구(찰떡궁합), 서울 성북구(찰떡궁합)"},
+  {name: "이사 갈 곳 서울 광진구", input: {mode: "move", cal: "solar", year: 1990, month: 5, day: 15, hour: "jin", sido: "서울", place: "광진구"},
+    text: "[지관 산하의 사주 명당 찾기]\n1990년 5월 15일 (양력) · 진시\n보완할 기운: 수(水)\n이사 갈 곳: 서울 광진구 · 무던\n더 잘 맞는 곳: 서울 영등포구(찰떡궁합), 서울 강북구(찰떡궁합), 서울 성북구(찰떡궁합)"},
+];
+/* ★ 검증 계약 — 지우거나 이름을 바꾸지 않는다 */
+window.__test = {
+  kind: "입력",
+  get screen(){ return screen; },
+  get resultId(){ return current ? current.id : null; },
+  get error(){ return lastError; },
+  cases: CASES,
+  reset: () => reset(),
+  josa: () => josaSelfTest(),
+  baseline: () => BASELINE.slice(),
+  spread: () => compatSpreadProblems(),               // 궁합 분포(고정 표본 1046976건, 추천-규칙.md 7절). 빈 배열이어야 한다
+  sweep: () => fullSweep(),                           // 전수 검사(1940~2026 모든 날 × 생시 14가지 = 444878건, 몇 초 걸린다). bad 가 빈 배열이어야 한다
+  fromHash(h){                                     // 공유 해시 글("b=…" 또는 "#b=…")로 결과를 그리고 resultId를 돌려준다(틀린 해시·막힌 입력은 null). 같은 문서에서 해시를 여럿 볼 때 쓴다
+    const v = parseHash(String(h || ""));
+    if(!v) return null;
+    this.fill(v);
+    if(start() && current) return current.id;
+    reset();
+    return null;
+  },
+  share(){                                         // 공유 글 사례(SHARE_CASES)마다 결과를 그려 글을 맞춰 본다. 어긋난 사례 줄을 돌려준다(빈 배열이어야 한다)
+    const bad = [];
+    for(const c of SHARE_CASES){
+      this.fill(c.input);
+      const got = start() && current ? current.shareText : "(결과 없음: " + lastError + ")";
+      if(got !== c.text) bad.push(c.name + " — " + JSON.stringify(got));
+    }
+    reset();
+    return bad;
+  },                // 빈 배열이어야 한다. 해시·해시 입력·등급 순서가 기준과 다르면 줄이 생긴다
+  cover(){                                         // kind:"cover" 사례 확인: 「 」 한 줄
+    const q = document.querySelector(".quote");
+    if(!q) return {ok: false, why: "quote 클래스 한 줄이 없다"};
+    const st = (pseudo) => getComputedStyle(q, pseudo).content.replace(/^"|"$/g, "");
+    const c = CASES.find(x => x.kind === "cover");
+    const ok = q.textContent.trim() === c.text && st("::before") === c.before && st("::after") === c.after;
+    return {ok, text: q.textContent.trim(), before: st("::before"), after: st("::after")};
+  },
+  fill(input){
+    if(!input) return;                             // kind:"cover" 사례는 입력이 없다
+    FLOW.instant = true;                           // 검사 중에는 대화형 연출을 기다리지 않는다
+    setRadio("mode", input.mode || "find"); updateForm();
+    setRadio("cal", input.cal || "solar");
+    field("year").value = String(input.year); field("month").value = String(input.month); field("day").value = String(input.day);
+    updateLeapBox(); field("leap").checked = !!input.leap;
+    field("hour").value = input.hour || HOUR_NONE;
+    field("sido").value = input.sido || ""; updatePlaces(); field("place").value = input.place || "";
+    $("startBtn").disabled = false;                // 대화형이 꺼 둔 「건네기」도 검사 때는 켠다
+  },
+};
+</script>
+<!-- 대화형 입력(말풍선·선택지 카드·빠르게·패철·구름·인물층). 합칠 때 assets/명당-대화.js 내용이 들어간다. 폼형 입력이면 이 script 줄을 지운다 -->
+<script id="chatInit">"@@assets/명당-대화.js@@";</script>
+</body>
+</html>
