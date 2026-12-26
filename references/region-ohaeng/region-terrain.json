@@ -1,0 +1,4218 @@
+{
+ "_about": "사주 명당 228곳의 지형·지명 리서치 자료(2026-12-22 수집, 한국어 위키백과). 오행 분류의 근거가 아니다. 읽는 법과 주의점은 region-terrain-README.md 참고. regions.json 의 mountains·waters·sea 와 같은 값이고, 한자·한자 뜻·땅의 모습 한 줄·출처 URL 이 더 있다",
+ "_fields": {
+  "mountains": "대표 산 0~2개",
+  "waters": "강·하천·호수 0~2개",
+  "sea": "바다·해안·항구 이름. null은 바다에 닿지 않는 곳, 빈 문자열은 바다에 닿지만 이름을 출처에서 확인하지 못한 곳",
+  "hanja": "지명 한자 표기",
+  "hanjaMeaning": "한자 글자 풀이. 출처에 유래가 적혀 있으면 유래를 함께 적음",
+  "look": "땅의 모습 한 줄",
+  "sources": "출처 URL. 첫 번째가 그 지역의 위키백과 문서"
+ },
+ "regions": {
+  "서울 종로구": {
+   "sido": "서울",
+   "name": "종로구",
+   "mountains": [
+    "북악산",
+    "인왕산"
+   ],
+   "waters": [
+    "청계천"
+   ],
+   "sea": null,
+   "hanja": "鐘路區",
+   "hanjaMeaning": "큰 종을 단 종루(鐘樓)가 있는 거리",
+   "look": "북악산·인왕산·낙산이 둘러싼 분지에 청계천이 흐르는 옛 도성 안",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A2%85%EB%A1%9C%EA%B5%AC"
+   ]
+  },
+  "서울 중구": {
+   "sido": "서울",
+   "name": "중구",
+   "mountains": [
+    "남산"
+   ],
+   "waters": [
+    "청계천"
+   ],
+   "sea": null,
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구. 일제강점기에 붙은 이름",
+   "look": "남산 북쪽 기슭에서 청계천까지 이어지는 서울 도심",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "서울 용산구": {
+   "sido": "서울",
+   "name": "용산구",
+   "mountains": [
+    "남산",
+    "둔지산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "龍山區",
+   "hanjaMeaning": "용 룡, 산 산: 용의 산",
+   "look": "북으로 남산을 등지고 남으로 한강을 바라보는 구릉지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9A%A9%EC%82%B0%EA%B5%AC"
+   ]
+  },
+  "서울 성동구": {
+   "sido": "서울",
+   "name": "성동구",
+   "mountains": [
+    "응봉산"
+   ],
+   "waters": [
+    "한강",
+    "중랑천"
+   ],
+   "sea": null,
+   "hanja": "城東區",
+   "hanjaMeaning": "한양도성(城)의 동쪽",
+   "look": "중랑천과 청계천이 한강으로 모이는 물가의 낮은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%B1%EB%8F%99%EA%B5%AC"
+   ]
+  },
+  "서울 광진구": {
+   "sido": "서울",
+   "name": "광진구",
+   "mountains": [
+    "아차산",
+    "용마산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "廣津區",
+   "hanjaMeaning": "넓을 광, 나루 진: 넓은 나루(광나루)",
+   "look": "아차산 자락이 한강 광나루로 내려앉는 곳",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%A7%84%EA%B5%AC"
+   ]
+  },
+  "서울 동대문구": {
+   "sido": "서울",
+   "name": "동대문구",
+   "mountains": [
+    "배봉산",
+    "천장산"
+   ],
+   "waters": [
+    "중랑천"
+   ],
+   "sea": null,
+   "hanja": "東大門區",
+   "hanjaMeaning": "한양의 동쪽 큰 문(흥인지문)의 별칭",
+   "look": "중랑천 서쪽에 펼쳐진 평탄한 시가지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EB%8C%80%EB%AC%B8%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EB%B0%B0%EB%B4%89%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%B2%9C%EC%9E%A5%EC%82%B0_(%EC%84%9C%EC%9A%B8)"
+   ]
+  },
+  "서울 중랑구": {
+   "sido": "서울",
+   "name": "중랑구",
+   "mountains": [
+    "용마산",
+    "망우산"
+   ],
+   "waters": [
+    "중랑천"
+   ],
+   "sea": null,
+   "hanja": "中浪區",
+   "hanjaMeaning": "가운데 중, 물결 랑. 중랑천에서 딴 이름",
+   "look": "동쪽 용마산·망우산 줄기에서 서쪽 중랑천으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EB%9E%91%EA%B5%AC"
+   ]
+  },
+  "서울 성북구": {
+   "sido": "서울",
+   "name": "성북구",
+   "mountains": [
+    "북한산"
+   ],
+   "waters": [
+    "정릉천",
+    "성북천"
+   ],
+   "sea": null,
+   "hanja": "城北區",
+   "hanjaMeaning": "도성(城)의 북쪽. 성북동에서 딴 이름",
+   "look": "북한산 자락 골짜기를 따라 들어선 동네",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%B1%EB%B6%81%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%A0%95%EB%A6%89%EC%B2%9C",
+    "https://ko.wikipedia.org/wiki/%EC%84%B1%EB%B6%81%EC%B2%9C"
+   ]
+  },
+  "서울 강북구": {
+   "sido": "서울",
+   "name": "강북구",
+   "mountains": [
+    "북한산"
+   ],
+   "waters": [
+    "우이천"
+   ],
+   "sea": null,
+   "hanja": "江北區",
+   "hanjaMeaning": "강(한강)의 북쪽",
+   "look": "북한산 동쪽 기슭에 기대앉은, 절반 넘게 녹지인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EB%B6%81%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%9A%B0%EC%9D%B4%EC%B2%9C"
+   ]
+  },
+  "서울 도봉구": {
+   "sido": "서울",
+   "name": "도봉구",
+   "mountains": [
+    "도봉산",
+    "북한산"
+   ],
+   "waters": [
+    "중랑천",
+    "우이천"
+   ],
+   "sea": null,
+   "hanja": "道峰區",
+   "hanjaMeaning": "길 도, 봉우리 봉. 도봉산에서 딴 이름",
+   "look": "도봉산 바위 봉우리 아래로 중랑천이 흐르는 골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%84%EB%B4%89%EA%B5%AC"
+   ]
+  },
+  "서울 노원구": {
+   "sido": "서울",
+   "name": "노원구",
+   "mountains": [
+    "수락산",
+    "불암산"
+   ],
+   "waters": [
+    "중랑천",
+    "당현천"
+   ],
+   "sea": null,
+   "hanja": "蘆原區",
+   "hanjaMeaning": "갈대 로, 들 원: 갈대 들판",
+   "look": "수락산·불암산 서쪽, 중랑천 가의 너른 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%85%B8%EC%9B%90%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EB%8B%B9%ED%98%84%EC%B2%9C"
+   ]
+  },
+  "서울 은평구": {
+   "sido": "서울",
+   "name": "은평구",
+   "mountains": [
+    "북한산",
+    "백련산"
+   ],
+   "waters": [
+    "불광천"
+   ],
+   "sea": null,
+   "hanja": "恩平區",
+   "hanjaMeaning": "은혜 은, 평평할 평. 연은방과 상평방에서 한 글자씩 딴 이름",
+   "look": "북한산 서쪽 자락에서 불광천을 따라 열리는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%80%ED%8F%89%EA%B5%AC"
+   ]
+  },
+  "서울 서대문구": {
+   "sido": "서울",
+   "name": "서대문구",
+   "mountains": [
+    "인왕산",
+    "안산"
+   ],
+   "waters": [
+    "홍제천"
+   ],
+   "sea": null,
+   "hanja": "西大門區",
+   "hanjaMeaning": "한양의 서쪽 큰 문(돈의문)의 별칭",
+   "look": "인왕산과 안산 사이로 홍제천이 흐르는 골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EB%8C%80%EB%AC%B8%EA%B5%AC"
+   ]
+  },
+  "서울 마포구": {
+   "sido": "서울",
+   "name": "마포구",
+   "mountains": [
+    "와우산"
+   ],
+   "waters": [
+    "한강",
+    "홍제천"
+   ],
+   "sea": null,
+   "hanja": "麻浦區",
+   "hanjaMeaning": "삼 마, 물가 포: 삼개 나루",
+   "look": "한강 북쪽 물가를 따라 길게 뻗은 나루터 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%A7%88%ED%8F%AC%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%99%80%EC%9A%B0%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%99%8D%EC%A0%9C%EC%B2%9C"
+   ]
+  },
+  "서울 양천구": {
+   "sido": "서울",
+   "name": "양천구",
+   "mountains": [
+    "용왕산"
+   ],
+   "waters": [
+    "안양천"
+   ],
+   "sea": null,
+   "hanja": "陽川區",
+   "hanjaMeaning": "볕 양, 내 천",
+   "look": "안양천 서쪽, 낮은 언덕이 드문드문한 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%B2%9C%EA%B5%AC"
+   ]
+  },
+  "서울 강서구": {
+   "sido": "서울",
+   "name": "강서구",
+   "mountains": [
+    "우장산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "江西區",
+   "hanjaMeaning": "강(한강)의 서쪽",
+   "look": "한강 하류 남쪽에 펼쳐진 서울 서쪽 끝 들판",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EC%84%9C%EA%B5%AC_(%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "서울 구로구": {
+   "sido": "서울",
+   "name": "구로구",
+   "mountains": [],
+   "waters": [
+    "안양천",
+    "도림천"
+   ],
+   "sea": null,
+   "hanja": "九老區",
+   "hanjaMeaning": "아홉 구, 늙을 로. 장수한 노인 아홉이 살았다는 전설에서 온 이름",
+   "look": "안양천과 도림천이 만나는 낮고 평평한 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%A1%9C%EA%B5%AC"
+   ]
+  },
+  "서울 금천구": {
+   "sido": "서울",
+   "name": "금천구",
+   "mountains": [
+    "관악산",
+    "호암산"
+   ],
+   "waters": [
+    "안양천"
+   ],
+   "sea": null,
+   "hanja": "衿川區",
+   "hanjaMeaning": "옷깃 금, 내 천",
+   "look": "동쪽 관악산 줄기와 서쪽 안양천 사이의 좁고 긴 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EC%B2%9C%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EA%B4%80%EC%95%85%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%98%B8%EC%95%94%EC%82%B0"
+   ]
+  },
+  "서울 영등포구": {
+   "sido": "서울",
+   "name": "영등포구",
+   "mountains": [],
+   "waters": [
+    "한강",
+    "안양천"
+   ],
+   "sea": null,
+   "hanja": "永登浦區",
+   "hanjaMeaning": "길 영, 오를 등, 물가 포",
+   "look": "한강과 안양천·도림천에 둘러싸인 평지와 여의도",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC"
+   ]
+  },
+  "서울 동작구": {
+   "sido": "서울",
+   "name": "동작구",
+   "mountains": [
+    "국사봉"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "銅雀區",
+   "hanjaMeaning": "구리 동, 참새 작. 동작진(銅雀津) 나루에서 딴 이름",
+   "look": "한강 남쪽 물가에서 낮은 구릉이 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EC%9E%91%EA%B5%AC"
+   ]
+  },
+  "서울 관악구": {
+   "sido": "서울",
+   "name": "관악구",
+   "mountains": [
+    "관악산"
+   ],
+   "waters": [
+    "도림천"
+   ],
+   "sea": null,
+   "hanja": "冠岳區",
+   "hanjaMeaning": "갓 관, 큰 산 악. 관악산에서 딴 이름",
+   "look": "관악산 북쪽 기슭에 기대앉은 산자락 동네",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%80%EC%95%85%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EB%8F%84%EB%A6%BC%EC%B2%9C"
+   ]
+  },
+  "서울 서초구": {
+   "sido": "서울",
+   "name": "서초구",
+   "mountains": [
+    "우면산",
+    "청계산"
+   ],
+   "waters": [
+    "한강",
+    "양재천"
+   ],
+   "sea": null,
+   "hanja": "瑞草區",
+   "hanjaMeaning": "상서로울 서, 풀 초: 상서로운 풀",
+   "look": "우면산·청계산 줄기와 한강 사이에 놓인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EC%B4%88%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%9E%AC%EC%B2%9C"
+   ]
+  },
+  "서울 강남구": {
+   "sido": "서울",
+   "name": "강남구",
+   "mountains": [
+    "구룡산",
+    "대모산"
+   ],
+   "waters": [
+    "한강",
+    "양재천"
+   ],
+   "sea": null,
+   "hanja": "江南區",
+   "hanjaMeaning": "강(한강)의 남쪽",
+   "look": "한강과 탄천·양재천에 둘린 평지, 남쪽은 구룡산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EB%82%A8%EA%B5%AC"
+   ]
+  },
+  "서울 송파구": {
+   "sido": "서울",
+   "name": "송파구",
+   "mountains": [],
+   "waters": [
+    "한강",
+    "석촌호수"
+   ],
+   "sea": null,
+   "hanja": "松坡區",
+   "hanjaMeaning": "소나무 송, 언덕 파: 소나무 언덕",
+   "look": "한강과 탄천·성내천에 둘러싸인 옛 강변 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%86%A1%ED%8C%8C%EA%B5%AC"
+   ]
+  },
+  "서울 강동구": {
+   "sido": "서울",
+   "name": "강동구",
+   "mountains": [
+    "일자산",
+    "고덕산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "江東區",
+   "hanjaMeaning": "강(한강)의 동쪽",
+   "look": "한강이 굽어 도는 안쪽에 낮은 산이 띠처럼 놓인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EB%8F%99%EA%B5%AC"
+   ]
+  },
+  "경기 수원시": {
+   "sido": "경기",
+   "name": "수원시",
+   "mountains": [
+    "광교산",
+    "팔달산"
+   ],
+   "waters": [
+    "수원천",
+    "황구지천"
+   ],
+   "sea": null,
+   "hanja": "水原市",
+   "hanjaMeaning": "물 수, 벌판 원: 물 벌",
+   "look": "북쪽 광교산에서 흘러내린 물길이 남쪽 들판으로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%88%98%EC%9B%90%EC%8B%9C"
+   ]
+  },
+  "경기 고양시": {
+   "sido": "경기",
+   "name": "고양시",
+   "mountains": [
+    "북한산",
+    "고봉산"
+   ],
+   "waters": [
+    "한강",
+    "창릉천"
+   ],
+   "sea": null,
+   "hanja": "高陽市",
+   "hanjaMeaning": "높을 고, 볕 양. 고봉의 '고'와 덕양의 '양'을 딴 이름",
+   "look": "동쪽 북한산에서 서쪽 한강 가 들판으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EC%96%91%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EB%B4%89%EC%82%B0"
+   ]
+  },
+  "경기 용인시": {
+   "sido": "경기",
+   "name": "용인시",
+   "mountains": [
+    "석성산",
+    "부아산"
+   ],
+   "waters": [
+    "탄천",
+    "청미천"
+   ],
+   "sea": null,
+   "hanja": "龍仁市",
+   "hanjaMeaning": "용 룡, 어질 인. 용구현과 처인현을 합친 이름",
+   "look": "낮은 산줄기 사이에서 여러 하천이 갈라져 나가는 구릉지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9A%A9%EC%9D%B8%EC%8B%9C"
+   ]
+  },
+  "경기 성남시": {
+   "sido": "경기",
+   "name": "성남시",
+   "mountains": [
+    "남한산",
+    "청계산"
+   ],
+   "waters": [
+    "탄천"
+   ],
+   "sea": null,
+   "hanja": "城南市",
+   "hanjaMeaning": "성(남한산성)의 남쪽",
+   "look": "산줄기에 둘러싸여 탄천을 따라 길게 난 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%B1%EB%82%A8%EC%8B%9C"
+   ]
+  },
+  "경기 부천시": {
+   "sido": "경기",
+   "name": "부천시",
+   "mountains": [
+    "성주산",
+    "원미산"
+   ],
+   "waters": [
+    "굴포천",
+    "심곡천"
+   ],
+   "sea": null,
+   "hanja": "富川市",
+   "hanjaMeaning": "넉넉할 부, 내 천. 부평의 '부'와 인천의 '천'을 딴 이름",
+   "look": "남쪽 낮은 산 아래 북쪽 굴포천 쪽으로 열린 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%80%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경기 안산시": {
+   "sido": "경기",
+   "name": "안산시",
+   "mountains": [
+    "수리산",
+    "수암봉"
+   ],
+   "waters": [
+    "시화호",
+    "안산천"
+   ],
+   "sea": "황해(서해안)",
+   "hanja": "安山市",
+   "hanjaMeaning": "편안할 안, 산 산",
+   "look": "수리산 자락에서 시화호와 서해 갯가, 대부도로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%95%88%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "경기 남양주시": {
+   "sido": "경기",
+   "name": "남양주시",
+   "mountains": [
+    "불암산"
+   ],
+   "waters": [
+    "한강",
+    "왕숙천"
+   ],
+   "sea": null,
+   "hanja": "南楊州市",
+   "hanjaMeaning": "양주의 남쪽",
+   "look": "남쪽으로 한강 팔당을 끼고 동북쪽은 산지인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EC%96%91%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경기 평택시": {
+   "sido": "경기",
+   "name": "평택시",
+   "mountains": [
+    "무봉산"
+   ],
+   "waters": [
+    "안성천",
+    "진위천"
+   ],
+   "sea": "아산만(서해)",
+   "hanja": "平澤市",
+   "hanjaMeaning": "평평할 평, 못 택: 평평한 땅과 못",
+   "look": "산이 거의 없는 너른 들이 아산만으로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%8F%89%ED%83%9D%EC%8B%9C"
+   ]
+  },
+  "경기 가평군": {
+   "sido": "경기",
+   "name": "가평군",
+   "mountains": [
+    "화악산",
+    "명지산"
+   ],
+   "waters": [
+    "북한강",
+    "조종천"
+   ],
+   "sea": null,
+   "hanja": "加平郡",
+   "hanjaMeaning": "더할 가, 평평할 평",
+   "look": "높은 산과 깊은 계곡 사이로 북한강이 흐르는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%80%ED%8F%89%EA%B5%B0"
+   ]
+  },
+  "경기 파주시": {
+   "sido": "경기",
+   "name": "파주시",
+   "mountains": [
+    "감악산",
+    "심학산"
+   ],
+   "waters": [
+    "임진강",
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "坡州市",
+   "hanjaMeaning": "언덕 파, 고을 주",
+   "look": "임진강과 한강이 만나는 물가의 들과 낮은 산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%8C%8C%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경기 의정부시": {
+   "sido": "경기",
+   "name": "의정부시",
+   "mountains": [
+    "도봉산",
+    "수락산"
+   ],
+   "waters": [
+    "중랑천"
+   ],
+   "sea": null,
+   "hanja": "議政府市",
+   "hanjaMeaning": "의논할 의, 정사 정, 관청 부. 옛 둔야면 의정부리에서 비롯한 이름",
+   "look": "도봉산과 수락산 사이 골짜기에 들어앉은 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%98%EC%A0%95%EB%B6%80%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EB%9E%91%EC%B2%9C"
+   ]
+  },
+  "경기 시흥시": {
+   "sido": "경기",
+   "name": "시흥시",
+   "mountains": [
+    "소래산"
+   ],
+   "waters": [
+    "시화호"
+   ],
+   "sea": "황해(경기만)",
+   "hanja": "始興市",
+   "hanjaMeaning": "비로소 시, 일어날 흥",
+   "look": "낮은 구릉과 간척지가 서해 갯가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%8B%9C%ED%9D%A5%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%86%8C%EB%9E%98%EC%82%B0"
+   ]
+  },
+  "경기 김포시": {
+   "sido": "경기",
+   "name": "김포시",
+   "mountains": [
+    "문수산",
+    "가현산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": "서해",
+   "hanja": "金浦市",
+   "hanjaMeaning": "쇠 금, 물가 포",
+   "look": "한강 하구 충적토가 쌓인 김포평야와 서쪽 바다",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B9%80%ED%8F%AC%EC%8B%9C"
+   ]
+  },
+  "경기 광주시": {
+   "sido": "경기",
+   "name": "광주시",
+   "mountains": [
+    "남한산"
+   ],
+   "waters": [
+    "경안천",
+    "팔당호"
+   ],
+   "sea": null,
+   "hanja": "廣州市",
+   "hanjaMeaning": "넓을 광, 고을 주: 넓은 고을",
+   "look": "산줄기에 둘러싸인 분지에 경안천이 흘러 팔당호로 드는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%A3%BC%EC%8B%9C_(%EA%B2%BD%EA%B8%B0%EB%8F%84)"
+   ]
+  },
+  "경기 광명시": {
+   "sido": "경기",
+   "name": "광명시",
+   "mountains": [
+    "구름산",
+    "도덕산"
+   ],
+   "waters": [
+    "안양천",
+    "목감천"
+   ],
+   "sea": null,
+   "hanja": "光明市",
+   "hanjaMeaning": "빛 광, 밝을 명",
+   "look": "구름산 줄기 양쪽으로 안양천과 목감천이 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EB%AA%85%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%B2%A0%EC%82%B0%EB%8F%99"
+   ]
+  },
+  "경기 군포시": {
+   "sido": "경기",
+   "name": "군포시",
+   "mountains": [
+    "수리산"
+   ],
+   "waters": [
+    "반월호수",
+    "산본천"
+   ],
+   "sea": null,
+   "hanja": "軍浦市",
+   "hanjaMeaning": "군사 군, 물가 포",
+   "look": "수리산 동쪽 기슭에 기대앉은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%B0%ED%8F%AC%EC%8B%9C"
+   ]
+  },
+  "경기 하남시": {
+   "sido": "경기",
+   "name": "하남시",
+   "mountains": [
+    "검단산",
+    "남한산"
+   ],
+   "waters": [
+    "한강"
+   ],
+   "sea": null,
+   "hanja": "河南市",
+   "hanjaMeaning": "강(한강)의 남쪽",
+   "look": "검단산·남한산에 둘러싸여 북쪽 한강으로 열린 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%98%EB%82%A8%EC%8B%9C"
+   ]
+  },
+  "경기 이천시": {
+   "sido": "경기",
+   "name": "이천시",
+   "mountains": [
+    "설봉산",
+    "천덕봉"
+   ],
+   "waters": [
+    "복하천"
+   ],
+   "sea": null,
+   "hanja": "利川市",
+   "hanjaMeaning": "이로울 리, 내 천",
+   "look": "낮은 산 사이 복하천 가에 논이 펼쳐진 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%B4%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경기 과천시": {
+   "sido": "경기",
+   "name": "과천시",
+   "mountains": [
+    "관악산",
+    "청계산"
+   ],
+   "waters": [
+    "양재천"
+   ],
+   "sea": null,
+   "hanja": "果川市",
+   "hanjaMeaning": "과실 과, 내 천",
+   "look": "관악산과 청계산 사이에 안긴 작은 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%BC%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경기 오산시": {
+   "sido": "경기",
+   "name": "오산시",
+   "mountains": [
+    "독산"
+   ],
+   "waters": [
+    "오산천"
+   ],
+   "sea": null,
+   "hanja": "烏山市",
+   "hanjaMeaning": "까마귀 오, 산 산",
+   "look": "오산천을 따라 낮은 구릉과 평지가 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%A4%EC%82%B0%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%98%A4%EC%82%B0%EC%B2%9C"
+   ]
+  },
+  "경기 양주시": {
+   "sido": "경기",
+   "name": "양주시",
+   "mountains": [
+    "불곡산",
+    "감악산"
+   ],
+   "waters": [
+    "신천"
+   ],
+   "sea": null,
+   "hanja": "楊州市",
+   "hanjaMeaning": "버들 양, 고을 주",
+   "look": "불곡산·감악산·도봉산 줄기 사이의 산골 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경기 구리시": {
+   "sido": "경기",
+   "name": "구리시",
+   "mountains": [
+    "아차산"
+   ],
+   "waters": [
+    "한강",
+    "왕숙천"
+   ],
+   "sea": null,
+   "hanja": "九里市",
+   "hanjaMeaning": "아홉 구, 마을 리",
+   "look": "서쪽 아차산, 동쪽 왕숙천, 남쪽 한강에 둘린 작은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%A6%AC%EC%8B%9C"
+   ]
+  },
+  "경기 안성시": {
+   "sido": "경기",
+   "name": "안성시",
+   "mountains": [
+    "서운산",
+    "칠장산"
+   ],
+   "waters": [
+    "안성천",
+    "청미천"
+   ],
+   "sea": null,
+   "hanja": "安城市",
+   "hanjaMeaning": "편안할 안, 성 성",
+   "look": "차령산맥 자락에서 서쪽 안성천 들판으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%95%88%EC%84%B1%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%B9%A0%EC%9E%A5%EC%82%B0"
+   ]
+  },
+  "경기 의왕시": {
+   "sido": "경기",
+   "name": "의왕시",
+   "mountains": [
+    "청계산",
+    "모락산"
+   ],
+   "waters": [
+    "백운호수",
+    "왕송호수"
+   ],
+   "sea": null,
+   "hanja": "義王市",
+   "hanjaMeaning": "의곡면과 왕륜면의 앞 글자를 딴 이름",
+   "look": "청계산·백운산·모락산에 둘러싸여 호수를 품은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%98%EC%99%95%EC%8B%9C"
+   ]
+  },
+  "경기 포천시": {
+   "sido": "경기",
+   "name": "포천시",
+   "mountains": [
+    "명성산",
+    "백운산"
+   ],
+   "waters": [
+    "산정호수"
+   ],
+   "sea": null,
+   "hanja": "抱川市",
+   "hanjaMeaning": "안을 포, 내 천",
+   "look": "산줄기 사이로 긴 골짜기가 난 내륙 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%8F%AC%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경기 양평군": {
+   "sido": "경기",
+   "name": "양평군",
+   "mountains": [
+    "용문산"
+   ],
+   "waters": [
+    "남한강",
+    "북한강"
+   ],
+   "sea": null,
+   "hanja": "楊平郡",
+   "hanjaMeaning": "버들 양, 평평할 평",
+   "look": "용문산 아래 남한강과 북한강이 만나는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%ED%8F%89%EA%B5%B0"
+   ]
+  },
+  "경기 여주시": {
+   "sido": "경기",
+   "name": "여주시",
+   "mountains": [],
+   "waters": [
+    "남한강"
+   ],
+   "sea": null,
+   "hanja": "驪州市",
+   "hanjaMeaning": "검은 말 려, 고을 주",
+   "look": "남한강이 한가운데를 흐르는 너른 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%97%AC%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경기 동두천시": {
+   "sido": "경기",
+   "name": "동두천시",
+   "mountains": [
+    "소요산",
+    "왕방산"
+   ],
+   "waters": [],
+   "sea": null,
+   "hanja": "東豆川市",
+   "hanjaMeaning": "동녘 동, 콩 두, 내 천",
+   "look": "소요산·왕방산 등 산에 둘러싸인 좁은 골짜기 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EB%91%90%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경기 연천군": {
+   "sido": "경기",
+   "name": "연천군",
+   "mountains": [
+    "고대산"
+   ],
+   "waters": [
+    "임진강",
+    "한탄강"
+   ],
+   "sea": null,
+   "hanja": "漣川郡",
+   "hanjaMeaning": "잔물결 련, 내 천",
+   "look": "임진강과 한탄강이 흐르는 경기도 북쪽 끝 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%97%B0%EC%B2%9C%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EB%8C%80%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%95%9C%ED%83%84%EA%B0%95"
+   ]
+  },
+  "경기 안양시": {
+   "sido": "경기",
+   "name": "안양시",
+   "mountains": [
+    "관악산",
+    "삼성산"
+   ],
+   "waters": [
+    "안양천",
+    "학의천"
+   ],
+   "sea": null,
+   "hanja": "安養市",
+   "hanjaMeaning": "편안할 안, 기를 양. 안양사(安養寺)에서 유래한 이름",
+   "look": "관악산·삼성산과 수리산 사이, 안양천이 흐르는 타원형 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%95%88%EC%96%91%EC%8B%9C"
+   ]
+  },
+  "경기 화성시": {
+   "sido": "경기",
+   "name": "화성시",
+   "mountains": [
+    "건달산",
+    "태행산"
+   ],
+   "waters": [
+    "시화호",
+    "황구지천"
+   ],
+   "sea": "서해(경기만)",
+   "hanja": "華城市",
+   "hanjaMeaning": "빛날 화, 성 성",
+   "look": "반도가 서해로 튀어나오고 황구지천 가에 평야가 펼쳐진 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%99%94%EC%84%B1%EC%8B%9C"
+   ]
+  },
+  "인천 중구": {
+   "sido": "인천",
+   "name": "중구",
+   "mountains": [
+    "월미산"
+   ],
+   "waters": [],
+   "sea": "인천항",
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구",
+   "look": "개항장 원도심과 영종도·용유도 섬 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EC%9B%94%EB%AF%B8%EC%82%B0"
+   ]
+  },
+  "인천 동구": {
+   "sido": "인천",
+   "name": "동구",
+   "mountains": [
+    "수도국산"
+   ],
+   "waters": [],
+   "sea": "인천항",
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "인천항 북쪽 바닷가의 작은 원도심",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "인천 미추홀구": {
+   "sido": "인천",
+   "name": "미추홀구",
+   "mountains": [
+    "문학산",
+    "수봉산"
+   ],
+   "waters": [
+    "승기천"
+   ],
+   "sea": "",
+   "hanja": "彌鄒忽區",
+   "hanjaMeaning": "백제 시대 지명 미추홀(彌鄒忽)에서 딴 이름",
+   "look": "문학산 북쪽에 자리한 인천의 옛 중심",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%AF%B8%EC%B6%94%ED%99%80%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EB%AC%B8%ED%95%99%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%88%98%EB%B4%89%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%8A%B9%EA%B8%B0%EC%B2%9C"
+   ]
+  },
+  "인천 연수구": {
+   "sido": "인천",
+   "name": "연수구",
+   "mountains": [
+    "문학산",
+    "청량산"
+   ],
+   "waters": [
+    "승기천"
+   ],
+   "sea": "황해",
+   "hanja": "延壽區",
+   "hanjaMeaning": "늘일 연, 목숨 수",
+   "look": "북쪽 문학산에서 남쪽 바닷가 매립지로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%97%B0%EC%88%98%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%B2%AD%EB%9F%89%EC%82%B0_(%EC%9D%B8%EC%B2%9C)"
+   ]
+  },
+  "인천 남동구": {
+   "sido": "인천",
+   "name": "남동구",
+   "mountains": [
+    "소래산",
+    "만월산"
+   ],
+   "waters": [
+    "승기천",
+    "장수천"
+   ],
+   "sea": "소래포구",
+   "hanja": "南洞區",
+   "hanjaMeaning": "남녘 남, 골 동. 남촌면과 조동면을 합친 남동면에서 온 이름",
+   "look": "낮은 산 아래 평지가 소래 갯가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EB%8F%99%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%86%8C%EB%9E%98%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%A7%8C%EC%9B%94%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%8A%B9%EA%B8%B0%EC%B2%9C",
+    "https://ko.wikipedia.org/wiki/%EC%9E%A5%EC%88%98%EC%B2%9C"
+   ]
+  },
+  "인천 부평구": {
+   "sido": "인천",
+   "name": "부평구",
+   "mountains": [
+    "원적산",
+    "철마산"
+   ],
+   "waters": [
+    "굴포천"
+   ],
+   "sea": null,
+   "hanja": "富平區",
+   "hanjaMeaning": "넉넉할 부, 평평할 평",
+   "look": "원적산·철마산 줄기 동쪽에 펼쳐진 부평 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%80%ED%8F%89%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EA%B5%B4%ED%8F%AC%EC%B2%9C"
+   ]
+  },
+  "인천 계양구": {
+   "sido": "인천",
+   "name": "계양구",
+   "mountains": [
+    "계양산"
+   ],
+   "waters": [
+    "굴포천"
+   ],
+   "sea": null,
+   "hanja": "桂陽區",
+   "hanjaMeaning": "계수나무 계, 볕 양",
+   "look": "계양산 아래로 들판이 펼쳐진 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%84%EC%96%91%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EA%B5%B4%ED%8F%AC%EC%B2%9C"
+   ]
+  },
+  "인천 서구": {
+   "sido": "인천",
+   "name": "서구",
+   "mountains": [
+    "계양산"
+   ],
+   "waters": [
+    "공촌천"
+   ],
+   "sea": "서해",
+   "hanja": "西區",
+   "hanjaMeaning": "서쪽 구",
+   "look": "계양산에서 흘러내린 공촌천이 서해로 드는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B5%AC_(%EC%9D%B8%EC%B2%9C%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EA%B3%B5%EC%B4%8C%EC%B2%9C"
+   ]
+  },
+  "인천 강화군": {
+   "sido": "인천",
+   "name": "강화군",
+   "mountains": [
+    "마니산",
+    "고려산"
+   ],
+   "waters": [],
+   "sea": "서해(강화해협·갯벌)",
+   "hanja": "江華郡",
+   "hanjaMeaning": "강 강, 빛날 화",
+   "look": "한강 하구 앞, 갯벌이 넓게 둘린 큰 섬들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%ED%99%94%EA%B5%B0"
+   ]
+  },
+  "인천 옹진군": {
+   "sido": "인천",
+   "name": "옹진군",
+   "mountains": [],
+   "waters": [],
+   "sea": "황해",
+   "hanja": "甕津郡",
+   "hanjaMeaning": "독 옹, 나루 진",
+   "look": "백령도·연평도·덕적도 등 서해에 흩어진 섬들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%B9%EC%A7%84%EA%B5%B0"
+   ]
+  },
+  "부산 중구": {
+   "sido": "부산",
+   "name": "중구",
+   "mountains": [
+    "용두산",
+    "복병산"
+   ],
+   "waters": [
+    "보수천"
+   ],
+   "sea": "부산항",
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구",
+   "look": "용두산 둘레로 부산항 바닷가에 붙은 좁은 원도심",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "부산 서구": {
+   "sido": "부산",
+   "name": "서구",
+   "mountains": [
+    "구덕산",
+    "천마산"
+   ],
+   "waters": [
+    "보수천"
+   ],
+   "sea": "남해(송도해수욕장)",
+   "hanja": "西區",
+   "hanjaMeaning": "서쪽 구",
+   "look": "구덕산·천마산 비탈이 송도 바다로 떨어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "부산 동구": {
+   "sido": "부산",
+   "name": "동구",
+   "mountains": [
+    "수정산",
+    "구봉산"
+   ],
+   "waters": [
+    "동천",
+    "초량천"
+   ],
+   "sea": "부산항",
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "수정산·구봉산 비탈과 부산항 사이의 좁은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "부산 영도구": {
+   "sido": "부산",
+   "name": "영도구",
+   "mountains": [
+    "봉래산"
+   ],
+   "waters": [],
+   "sea": "",
+   "hanja": "影島區",
+   "hanjaMeaning": "그림자 영, 섬 도. 옛 이름 절영도(絶影島)",
+   "look": "봉래산이 솟은 섬 하나로 된 구",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EB%8F%84%EA%B5%AC"
+   ]
+  },
+  "부산 부산진구": {
+   "sido": "부산",
+   "name": "부산진구",
+   "mountains": [
+    "백양산",
+    "황령산"
+   ],
+   "waters": [
+    "동천"
+   ],
+   "sea": null,
+   "hanja": "釜山鎭區",
+   "hanjaMeaning": "가마 부, 산 산, 진영 진: 조선 때 진영 부산진",
+   "look": "백양산과 황령산 사이 골짜기 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%80%EC%82%B0%EC%A7%84%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EB%B0%B1%EC%96%91%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%99%A9%EB%A0%B9%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EC%B2%9C"
+   ]
+  },
+  "부산 동래구": {
+   "sido": "부산",
+   "name": "동래구",
+   "mountains": [
+    "금정산"
+   ],
+   "waters": [
+    "온천천"
+   ],
+   "sea": null,
+   "hanja": "東萊區",
+   "hanjaMeaning": "동녘 동, 명아주 래",
+   "look": "온천천이 흐르고 온천이 솟는 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EB%9E%98%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EC%A0%95%EC%82%B0"
+   ]
+  },
+  "부산 남구": {
+   "sido": "부산",
+   "name": "남구",
+   "mountains": [
+    "황령산",
+    "금련산"
+   ],
+   "waters": [
+    "동천"
+   ],
+   "sea": "남해",
+   "hanja": "南區",
+   "hanjaMeaning": "남쪽 구",
+   "look": "황령산 남쪽 기슭에서 바다로 뻗은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "부산 북구": {
+   "sido": "부산",
+   "name": "북구",
+   "mountains": [
+    "금정산",
+    "백양산"
+   ],
+   "waters": [],
+   "sea": null,
+   "hanja": "北區",
+   "hanjaMeaning": "북쪽 구",
+   "look": "금정산과 백양산 자락에 걸친 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%81%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EC%A0%95%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%B0%B1%EC%96%91%EC%82%B0_(%EB%B6%80%EC%82%B0)"
+   ]
+  },
+  "부산 해운대구": {
+   "sido": "부산",
+   "name": "해운대구",
+   "mountains": [
+    "장산"
+   ],
+   "waters": [
+    "수영강"
+   ],
+   "sea": "해운대해수욕장·송정해수욕장",
+   "hanja": "海雲臺區",
+   "hanjaMeaning": "바다 해, 구름 운, 대 대. 최치원의 자 해운(海雲)에서 딴 이름",
+   "look": "장산 아래로 모래 해변이 이어지는 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%B4%EC%9A%B4%EB%8C%80%EA%B5%AC"
+   ]
+  },
+  "부산 사하구": {
+   "sido": "부산",
+   "name": "사하구",
+   "mountains": [
+    "승학산",
+    "아미산"
+   ],
+   "waters": [
+    "낙동강"
+   ],
+   "sea": "남해(다대포)",
+   "hanja": "沙下區",
+   "hanjaMeaning": "모래 사, 아래 하",
+   "look": "낙동강이 바다와 만나는 하구, 승학산 아래 다대포",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%82%AC%ED%95%98%EA%B5%AC"
+   ]
+  },
+  "부산 금정구": {
+   "sido": "부산",
+   "name": "금정구",
+   "mountains": [
+    "금정산"
+   ],
+   "waters": [
+    "온천천",
+    "수영강"
+   ],
+   "sea": null,
+   "hanja": "金井區",
+   "hanjaMeaning": "쇠 금, 우물 정. 금정산의 금샘(金井)에서 딴 이름",
+   "look": "금정산 동쪽 기슭과 온천천·수영강 상류의 골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EC%A0%95%EA%B5%AC"
+   ]
+  },
+  "부산 강서구": {
+   "sido": "부산",
+   "name": "강서구",
+   "mountains": [
+    "연대봉",
+    "봉화산"
+   ],
+   "waters": [
+    "낙동강",
+    "서낙동강"
+   ],
+   "sea": "남해",
+   "hanja": "江西區",
+   "hanjaMeaning": "강(낙동강)의 서쪽",
+   "look": "낙동강 하구 삼각주 평야와 가덕도",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EC%84%9C%EA%B5%AC_(%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "부산 연제구": {
+   "sido": "부산",
+   "name": "연제구",
+   "mountains": [
+    "배산",
+    "황령산"
+   ],
+   "waters": [
+    "온천천",
+    "수영강"
+   ],
+   "sea": null,
+   "hanja": "蓮堤區",
+   "hanjaMeaning": "연꽃 련, 둑 제. 연산동의 '연'과 거제동의 '제'를 딴 이름",
+   "look": "온천천과 수영강 사이 평지에 낮은 산이 솟은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%97%B0%EC%A0%9C%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%ED%99%A9%EB%A0%B9%EC%82%B0"
+   ]
+  },
+  "부산 수영구": {
+   "sido": "부산",
+   "name": "수영구",
+   "mountains": [
+    "금련산",
+    "황령산"
+   ],
+   "waters": [
+    "수영강"
+   ],
+   "sea": "광안리해수욕장",
+   "hanja": "水營區",
+   "hanjaMeaning": "물 수, 진영 영. 경상좌수영이 있던 데서 딴 이름",
+   "look": "금련산 아래 광안리 바닷가와 수영강 하구",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%88%98%EC%98%81%EA%B5%AC"
+   ]
+  },
+  "부산 사상구": {
+   "sido": "부산",
+   "name": "사상구",
+   "mountains": [
+    "백양산",
+    "승학산"
+   ],
+   "waters": [
+    "낙동강"
+   ],
+   "sea": null,
+   "hanja": "沙上區",
+   "hanjaMeaning": "모래 사, 위 상",
+   "look": "백양산 서쪽 기슭과 낙동강 사이의 강변 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%82%AC%EC%83%81%EA%B5%AC"
+   ]
+  },
+  "부산 기장군": {
+   "sido": "부산",
+   "name": "기장군",
+   "mountains": [
+    "달음산",
+    "불광산"
+   ],
+   "waters": [
+    "좌광천",
+    "일광천"
+   ],
+   "sea": "동해",
+   "hanja": "機張郡",
+   "hanjaMeaning": "베틀 기, 베풀 장",
+   "look": "달음산 등 산줄기가 동해 포구로 내려앉는 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B8%B0%EC%9E%A5%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%A2%8C%EA%B4%91%EC%B2%9C",
+    "https://ko.wikipedia.org/wiki/%EC%9D%BC%EA%B4%91%EC%B2%9C"
+   ]
+  },
+  "대구 중구": {
+   "sido": "대구",
+   "name": "중구",
+   "mountains": [],
+   "waters": [
+    "신천"
+   ],
+   "sea": null,
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구",
+   "look": "대구 분지 한가운데의 평탄한 옛 도심",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "대구 동구": {
+   "sido": "대구",
+   "name": "동구",
+   "mountains": [
+    "팔공산"
+   ],
+   "waters": [
+    "금호강",
+    "신천"
+   ],
+   "sea": null,
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "북쪽 팔공산 산지에서 남쪽 금호강 가로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "대구 서구": {
+   "sido": "대구",
+   "name": "서구",
+   "mountains": [
+    "와룡산"
+   ],
+   "waters": [
+    "달서천"
+   ],
+   "sea": null,
+   "hanja": "西區",
+   "hanjaMeaning": "서쪽 구",
+   "look": "와룡산 동쪽 자락과 달서천 가의 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B5%AC_(%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EC%99%80%EB%A3%A1%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8C%80%EA%B5%AC%EC%97%BC%EC%83%89%EC%82%B0%EC%97%85%EB%8B%A8%EC%A7%80"
+   ]
+  },
+  "대구 남구": {
+   "sido": "대구",
+   "name": "남구",
+   "mountains": [
+    "앞산"
+   ],
+   "waters": [
+    "신천"
+   ],
+   "sea": null,
+   "hanja": "南區",
+   "hanjaMeaning": "남쪽 구",
+   "look": "앞산 북쪽 기슭에서 신천 가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B5%AC_(%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "대구 북구": {
+   "sido": "대구",
+   "name": "북구",
+   "mountains": [
+    "함지산"
+   ],
+   "waters": [
+    "금호강",
+    "팔거천"
+   ],
+   "sea": null,
+   "hanja": "北區",
+   "hanjaMeaning": "북쪽 구",
+   "look": "금호강이 가운데를 가로지르는 강변 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%81%EA%B5%AC_(%EB%8C%80%EA%B5%AC%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%ED%95%A8%EC%A7%80%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%8C%94%EA%B1%B0%EC%B2%9C"
+   ]
+  },
+  "대구 수성구": {
+   "sido": "대구",
+   "name": "수성구",
+   "mountains": [
+    "용지봉",
+    "대덕산"
+   ],
+   "waters": [
+    "수성못"
+   ],
+   "sea": null,
+   "hanja": "壽城區",
+   "hanjaMeaning": "목숨 수, 성 성",
+   "look": "남쪽 용지봉·대덕산 산지 아래 수성못이 있는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%88%98%EC%84%B1%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%A3%BC%EC%82%B0%EC%95%88%EC%82%B0%EC%95%94%EC%A7%88%EC%95%94",
+    "https://ko.wikipedia.org/wiki/%EB%8C%80%EB%8D%95%EC%82%B0"
+   ]
+  },
+  "대구 달서구": {
+   "sido": "대구",
+   "name": "달서구",
+   "mountains": [
+    "와룡산"
+   ],
+   "waters": [
+    "낙동강",
+    "금호강"
+   ],
+   "sea": null,
+   "hanja": "達西區",
+   "hanjaMeaning": "통달할 달, 서녘 서. 옛 달성군 달서면에서 딴 이름",
+   "look": "와룡산과 금호강 가에 걸친 대구 남서쪽 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8B%AC%EC%84%9C%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EC%99%80%EB%A3%A1%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%ED%98%B8%EA%B0%95"
+   ]
+  },
+  "대구 달성군": {
+   "sido": "대구",
+   "name": "달성군",
+   "mountains": [
+    "비슬산"
+   ],
+   "waters": [
+    "낙동강",
+    "금호강"
+   ],
+   "sea": null,
+   "hanja": "達城郡",
+   "hanjaMeaning": "통달할 달, 성 성. 대구의 옛 이름에서 딴 이름",
+   "look": "비슬산 줄기와 낙동강이 대구 남서쪽을 감싸는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8B%AC%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "울산 중구": {
+   "sido": "울산",
+   "name": "중구",
+   "mountains": [
+    "함월산"
+   ],
+   "waters": [
+    "태화강",
+    "동천"
+   ],
+   "sea": null,
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구",
+   "look": "태화강 북쪽 강변 평지와 뒤쪽 낮은 산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EB%B0%B1%EC%96%91%EC%82%AC_(%EC%9A%B8%EC%82%B0_%EC%A4%91%EA%B5%AC)"
+   ]
+  },
+  "울산 남구": {
+   "sido": "울산",
+   "name": "남구",
+   "mountains": [],
+   "waters": [
+    "태화강",
+    "여천천"
+   ],
+   "sea": "동해(울산항)",
+   "hanja": "南區",
+   "hanjaMeaning": "남쪽 구",
+   "look": "태화강 남쪽 평지가 울산항으로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B5%AC_(%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "울산 동구": {
+   "sido": "울산",
+   "name": "동구",
+   "mountains": [
+    "마골산"
+   ],
+   "waters": [],
+   "sea": "동해(일산해수욕장)",
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "동해로 튀어나온 방어진 반도",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "울산 북구": {
+   "sido": "울산",
+   "name": "북구",
+   "mountains": [
+    "무룡산",
+    "동대산"
+   ],
+   "waters": [
+    "동천"
+   ],
+   "sea": "정자항·정자해수욕장",
+   "hanja": "北區",
+   "hanjaMeaning": "북쪽 구",
+   "look": "무룡산·동대산 줄기와 동천, 동쪽 정자 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%81%EA%B5%AC_(%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EB%AC%B4%EB%A3%A1%EC%82%B0_(%EC%9A%B8%EC%82%B0)",
+    "https://ko.wikipedia.org/wiki/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%EC%9D%98_%EC%82%AC%EC%A0%81_(1960%EB%85%84%EB%8C%80)",
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EC%B2%9C"
+   ]
+  },
+  "울산 울주군": {
+   "sido": "울산",
+   "name": "울주군",
+   "mountains": [
+    "가지산",
+    "신불산"
+   ],
+   "waters": [
+    "태화강",
+    "회야강"
+   ],
+   "sea": "동해",
+   "hanja": "蔚州郡",
+   "hanjaMeaning": "우거질 울, 고을 주",
+   "look": "서쪽 높은 산에서 동쪽 동해 바닷가까지 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9A%B8%EC%A3%BC%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B0%80%EC%A7%80%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%8B%A0%EB%B6%88%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%83%9C%ED%99%94%EA%B0%95",
+    "https://ko.wikipedia.org/wiki/%ED%9A%8C%EC%95%BC%EA%B0%95"
+   ]
+  },
+  "광주 동구": {
+   "sido": "광주",
+   "name": "동구",
+   "mountains": [
+    "무등산"
+   ],
+   "waters": [
+    "광주천"
+   ],
+   "sea": null,
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "무등산 서쪽 기슭에서 광주천 가로 내려오는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "광주 서구": {
+   "sido": "광주",
+   "name": "서구",
+   "mountains": [
+    "금당산",
+    "개금산"
+   ],
+   "waters": [
+    "광주천"
+   ],
+   "sea": null,
+   "hanja": "西區",
+   "hanjaMeaning": "서쪽 구",
+   "look": "금당산 등 낮은 산과 광주천 가 평지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B5%AC_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "광주 남구": {
+   "sido": "광주",
+   "name": "남구",
+   "mountains": [],
+   "waters": [],
+   "sea": null,
+   "hanja": "南區",
+   "hanjaMeaning": "남쪽 구",
+   "look": "",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B5%AC_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "광주 북구": {
+   "sido": "광주",
+   "name": "북구",
+   "mountains": [
+    "무등산"
+   ],
+   "waters": [
+    "영산강"
+   ],
+   "sea": null,
+   "hanja": "北區",
+   "hanjaMeaning": "북쪽 구",
+   "look": "동쪽 무등산 자락에서 영산강 가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%81%EA%B5%AC_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EB%AC%B4%EB%93%B1%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%82%B0%EA%B0%95"
+   ]
+  },
+  "광주 광산구": {
+   "sido": "광주",
+   "name": "광산구",
+   "mountains": [
+    "용진산"
+   ],
+   "waters": [
+    "영산강",
+    "황룡강"
+   ],
+   "sea": null,
+   "hanja": "光山區",
+   "hanjaMeaning": "빛 광, 산 산",
+   "look": "영산강과 황룡강이 흐르는 광주 서쪽 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%82%B0%EA%B5%AC",
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%A3%BC_%EC%9A%A9%EC%A7%84%EC%82%B0_%EB%A7%88%EC%95%A0%EC%97%AC%EB%9E%98%EC%A2%8C%EC%83%81",
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%82%B0%EA%B0%95",
+    "https://ko.wikipedia.org/wiki/%ED%99%A9%EB%A3%A1%EA%B0%95"
+   ]
+  },
+  "대전 동구": {
+   "sido": "대전",
+   "name": "동구",
+   "mountains": [
+    "식장산",
+    "계족산"
+   ],
+   "waters": [
+    "대청호",
+    "대전천"
+   ],
+   "sea": null,
+   "hanja": "東區",
+   "hanjaMeaning": "동쪽 구",
+   "look": "식장산 줄기와 대청호를 낀 산자락 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%EA%B5%AC_(%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "대전 중구": {
+   "sido": "대전",
+   "name": "중구",
+   "mountains": [
+    "보문산"
+   ],
+   "waters": [
+    "대전천",
+    "유등천"
+   ],
+   "sea": null,
+   "hanja": "中區",
+   "hanjaMeaning": "가운데 구",
+   "look": "동쪽 대전천과 서쪽 유등천 사이의 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A4%91%EA%B5%AC_(%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EB%B3%B4%EB%AC%B8%EC%82%B0"
+   ]
+  },
+  "대전 서구": {
+   "sido": "대전",
+   "name": "서구",
+   "mountains": [
+    "구봉산",
+    "장태산"
+   ],
+   "waters": [
+    "갑천",
+    "유등천"
+   ],
+   "sea": null,
+   "hanja": "西區",
+   "hanjaMeaning": "서쪽 구",
+   "look": "갑천과 유등천 사이 평지와 남쪽 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B5%AC_(%EB%8C%80%EC%A0%84%EA%B4%91%EC%97%AD%EC%8B%9C)"
+   ]
+  },
+  "대전 유성구": {
+   "sido": "대전",
+   "name": "유성구",
+   "mountains": [
+    "계룡산",
+    "갑하산"
+   ],
+   "waters": [
+    "갑천",
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "儒城區",
+   "hanjaMeaning": "선비 유, 성 성",
+   "look": "서쪽 계룡산 줄기에서 갑천 가 평지로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9C%A0%EC%84%B1%EA%B5%AC"
+   ]
+  },
+  "대전 대덕구": {
+   "sido": "대전",
+   "name": "대덕구",
+   "mountains": [
+    "계족산"
+   ],
+   "waters": [
+    "금강",
+    "대청호"
+   ],
+   "sea": null,
+   "hanja": "大德區",
+   "hanjaMeaning": "대전의 대(大)와 옛 지명 회덕의 덕(德)을 합친 이름",
+   "look": "계족산 서쪽 기슭과 금강 가의 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8C%80%EB%8D%95%EA%B5%AC"
+   ]
+  },
+  "강원 춘천시": {
+   "sido": "강원",
+   "name": "춘천시",
+   "mountains": [
+    "봉의산",
+    "삼악산"
+   ],
+   "waters": [
+    "소양강",
+    "북한강"
+   ],
+   "sea": null,
+   "hanja": "春川市",
+   "hanjaMeaning": "봄 춘, 내 천: 봄 내",
+   "look": "산에 둘러싸인 분지에서 소양강과 북한강이 만나 호수를 이루는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B6%98%EC%B2%9C%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%82%BC%EC%95%85%EC%82%B0_(%EA%B0%95%EC%9B%90)"
+   ]
+  },
+  "강원 원주시": {
+   "sido": "강원",
+   "name": "원주시",
+   "mountains": [
+    "치악산"
+   ],
+   "waters": [
+    "섬강",
+    "원주천"
+   ],
+   "sea": null,
+   "hanja": "原州市",
+   "hanjaMeaning": "벌판 원, 고을 주",
+   "look": "동쪽 치악산 아래 섬강이 흐르는 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9B%90%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "강원 강릉시": {
+   "sido": "강원",
+   "name": "강릉시",
+   "mountains": [
+    "대관령",
+    "오대산"
+   ],
+   "waters": [
+    "남대천",
+    "경포호"
+   ],
+   "sea": "동해",
+   "hanja": "江陵市",
+   "hanjaMeaning": "강 강, 큰 언덕 릉",
+   "look": "서쪽 태백산맥과 동쪽 동해 사이에 길게 놓인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EB%A6%89%EC%8B%9C"
+   ]
+  },
+  "강원 동해시": {
+   "sido": "강원",
+   "name": "동해시",
+   "mountains": [
+    "두타산",
+    "청옥산"
+   ],
+   "waters": [
+    "전천",
+    "무릉계곡"
+   ],
+   "sea": "동해",
+   "hanja": "東海市",
+   "hanjaMeaning": "동쪽 바다",
+   "look": "두타산·청옥산 골짜기가 곧장 동해 항구로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8F%99%ED%95%B4%EC%8B%9C"
+   ]
+  },
+  "강원 태백시": {
+   "sido": "강원",
+   "name": "태백시",
+   "mountains": [
+    "태백산",
+    "매봉산"
+   ],
+   "waters": [
+    "황지천",
+    "골지천"
+   ],
+   "sea": null,
+   "hanja": "太白市",
+   "hanjaMeaning": "클 태, 흰 백",
+   "look": "한강과 낙동강이 시작되는 높은 산간",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%83%9C%EB%B0%B1%EC%8B%9C"
+   ]
+  },
+  "강원 속초시": {
+   "sido": "강원",
+   "name": "속초시",
+   "mountains": [
+    "설악산"
+   ],
+   "waters": [
+    "영랑호",
+    "청초호"
+   ],
+   "sea": "동해",
+   "hanja": "束草市",
+   "hanjaMeaning": "묶을 속, 풀 초",
+   "look": "설악산과 동해 사이, 석호 두 곳을 품은 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%86%8D%EC%B4%88%EC%8B%9C"
+   ]
+  },
+  "강원 삼척시": {
+   "sido": "강원",
+   "name": "삼척시",
+   "mountains": [
+    "두타산",
+    "덕항산"
+   ],
+   "waters": [
+    "오십천",
+    "마읍천"
+   ],
+   "sea": "동해",
+   "hanja": "三陟市",
+   "hanjaMeaning": "석 삼, 오를 척",
+   "look": "높은 태백산맥이 급경사로 동해에 떨어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%82%BC%EC%B2%99%EC%8B%9C"
+   ]
+  },
+  "강원 홍천군": {
+   "sido": "강원",
+   "name": "홍천군",
+   "mountains": [
+    "가리산"
+   ],
+   "waters": [
+    "홍천강"
+   ],
+   "sea": null,
+   "hanja": "洪川郡",
+   "hanjaMeaning": "넓을 홍, 내 천",
+   "look": "가장 넓은 군, 산 사이로 홍천강이 길게 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%99%8D%EC%B2%9C%EA%B5%B0"
+   ]
+  },
+  "강원 횡성군": {
+   "sido": "강원",
+   "name": "횡성군",
+   "mountains": [
+    "태기산",
+    "치악산"
+   ],
+   "waters": [
+    "섬강"
+   ],
+   "sea": null,
+   "hanja": "橫城郡",
+   "hanjaMeaning": "가로 횡, 성 성",
+   "look": "태기산 등 높은 산 사이로 섬강이 흐르는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%9A%A1%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "강원 영월군": {
+   "sido": "강원",
+   "name": "영월군",
+   "mountains": [
+    "백덕산",
+    "봉래산"
+   ],
+   "waters": [
+    "동강",
+    "서강"
+   ],
+   "sea": null,
+   "hanja": "寧越郡",
+   "hanjaMeaning": "편안할 녕, 넘을 월",
+   "look": "동강과 서강이 굽이쳐 만나 남한강이 되는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%9B%94%EA%B5%B0"
+   ]
+  },
+  "강원 평창군": {
+   "sido": "강원",
+   "name": "평창군",
+   "mountains": [
+    "오대산",
+    "계방산"
+   ],
+   "waters": [
+    "평창강"
+   ],
+   "sea": null,
+   "hanja": "平昌郡",
+   "hanjaMeaning": "평평할 평, 창성할 창",
+   "look": "평균 높이 600m가 넘는 태백산맥 한가운데 고원",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%8F%89%EC%B0%BD%EA%B5%B0"
+   ]
+  },
+  "강원 정선군": {
+   "sido": "강원",
+   "name": "정선군",
+   "mountains": [
+    "가리왕산",
+    "두위봉"
+   ],
+   "waters": [
+    "골지천",
+    "송천"
+   ],
+   "sea": null,
+   "hanja": "旌善郡",
+   "hanjaMeaning": "기 정, 착할 선",
+   "look": "높은 산 사이로 물길이 굽이도는 깊은 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A0%95%EC%84%A0%EA%B5%B0"
+   ]
+  },
+  "강원 철원군": {
+   "sido": "강원",
+   "name": "철원군",
+   "mountains": [
+    "금학산",
+    "명성산"
+   ],
+   "waters": [
+    "한탄강"
+   ],
+   "sea": null,
+   "hanja": "鐵原郡",
+   "hanjaMeaning": "쇠 철, 벌판 원",
+   "look": "한반도 중앙부, 금학산 아래 한탄강이 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%A0%EC%9B%90%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%ED%95%99%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%AA%85%EC%84%B1%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%95%9C%ED%83%84%EA%B0%95"
+   ]
+  },
+  "강원 화천군": {
+   "sido": "강원",
+   "name": "화천군",
+   "mountains": [
+    "화악산",
+    "용화산"
+   ],
+   "waters": [
+    "북한강",
+    "파로호"
+   ],
+   "sea": null,
+   "hanja": "華川郡",
+   "hanjaMeaning": "빛날 화, 내 천",
+   "look": "산이 대부분이고 북한강이 파로호로 모이는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%99%94%EC%B2%9C%EA%B5%B0"
+   ]
+  },
+  "강원 양구": {
+   "sido": "강원",
+   "name": "양구",
+   "mountains": [
+    "대암산"
+   ],
+   "waters": [
+    "파로호",
+    "소양강"
+   ],
+   "sea": null,
+   "hanja": "楊口郡",
+   "hanjaMeaning": "버들 양, 어귀 구",
+   "look": "높은 산줄기 사이에 펀치볼 분지가 있는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EA%B5%AC%EA%B5%B0"
+   ]
+  },
+  "강원 인제군": {
+   "sido": "강원",
+   "name": "인제군",
+   "mountains": [
+    "설악산",
+    "점봉산"
+   ],
+   "waters": [
+    "소양강",
+    "내린천"
+   ],
+   "sea": null,
+   "hanja": "麟蹄郡",
+   "hanjaMeaning": "기린 린, 발굽 제: 기린 발굽",
+   "look": "설악산 서쪽, 내린천과 소양강이 흐르는 깊은 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%B8%EC%A0%9C%EA%B5%B0"
+   ]
+  },
+  "강원 고성군": {
+   "sido": "강원",
+   "name": "고성군",
+   "mountains": [
+    "금강산",
+    "향로봉"
+   ],
+   "waters": [
+    "화진포",
+    "송지호"
+   ],
+   "sea": "동해",
+   "hanja": "高城郡",
+   "hanjaMeaning": "높을 고, 성 성: 높은 성",
+   "look": "태백산맥 줄기가 동해 바닷가로 내려앉는 최북단 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EC%84%B1%EA%B5%B0_(%EA%B0%95%EC%9B%90%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84)",
+    "https://ko.wikipedia.org/wiki/%ED%96%A5%EB%A1%9C%EB%B4%89"
+   ]
+  },
+  "강원 양양군": {
+   "sido": "강원",
+   "name": "양양군",
+   "mountains": [
+    "설악산",
+    "오대산"
+   ],
+   "waters": [
+    "남대천"
+   ],
+   "sea": "동해",
+   "hanja": "襄陽郡",
+   "hanjaMeaning": "도울 양, 볕 양",
+   "look": "설악산 아래 남대천이 동해로 흘러드는 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%96%91%EA%B5%B0"
+   ]
+  },
+  "충남 천안시": {
+   "sido": "충남",
+   "name": "천안시",
+   "mountains": [
+    "광덕산",
+    "태조산"
+   ],
+   "waters": [
+    "곡교천",
+    "병천천"
+   ],
+   "sea": null,
+   "hanja": "天安市",
+   "hanjaMeaning": "하늘 천, 편안할 안",
+   "look": "차령산맥 자락의 낮은 산과 구릉, 물줄기가 갈리는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%9C%EC%95%88%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EB%B3%91%EC%B2%9C%EC%B2%9C"
+   ]
+  },
+  "충남 아산시": {
+   "sido": "충남",
+   "name": "아산시",
+   "mountains": [
+    "영인산",
+    "광덕산"
+   ],
+   "waters": [
+    "곡교천",
+    "삽교천"
+   ],
+   "sea": "아산만",
+   "hanja": "牙山市",
+   "hanjaMeaning": "어금니 아, 산 산",
+   "look": "곡교천 가 들판과 온천, 북쪽은 아산만",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%95%84%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "충남 당진시": {
+   "sido": "충남",
+   "name": "당진시",
+   "mountains": [
+    "아미산"
+   ],
+   "waters": [
+    "삽교천",
+    "석문호"
+   ],
+   "sea": "서해안(아산만)",
+   "hanja": "唐津市",
+   "hanjaMeaning": "당나라 당, 나루 진",
+   "look": "낮은 구릉과 간척 들판이 서해로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8B%B9%EC%A7%84%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%95%84%EB%AF%B8%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8B%B9%EC%A7%84_%EB%8B%A8%EC%B8%B5",
+    "https://ko.wikipedia.org/wiki/%EC%95%84%EC%82%B0%EB%A7%8C"
+   ]
+  },
+  "충남 서천군": {
+   "sido": "충남",
+   "name": "서천군",
+   "mountains": [
+    "희리산"
+   ],
+   "waters": [
+    "금강"
+   ],
+   "sea": "황해",
+   "hanja": "舒川郡",
+   "hanjaMeaning": "펼 서, 내 천",
+   "look": "금강이 서해로 흘러드는 하구의 들과 갯벌",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EC%B2%9C%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%ED%9D%AC%EB%A6%AC%EC%82%B0"
+   ]
+  },
+  "충남 예산군": {
+   "sido": "충남",
+   "name": "예산군",
+   "mountains": [
+    "가야산",
+    "봉수산"
+   ],
+   "waters": [
+    "무한천",
+    "삽교천"
+   ],
+   "sea": null,
+   "hanja": "禮山郡",
+   "hanjaMeaning": "예도 례, 산 산",
+   "look": "가야산 줄기 동쪽, 삽교천·무한천 가의 들판",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%88%EC%82%B0%EA%B5%B0"
+   ]
+  },
+  "충남 공주시": {
+   "sido": "충남",
+   "name": "공주시",
+   "mountains": [
+    "계룡산"
+   ],
+   "waters": [
+    "금강",
+    "유구천"
+   ],
+   "sea": null,
+   "hanja": "公州市",
+   "hanjaMeaning": "공변될 공, 고을 주",
+   "look": "금강이 한가운데를 흐르고 계룡산이 남동쪽에 솟은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%B5%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "충남 서산시": {
+   "sido": "충남",
+   "name": "서산시",
+   "mountains": [
+    "가야산",
+    "팔봉산"
+   ],
+   "waters": [
+    "간월호",
+    "부남호"
+   ],
+   "sea": "황해(가로림만·천수만)",
+   "hanja": "瑞山市",
+   "hanjaMeaning": "상서로울 서, 산 산",
+   "look": "낮은 구릉이 굴곡 많은 해안과 간척 호수로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "충남 금산군": {
+   "sido": "충남",
+   "name": "금산군",
+   "mountains": [
+    "서대산",
+    "대둔산"
+   ],
+   "waters": [
+    "금강",
+    "봉황천"
+   ],
+   "sea": null,
+   "hanja": "錦山郡",
+   "hanjaMeaning": "비단 금, 산 산",
+   "look": "산으로 둘러싸인 분지에 금강 상류가 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EC%82%B0%EA%B5%B0"
+   ]
+  },
+  "충남 청양군": {
+   "sido": "충남",
+   "name": "청양군",
+   "mountains": [
+    "칠갑산"
+   ],
+   "waters": [
+    "지천",
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "靑陽郡",
+   "hanjaMeaning": "푸를 청, 볕 양",
+   "look": "칠갑산을 가운데 두고 산과 골짜기가 이어진 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%AD%EC%96%91%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EA%B0%95"
+   ]
+  },
+  "충남 태안군": {
+   "sido": "충남",
+   "name": "태안군",
+   "mountains": [
+    "백화산"
+   ],
+   "waters": [],
+   "sea": "서해(태안반도)",
+   "hanja": "泰安郡",
+   "hanjaMeaning": "클 태, 편안할 안",
+   "look": "들쭉날쭉한 리아스식 해안과 119개 섬, 모래 해변",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%83%9C%EC%95%88%EA%B5%B0"
+   ]
+  },
+  "충남 보령시": {
+   "sido": "충남",
+   "name": "보령시",
+   "mountains": [
+    "성주산",
+    "오서산"
+   ],
+   "waters": [
+    "대천천",
+    "웅천천"
+   ],
+   "sea": "서해(대천해수욕장)",
+   "hanja": "保寧市",
+   "hanjaMeaning": "지킬 보, 편안할 녕",
+   "look": "성주산 줄기 서쪽으로 갯벌과 해수욕장이 이어진 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B3%B4%EB%A0%B9%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%98%A4%EC%84%9C%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8C%80%EC%B2%9C%EC%B2%9C",
+    "https://ko.wikipedia.org/wiki/%EC%9B%85%EC%B2%9C%EC%B2%9C"
+   ]
+  },
+  "충남 논산시": {
+   "sido": "충남",
+   "name": "논산시",
+   "mountains": [
+    "대둔산",
+    "계룡산"
+   ],
+   "waters": [
+    "논산천",
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "論山市",
+   "hanjaMeaning": "논할 론, 산 산",
+   "look": "동쪽 대둔산에서 서쪽 금강 가 들판으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%85%BC%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "충남 부여군": {
+   "sido": "충남",
+   "name": "부여군",
+   "mountains": [
+    "만수산",
+    "부소산"
+   ],
+   "waters": [
+    "금강",
+    "백마강"
+   ],
+   "sea": null,
+   "hanja": "扶餘郡",
+   "hanjaMeaning": "도울 부, 남을 여",
+   "look": "금강(백마강)이 굽이쳐 흐르는 낮은 들과 구릉",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%80%EC%97%AC%EA%B5%B0"
+   ]
+  },
+  "충남 홍성군": {
+   "sido": "충남",
+   "name": "홍성군",
+   "mountains": [
+    "오서산",
+    "용봉산"
+   ],
+   "waters": [
+    "삽교천",
+    "금마천"
+   ],
+   "sea": "서해안(천수만)",
+   "hanja": "洪城郡",
+   "hanjaMeaning": "넓을 홍, 성 성",
+   "look": "용봉산·오서산 사이 구릉이 서해 바닷가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%99%8D%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "세종 세종특별자치시": {
+   "sido": "세종",
+   "name": "세종특별자치시",
+   "mountains": [
+    "원수산"
+   ],
+   "waters": [
+    "금강",
+    "미호강"
+   ],
+   "sea": null,
+   "hanja": "世宗特別自治市",
+   "hanjaMeaning": "세상 세, 마루 종. 세종대왕의 묘호에서 딴 이름",
+   "look": "금강과 미호강이 만나는 물가의 들과 낮은 산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%B8%EC%A2%85%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%9B%90%EC%88%98%EC%82%B0"
+   ]
+  },
+  "충북 청주시": {
+   "sido": "충북",
+   "name": "청주시",
+   "mountains": [
+    "우암산"
+   ],
+   "waters": [
+    "무심천",
+    "미호강"
+   ],
+   "sea": null,
+   "hanja": "淸州市",
+   "hanjaMeaning": "맑을 청, 고을 주",
+   "look": "우암산 서쪽으로 무심천이 흐르고 미호강 들판이 펼쳐진 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%AD%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "충북 충주시": {
+   "sido": "충북",
+   "name": "충주시",
+   "mountains": [
+    "계명산",
+    "월악산"
+   ],
+   "waters": [
+    "남한강",
+    "달천"
+   ],
+   "sea": null,
+   "hanja": "忠州市",
+   "hanjaMeaning": "충성 충, 고을 주",
+   "look": "남한강과 달천이 만나는 분지와 충주호",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B6%A9%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "충북 제천시": {
+   "sido": "충북",
+   "name": "제천시",
+   "mountains": [
+    "월악산",
+    "금수산"
+   ],
+   "waters": [
+    "청풍호",
+    "의림지"
+   ],
+   "sea": null,
+   "hanja": "堤川市",
+   "hanjaMeaning": "둑 제, 내 천",
+   "look": "산으로 둘러싸인 내륙 분지와 청풍호",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "충북 보은군": {
+   "sido": "충북",
+   "name": "보은군",
+   "mountains": [
+    "속리산",
+    "구병산"
+   ],
+   "waters": [
+    "보청천"
+   ],
+   "sea": null,
+   "hanja": "報恩郡",
+   "hanjaMeaning": "갚을 보, 은혜 은",
+   "look": "동쪽 속리산 아래 산에 둘러싸인 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B3%B4%EC%9D%80%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EB%B3%B4%EC%9D%80%EC%9D%8D"
+   ]
+  },
+  "충북 옥천군": {
+   "sido": "충북",
+   "name": "옥천군",
+   "mountains": [
+    "팔음산",
+    "장령산"
+   ],
+   "waters": [
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "沃川郡",
+   "hanjaMeaning": "기름질 옥, 내 천",
+   "look": "금강이 굽이도는 충북 남쪽 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%A5%EC%B2%9C%EA%B5%B0"
+   ]
+  },
+  "충북 영동군": {
+   "sido": "충북",
+   "name": "영동군",
+   "mountains": [
+    "민주지산",
+    "천태산"
+   ],
+   "waters": [
+    "금강",
+    "초강"
+   ],
+   "sea": null,
+   "hanja": "永同郡",
+   "hanjaMeaning": "길 영, 한가지 동",
+   "look": "민주지산 등 높은 산에 둘러싸인 충북 남쪽 끝 골짜기",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EB%8F%99%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EA%B0%95",
+    "https://ko.wikipedia.org/wiki/%EC%B4%88%EA%B0%95%EB%A6%AC"
+   ]
+  },
+  "충북 증평군": {
+   "sido": "충북",
+   "name": "증평군",
+   "mountains": [
+    "좌구산",
+    "두타산"
+   ],
+   "waters": [
+    "보강천"
+   ],
+   "sea": null,
+   "hanja": "曾坪郡",
+   "hanjaMeaning": "일찍 증, 들 평",
+   "look": "좌구산 아래 보강천 가에 들이 펼쳐진 작은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A6%9D%ED%8F%89%EA%B5%B0"
+   ]
+  },
+  "충북 진천군": {
+   "sido": "충북",
+   "name": "진천군",
+   "mountains": [
+    "두타산"
+   ],
+   "waters": [
+    "미호강",
+    "백곡천"
+   ],
+   "sea": null,
+   "hanja": "鎭川郡",
+   "hanjaMeaning": "진압할 진, 내 천",
+   "look": "차령산맥에 둘러싸인 분지에 미호강이 흐르는 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A7%84%EC%B2%9C%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EB%91%90%ED%83%80%EC%82%B0"
+   ]
+  },
+  "충북 괴산군": {
+   "sido": "충북",
+   "name": "괴산군",
+   "mountains": [
+    "군자산",
+    "조령산"
+   ],
+   "waters": [
+    "달천"
+   ],
+   "sea": null,
+   "hanja": "槐山郡",
+   "hanjaMeaning": "느티나무 괴, 산 산",
+   "look": "소백산맥 자락 높은 산과 달천 골짜기가 이어진 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%B4%EC%82%B0%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B5%B0%EC%9E%90%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%A1%B0%EB%A0%B9%EC%82%B0"
+   ]
+  },
+  "충북 음성군": {
+   "sido": "충북",
+   "name": "음성군",
+   "mountains": [
+    "가섭산",
+    "부용산"
+   ],
+   "waters": [
+    "미호강"
+   ],
+   "sea": null,
+   "hanja": "陰城郡",
+   "hanjaMeaning": "그늘 음, 성 성",
+   "look": "부용산에서 미호강이 시작되는 충북 북서쪽 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%8C%EC%84%B1%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B0%80%EC%84%AD%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EA%B0%95"
+   ]
+  },
+  "충북 단양군": {
+   "sido": "충북",
+   "name": "단양군",
+   "mountains": [
+    "소백산",
+    "금수산"
+   ],
+   "waters": [
+    "남한강"
+   ],
+   "sea": null,
+   "hanja": "丹陽郡",
+   "hanjaMeaning": "붉을 단, 볕 양",
+   "look": "소백산 아래 남한강이 굽이쳐 흐르는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8B%A8%EC%96%91%EA%B5%B0"
+   ]
+  },
+  "전남 목포시": {
+   "sido": "전남",
+   "name": "목포시",
+   "mountains": [
+    "유달산"
+   ],
+   "waters": [
+    "영산강"
+   ],
+   "sea": "황해(목포항)",
+   "hanja": "木浦",
+   "hanjaMeaning": "나무 목, 물가 포",
+   "look": "영산강 하구, 유달산 아래 항구",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%AA%A9%ED%8F%AC%EC%8B%9C"
+   ]
+  },
+  "전남 여수시": {
+   "sido": "전남",
+   "name": "여수시",
+   "mountains": [
+    "영취산",
+    "구봉산"
+   ],
+   "waters": [],
+   "sea": "남해안(여수반도)",
+   "hanja": "麗水市",
+   "hanjaMeaning": "고울 려, 물 수: 고운 물",
+   "look": "남해로 뻗은 여수반도와 돌산도 등 많은 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%97%AC%EC%88%98%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%B7%A8%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%B4%89%EC%82%B0"
+   ]
+  },
+  "전남 순천시": {
+   "sido": "전남",
+   "name": "순천시",
+   "mountains": [
+    "조계산"
+   ],
+   "waters": [
+    "동천",
+    "이사천"
+   ],
+   "sea": "순천만",
+   "hanja": "順天市",
+   "hanjaMeaning": "순할 순, 하늘 천",
+   "look": "조계산 등 산줄기 아래 동천이 순천만으로 흘러드는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%88%9C%EC%B2%9C%EC%8B%9C_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)"
+   ]
+  },
+  "전남 나주시": {
+   "sido": "전남",
+   "name": "나주시",
+   "mountains": [
+    "금성산"
+   ],
+   "waters": [
+    "영산강"
+   ],
+   "sea": null,
+   "hanja": "羅州市",
+   "hanjaMeaning": "벌일 라, 고을 주",
+   "look": "영산강이 한가운데를 흐르는 나주평야",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%98%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "전남 광양시": {
+   "sido": "전남",
+   "name": "광양시",
+   "mountains": [
+    "백운산"
+   ],
+   "waters": [
+    "섬진강"
+   ],
+   "sea": "광양만",
+   "hanja": "光陽市",
+   "hanjaMeaning": "빛 광, 볕 양",
+   "look": "북쪽 백운산에서 남쪽 광양만으로 내려오는 땅, 동쪽은 섬진강",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B4%91%EC%96%91%EC%8B%9C"
+   ]
+  },
+  "전남 담양군": {
+   "sido": "전남",
+   "name": "담양군",
+   "mountains": [
+    "추월산",
+    "병풍산"
+   ],
+   "waters": [
+    "영산강",
+    "담양호"
+   ],
+   "sea": null,
+   "hanja": "潭陽郡",
+   "hanjaMeaning": "못 담, 볕 양",
+   "look": "추월산 등 산 아래 영산강 상류 들판",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%8B%B4%EC%96%91%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8B%B4%EC%96%91%EB%8C%90"
+   ]
+  },
+  "전남 곡성군": {
+   "sido": "전남",
+   "name": "곡성군",
+   "mountains": [
+    "동악산"
+   ],
+   "waters": [
+    "섬진강",
+    "보성강"
+   ],
+   "sea": null,
+   "hanja": "谷城郡",
+   "hanjaMeaning": "골 곡, 성 성: 골짜기 고을",
+   "look": "섬진강과 보성강이 만나는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A1%EC%84%B1%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%9E%85%EB%A9%B4"
+   ]
+  },
+  "전남 구례군": {
+   "sido": "전남",
+   "name": "구례군",
+   "mountains": [
+    "지리산"
+   ],
+   "waters": [
+    "섬진강"
+   ],
+   "sea": null,
+   "hanja": "求禮郡",
+   "hanjaMeaning": "구할 구, 예도 례",
+   "look": "지리산 노고단 아래 섬진강이 가운데를 흐르는 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%A1%80%EA%B5%B0"
+   ]
+  },
+  "전남 고흥군": {
+   "sido": "전남",
+   "name": "고흥군",
+   "mountains": [
+    "팔영산"
+   ],
+   "waters": [],
+   "sea": "남해안(고흥반도)",
+   "hanja": "高興郡",
+   "hanjaMeaning": "높을 고, 일어날 흥",
+   "look": "남해로 뻗은 고흥반도와 230개 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%ED%9D%A5%EA%B5%B0"
+   ]
+  },
+  "전남 보성군": {
+   "sido": "전남",
+   "name": "보성군",
+   "mountains": [
+    "제암산",
+    "일림산"
+   ],
+   "waters": [
+    "보성강"
+   ],
+   "sea": "남해안(득량만)",
+   "hanja": "寶城郡",
+   "hanjaMeaning": "보배 보, 성 성",
+   "look": "산줄기 북쪽은 보성강 골, 남쪽은 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B3%B4%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "전남 화순군": {
+   "sido": "전남",
+   "name": "화순군",
+   "mountains": [
+    "무등산",
+    "백아산"
+   ],
+   "waters": [
+    "지석천",
+    "동복호"
+   ],
+   "sea": null,
+   "hanja": "和順郡",
+   "hanjaMeaning": "화할 화, 순할 순",
+   "look": "무등산 남동쪽, 산이 많은 내륙 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%99%94%EC%88%9C%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%A7%80%EC%84%9D%EC%B2%9C",
+    "https://ko.wikipedia.org/wiki/%ED%99%94%EC%88%9C_%EC%A0%81%EB%B2%BD"
+   ]
+  },
+  "전남 장흥군": {
+   "sido": "전남",
+   "name": "장흥군",
+   "mountains": [
+    "천관산",
+    "제암산"
+   ],
+   "waters": [
+    "탐진강"
+   ],
+   "sea": "득량만",
+   "hanja": "長興郡",
+   "hanjaMeaning": "길 장, 일어날 흥",
+   "look": "탐진강이 남으로 흐르고 천관산이 솟은 남쪽 바닷가 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9E%A5%ED%9D%A5%EA%B5%B0"
+   ]
+  },
+  "전남 강진군": {
+   "sido": "전남",
+   "name": "강진군",
+   "mountains": [
+    "월출산",
+    "만덕산"
+   ],
+   "waters": [
+    "탐진강"
+   ],
+   "sea": "남해(도암만)",
+   "hanja": "康津郡",
+   "hanjaMeaning": "편안할 강, 나루 진. 도강현과 탐진현을 합친 이름",
+   "look": "탐진강이 도암만으로 흘러들며 들을 이룬 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EC%A7%84%EA%B5%B0"
+   ]
+  },
+  "전남 해남군": {
+   "sido": "전남",
+   "name": "해남군",
+   "mountains": [
+    "두륜산",
+    "달마산"
+   ],
+   "waters": [],
+   "sea": "명량해협",
+   "hanja": "海南郡",
+   "hanjaMeaning": "바다 해, 남녘 남: 바다의 남쪽",
+   "look": "화원반도를 중심으로 리아스식 해안선이 긴 서남쪽 끝 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%B4%EB%82%A8%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EB%8B%AC%EB%A7%88%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%AA%85%EB%9F%89%ED%95%B4%ED%98%91"
+   ]
+  },
+  "전남 영암군": {
+   "sido": "전남",
+   "name": "영암군",
+   "mountains": [
+    "월출산"
+   ],
+   "waters": [
+    "영산강",
+    "영암호"
+   ],
+   "sea": "",
+   "hanja": "靈巖郡",
+   "hanjaMeaning": "신령 령, 바위 암: 신령한 바위",
+   "look": "월출산 아래 영산강 하구 쪽으로 열린 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%95%94%EA%B5%B0"
+   ]
+  },
+  "전남 무안군": {
+   "sido": "전남",
+   "name": "무안군",
+   "mountains": [
+    "승달산"
+   ],
+   "waters": [
+    "영산강"
+   ],
+   "sea": "황해",
+   "hanja": "務安郡",
+   "hanjaMeaning": "힘쓸 무, 편안할 안",
+   "look": "영산강 서쪽, 황해 쪽으로 뻗은 무안반도",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%AC%B4%EC%95%88%EA%B5%B0"
+   ]
+  },
+  "전남 함평군": {
+   "sido": "전남",
+   "name": "함평군",
+   "mountains": [
+    "불갑산",
+    "군유산"
+   ],
+   "waters": [
+    "함평천"
+   ],
+   "sea": "서해(함평만)",
+   "hanja": "咸平郡",
+   "hanjaMeaning": "다 함, 평평할 평. 함풍현과 모평현을 합친 이름",
+   "look": "낮은 산과 들 사이로 함평천이 흐르고 서쪽은 함평만",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%A8%ED%8F%89%EA%B5%B0"
+   ]
+  },
+  "전남 영광군": {
+   "sido": "전남",
+   "name": "영광군",
+   "mountains": [
+    "불갑산"
+   ],
+   "waters": [
+    "와탄천"
+   ],
+   "sea": "황해(백수해안)",
+   "hanja": "靈光郡",
+   "hanjaMeaning": "신령 령, 빛 광",
+   "look": "불갑산 서쪽 들판이 서해 바닷가로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EA%B4%91%EA%B5%B0_(%EC%A0%84%EB%82%A8%EA%B4%91%EC%A3%BC%ED%86%B5%ED%95%A9%ED%8A%B9%EB%B3%84%EC%8B%9C)",
+    "https://ko.wikipedia.org/wiki/%EB%B0%B1%EC%88%98%EC%9D%8D"
+   ]
+  },
+  "전남 장성군": {
+   "sido": "전남",
+   "name": "장성군",
+   "mountains": [
+    "백암산",
+    "축령산"
+   ],
+   "waters": [
+    "황룡강",
+    "장성호"
+   ],
+   "sea": null,
+   "hanja": "長城郡",
+   "hanjaMeaning": "길 장, 성 성: 긴 성",
+   "look": "백암산·축령산 아래 황룡강이 흐르는 골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9E%A5%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "전남 완도군": {
+   "sido": "전남",
+   "name": "완도군",
+   "mountains": [
+    "상왕봉"
+   ],
+   "waters": [],
+   "sea": "남해",
+   "hanja": "莞島郡",
+   "hanjaMeaning": "왕골 완, 섬 도",
+   "look": "완도와 265개 섬이 리아스식 해안을 이루는 바다 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%99%84%EB%8F%84%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%99%84%EB%8F%84"
+   ]
+  },
+  "전남 진도군": {
+   "sido": "전남",
+   "name": "진도군",
+   "mountains": [
+    "첨찰산",
+    "금골산"
+   ],
+   "waters": [],
+   "sea": "서해·남해(명량해협)",
+   "hanja": "珍島郡",
+   "hanjaMeaning": "보배 진, 섬 도: 보배 섬",
+   "look": "명량해협 건너 큰 섬 진도와 256개 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A7%84%EB%8F%84%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%B2%A8%EC%B0%B0%EC%82%B0%EB%B4%89%EC%88%98"
+   ]
+  },
+  "전남 신안군": {
+   "sido": "전남",
+   "name": "신안군",
+   "mountains": [],
+   "waters": [],
+   "sea": "황해(다도해)",
+   "hanja": "新安郡",
+   "hanjaMeaning": "새 신, 편안할 안: 새로운 무안(務安)",
+   "look": "서해 다도해에 흩어진 수많은 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%8B%A0%EC%95%88%EA%B5%B0"
+   ]
+  },
+  "전북 전주시": {
+   "sido": "전북",
+   "name": "전주시",
+   "mountains": [
+    "기린봉",
+    "남고산"
+   ],
+   "waters": [
+    "전주천",
+    "만경강"
+   ],
+   "sea": null,
+   "hanja": "全州市",
+   "hanjaMeaning": "온전할 전, 고을 주",
+   "look": "남동쪽 산에서 전주천이 흘러 북서쪽 들로 열리는 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A0%84%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "전북 군산시": {
+   "sido": "전북",
+   "name": "군산시",
+   "mountains": [
+    "월명산",
+    "오성산"
+   ],
+   "waters": [
+    "금강",
+    "만경강"
+   ],
+   "sea": "황해",
+   "hanja": "群山市",
+   "hanjaMeaning": "무리 군, 산 산",
+   "look": "금강과 만경강 하구 사이 평야와 앞바다 고군산군도",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%B0%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "전북 익산시": {
+   "sido": "전북",
+   "name": "익산시",
+   "mountains": [
+    "미륵산",
+    "천호산"
+   ],
+   "waters": [
+    "만경강",
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "益山市",
+   "hanjaMeaning": "더할 익, 산 산",
+   "look": "북동쪽 미륵산 말고는 대부분 평야인 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%B5%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "전북 정읍시": {
+   "sido": "전북",
+   "name": "정읍시",
+   "mountains": [
+    "내장산",
+    "입암산"
+   ],
+   "waters": [
+    "동진강",
+    "정읍천"
+   ],
+   "sea": null,
+   "hanja": "井邑市",
+   "hanjaMeaning": "우물 정, 고을 읍: 샘 고을",
+   "look": "동남쪽 내장산에서 서북쪽 동진강 들판으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A0%95%EC%9D%8D%EC%8B%9C"
+   ]
+  },
+  "전북 남원시": {
+   "sido": "전북",
+   "name": "남원시",
+   "mountains": [
+    "지리산",
+    "교룡산"
+   ],
+   "waters": [
+    "요천",
+    "섬진강"
+   ],
+   "sea": null,
+   "hanja": "南原市",
+   "hanjaMeaning": "남녘 남, 벌판 원",
+   "look": "지리산 서북쪽, 요천이 흐르는 남원분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EC%9B%90%EC%8B%9C"
+   ]
+  },
+  "전북 김제시": {
+   "sido": "전북",
+   "name": "김제시",
+   "mountains": [
+    "모악산"
+   ],
+   "waters": [
+    "만경강",
+    "동진강"
+   ],
+   "sea": "서해",
+   "hanja": "金堤市",
+   "hanjaMeaning": "쇠 금, 둑 제",
+   "look": "만경강과 동진강 사이 너른 평야, 동쪽 끝에 모악산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B9%80%EC%A0%9C%EC%8B%9C"
+   ]
+  },
+  "전북 완주군": {
+   "sido": "전북",
+   "name": "완주군",
+   "mountains": [
+    "대둔산",
+    "모악산"
+   ],
+   "waters": [
+    "만경강",
+    "고산천"
+   ],
+   "sea": null,
+   "hanja": "完州郡",
+   "hanjaMeaning": "완전할 완, 고을 주",
+   "look": "전주를 둘러싼 산지와 만경강 상류 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%99%84%EC%A3%BC%EA%B5%B0"
+   ]
+  },
+  "전북 진안군": {
+   "sido": "전북",
+   "name": "진안군",
+   "mountains": [
+    "마이산",
+    "운장산"
+   ],
+   "waters": [
+    "금강",
+    "섬진강"
+   ],
+   "sea": null,
+   "hanja": "鎭安郡",
+   "hanjaMeaning": "진압할 진, 편안할 안",
+   "look": "금강과 섬진강이 갈라져 흐르는 높은 산간 고원",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A7%84%EC%95%88%EA%B5%B0"
+   ]
+  },
+  "전북 무주군": {
+   "sido": "전북",
+   "name": "무주군",
+   "mountains": [
+    "덕유산",
+    "적상산"
+   ],
+   "waters": [
+    "금강",
+    "남대천"
+   ],
+   "sea": null,
+   "hanja": "茂朱郡",
+   "hanjaMeaning": "무성할 무, 붉을 주. 무풍과 주계를 합친 이름",
+   "look": "덕유산 자락 깊은 계곡이 이어진 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%AC%B4%EC%A3%BC%EA%B5%B0"
+   ]
+  },
+  "전북 장수군": {
+   "sido": "전북",
+   "name": "장수군",
+   "mountains": [
+    "장안산",
+    "팔공산"
+   ],
+   "waters": [
+    "금강"
+   ],
+   "sea": null,
+   "hanja": "長水郡",
+   "hanjaMeaning": "길 장, 물 수: 긴 물",
+   "look": "높은 산에 둘러싸인 산간 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9E%A5%EC%88%98%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B8%88%EA%B0%95"
+   ]
+  },
+  "전북 임실군": {
+   "sido": "전북",
+   "name": "임실군",
+   "mountains": [
+    "성수산",
+    "회문산"
+   ],
+   "waters": [
+    "섬진강",
+    "옥정호"
+   ],
+   "sea": null,
+   "hanja": "任實郡",
+   "hanjaMeaning": "맡길 임, 열매 실",
+   "look": "섬진강 상류 옥정호를 품은 산간 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9E%84%EC%8B%A4%EA%B5%B0"
+   ]
+  },
+  "전북 순창군": {
+   "sido": "전북",
+   "name": "순창군",
+   "mountains": [
+    "강천산",
+    "회문산"
+   ],
+   "waters": [
+    "섬진강"
+   ],
+   "sea": null,
+   "hanja": "淳昌郡",
+   "hanjaMeaning": "순박할 순, 창성할 창",
+   "look": "노령산맥 동쪽 비탈, 섬진강이 흐르는 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%88%9C%EC%B0%BD%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B0%95%EC%B2%9C%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%9A%8C%EB%AC%B8%EC%82%B0"
+   ]
+  },
+  "전북 고창군": {
+   "sido": "전북",
+   "name": "고창군",
+   "mountains": [
+    "선운산",
+    "방장산"
+   ],
+   "waters": [
+    "인천강"
+   ],
+   "sea": "황해",
+   "hanja": "高敞郡",
+   "hanjaMeaning": "높을 고, 시원할 창",
+   "look": "노령산맥 서쪽의 낮은 구릉과 들이 서해로 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EC%B0%BD%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EB%B0%A9%EC%9E%A5%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%92%8D%EC%B2%9C%EC%9E%A5%EC%96%B4"
+   ]
+  },
+  "전북 부안군": {
+   "sido": "전북",
+   "name": "부안군",
+   "mountains": [
+    "변산"
+   ],
+   "waters": [
+    "동진강",
+    "백천"
+   ],
+   "sea": "황해(변산반도)",
+   "hanja": "扶安郡",
+   "hanjaMeaning": "도울 부, 편안할 안. 부령현과 보안현을 합친 이름",
+   "look": "서해로 튀어나온 변산반도와 동쪽 들판",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B6%80%EC%95%88%EA%B5%B0"
+   ]
+  },
+  "경남 창원시": {
+   "sido": "경남",
+   "name": "창원시",
+   "mountains": [
+    "천주산",
+    "무학산"
+   ],
+   "waters": [
+    "창원천",
+    "주남저수지"
+   ],
+   "sea": "남해(마산만)",
+   "hanja": "昌原市",
+   "hanjaMeaning": "창성할 창, 벌판 원",
+   "look": "산에 둘러싸인 분지와 마산만 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B0%BD%EC%9B%90%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EB%AC%B4%ED%95%99%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%A7%88%EC%82%B0%EB%A7%8C"
+   ]
+  },
+  "경남 진주시": {
+   "sido": "경남",
+   "name": "진주시",
+   "mountains": [
+    "월아산"
+   ],
+   "waters": [
+    "남강",
+    "진양호"
+   ],
+   "sea": null,
+   "hanja": "晉州市",
+   "hanjaMeaning": "나아갈 진, 고을 주",
+   "look": "남강이 시내를 휘돌고 서쪽에 진양호가 있는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A7%84%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경남 통영시": {
+   "sido": "경남",
+   "name": "통영시",
+   "mountains": [
+    "미륵산",
+    "벽방산"
+   ],
+   "waters": [],
+   "sea": "남해안",
+   "hanja": "統營市",
+   "hanjaMeaning": "삼도수군통제영(統制營)을 줄인 이름",
+   "look": "반도 끝자락과 한산도 등 수많은 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%86%B5%EC%98%81%EC%8B%9C"
+   ]
+  },
+  "경남 사천시": {
+   "sido": "경남",
+   "name": "사천시",
+   "mountains": [
+    "와룡산"
+   ],
+   "waters": [
+    "덕천강"
+   ],
+   "sea": "남해(사천만)",
+   "hanja": "泗川市",
+   "hanjaMeaning": "물 이름 사, 내 천",
+   "look": "와룡산 아래 사천만을 낀 남해 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%82%AC%EC%B2%9C%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EB%8D%95%EC%B2%9C%EA%B0%95",
+    "https://ko.wikipedia.org/wiki/%EC%82%AC%EC%B2%9C%EB%A7%8C"
+   ]
+  },
+  "경남 김해시": {
+   "sido": "경남",
+   "name": "김해시",
+   "mountains": [
+    "신어산",
+    "무척산"
+   ],
+   "waters": [
+    "낙동강",
+    "서낙동강"
+   ],
+   "sea": null,
+   "hanja": "金海市",
+   "hanjaMeaning": "쇠 금, 바다 해",
+   "look": "낙동강 서쪽 너른 김해평야와 북쪽 산지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B9%80%ED%95%B4%EC%8B%9C"
+   ]
+  },
+  "경남 밀양시": {
+   "sido": "경남",
+   "name": "밀양시",
+   "mountains": [
+    "재약산",
+    "가지산"
+   ],
+   "waters": [
+    "밀양강",
+    "낙동강"
+   ],
+   "sea": null,
+   "hanja": "密陽市",
+   "hanjaMeaning": "빽빽할 밀, 볕 양",
+   "look": "동쪽 높은 산지에서 밀양강이 낙동강으로 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B0%80%EC%96%91%EC%8B%9C"
+   ]
+  },
+  "경남 거제시": {
+   "sido": "경남",
+   "name": "거제시",
+   "mountains": [
+    "계룡산",
+    "노자산"
+   ],
+   "waters": [],
+   "sea": "남해(해금강)",
+   "hanja": "巨濟市",
+   "hanjaMeaning": "클 거, 건널 제",
+   "look": "대한민국에서 두 번째로 큰 섬, 굴곡진 해안과 산",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B1%B0%EC%A0%9C%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EA%B1%B0%EC%A0%9C_%EA%B0%80%EB%B0%B0%EB%9F%89%EC%A7%84%EC%84%B1"
+   ]
+  },
+  "경남 양산시": {
+   "sido": "경남",
+   "name": "양산시",
+   "mountains": [
+    "천성산",
+    "영축산"
+   ],
+   "waters": [
+    "낙동강",
+    "양산천"
+   ],
+   "sea": null,
+   "hanja": "梁山市",
+   "hanjaMeaning": "들보 량, 산 산",
+   "look": "영축산·천성산 높은 산과 서쪽 낙동강 사이의 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%82%B0%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%96%91%EC%82%B0%EC%B2%9C"
+   ]
+  },
+  "경남 의령군": {
+   "sido": "경남",
+   "name": "의령군",
+   "mountains": [
+    "자굴산",
+    "한우산"
+   ],
+   "waters": [
+    "낙동강",
+    "남강"
+   ],
+   "sea": null,
+   "hanja": "宜寧郡",
+   "hanjaMeaning": "마땅할 의, 편안할 녕",
+   "look": "자굴산 아래, 남강과 낙동강에 둘린 내륙 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%98%EB%A0%B9%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%ED%95%9C%EC%9A%B0%EC%82%B0"
+   ]
+  },
+  "경남 함안군": {
+   "sido": "경남",
+   "name": "함안군",
+   "mountains": [
+    "여항산"
+   ],
+   "waters": [
+    "남강"
+   ],
+   "sea": null,
+   "hanja": "咸安郡",
+   "hanjaMeaning": "다 함, 편안할 안",
+   "look": "여항산 자락과 남강 가 들판",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%A8%EC%95%88%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%ED%95%A8%EC%95%88%EB%A9%B4",
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%EA%B0%95_(%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84)"
+   ]
+  },
+  "경남 창녕군": {
+   "sido": "경남",
+   "name": "창녕군",
+   "mountains": [
+    "화왕산"
+   ],
+   "waters": [
+    "낙동강",
+    "우포늪"
+   ],
+   "sea": null,
+   "hanja": "昌寧郡",
+   "hanjaMeaning": "창성할 창, 편안할 녕",
+   "look": "화왕산 서쪽으로 낙동강 가 들과 우포늪이 있는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B0%BD%EB%85%95%EA%B5%B0"
+   ]
+  },
+  "경남 고성군": {
+   "sido": "경남",
+   "name": "고성군",
+   "mountains": [
+    "연화산"
+   ],
+   "waters": [],
+   "sea": "당항포",
+   "hanja": "固城郡",
+   "hanjaMeaning": "굳을 고, 성 성: 굳센 성",
+   "look": "동쪽으로 당항포 바다를 낀 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EC%84%B1%EA%B5%B0_(%EA%B2%BD%EC%83%81%EB%82%A8%EB%8F%84)"
+   ]
+  },
+  "경남 남해군": {
+   "sido": "경남",
+   "name": "남해군",
+   "mountains": [
+    "금산",
+    "망운산"
+   ],
+   "waters": [],
+   "sea": "남해",
+   "hanja": "南海郡",
+   "hanjaMeaning": "남녘 남, 바다 해: 남쪽 바다",
+   "look": "남해도와 창선도 두 큰 섬으로 이루어진 섬 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%82%A8%ED%95%B4%EA%B5%B0"
+   ]
+  },
+  "경남 하동군": {
+   "sido": "경남",
+   "name": "하동군",
+   "mountains": [
+    "지리산",
+    "금오산"
+   ],
+   "waters": [
+    "섬진강"
+   ],
+   "sea": "남해",
+   "hanja": "河東郡",
+   "hanjaMeaning": "강(섬진강)의 동쪽",
+   "look": "지리산 남쪽 자락, 섬진강이 남해로 흘러드는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%98%EB%8F%99%EA%B5%B0"
+   ]
+  },
+  "경남 산청군": {
+   "sido": "경남",
+   "name": "산청군",
+   "mountains": [
+    "지리산",
+    "황매산"
+   ],
+   "waters": [
+    "경호강",
+    "덕천강"
+   ],
+   "sea": null,
+   "hanja": "山淸郡",
+   "hanjaMeaning": "산 산, 맑을 청: 산이 맑음",
+   "look": "지리산 동쪽, 경호강이 흐르는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%82%B0%EC%B2%AD%EA%B5%B0"
+   ]
+  },
+  "경남 함양군": {
+   "sido": "경남",
+   "name": "함양군",
+   "mountains": [
+    "지리산",
+    "덕유산"
+   ],
+   "waters": [
+    "남강",
+    "위천"
+   ],
+   "sea": null,
+   "hanja": "咸陽郡",
+   "hanjaMeaning": "다 함, 볕 양",
+   "look": "남쪽 지리산과 북쪽 덕유산 사이의 높은 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%A8%EC%96%91%EA%B5%B0"
+   ]
+  },
+  "경남 거창군": {
+   "sido": "경남",
+   "name": "거창군",
+   "mountains": [
+    "남덕유산",
+    "가야산"
+   ],
+   "waters": [
+    "황강",
+    "위천"
+   ],
+   "sea": null,
+   "hanja": "居昌郡",
+   "hanjaMeaning": "살 거, 창성할 창. '넓고 큰 밝은 들'이라는 옛 이름에서",
+   "look": "높은 산에 둘러싸인 넓은 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B1%B0%EC%B0%BD%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EA%B0%80%EC%95%BC%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%99%A9%EA%B0%95"
+   ]
+  },
+  "경남 합천군": {
+   "sido": "경남",
+   "name": "합천군",
+   "mountains": [
+    "가야산",
+    "황매산"
+   ],
+   "waters": [
+    "황강",
+    "합천호"
+   ],
+   "sea": null,
+   "hanja": "陜川郡",
+   "hanjaMeaning": "좁을 협, 내 천: 좁은 내",
+   "look": "가야산·황매산 사이로 황강이 흐르는 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%95%A9%EC%B2%9C%EA%B5%B0"
+   ]
+  },
+  "경북 포항시": {
+   "sido": "경북",
+   "name": "포항시",
+   "mountains": [
+    "내연산",
+    "운제산"
+   ],
+   "waters": [
+    "형산강"
+   ],
+   "sea": "동해(영일만)",
+   "hanja": "浦項市",
+   "hanjaMeaning": "물가 포, 목 항. '배가 드나드는 포구'를 뜻하는 이름",
+   "look": "형산강이 영일만으로 흘러드는 하구와 동해 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%ED%8F%AC%ED%95%AD%EC%8B%9C"
+   ]
+  },
+  "경북 경주시": {
+   "sido": "경북",
+   "name": "경주시",
+   "mountains": [
+    "토함산",
+    "남산"
+   ],
+   "waters": [
+    "형산강"
+   ],
+   "sea": "동해",
+   "hanja": "慶州市",
+   "hanjaMeaning": "경사 경, 고을 주",
+   "look": "산에 둘러싸인 분지에 형산강이 흐르고 동쪽은 동해",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B2%BD%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경북 김천시": {
+   "sido": "경북",
+   "name": "김천시",
+   "mountains": [
+    "황악산",
+    "금오산"
+   ],
+   "waters": [
+    "감천"
+   ],
+   "sea": null,
+   "hanja": "金泉市",
+   "hanjaMeaning": "쇠 금, 샘 천",
+   "look": "서쪽 황악산과 동쪽 금오산 사이의 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B9%80%EC%B2%9C%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EA%B0%90%EC%B2%9C"
+   ]
+  },
+  "경북 안동시": {
+   "sido": "경북",
+   "name": "안동시",
+   "mountains": [
+    "학가산",
+    "천등산"
+   ],
+   "waters": [
+    "낙동강",
+    "반변천"
+   ],
+   "sea": null,
+   "hanja": "安東市",
+   "hanjaMeaning": "편안할 안, 동녘 동",
+   "look": "낙동강과 반변천이 만나는 산간 분지와 두 호수",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%95%88%EB%8F%99%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%ED%95%99%EA%B0%80%EC%82%B0"
+   ]
+  },
+  "경북 구미시": {
+   "sido": "경북",
+   "name": "구미시",
+   "mountains": [
+    "금오산",
+    "천생산"
+   ],
+   "waters": [
+    "낙동강",
+    "감천"
+   ],
+   "sea": null,
+   "hanja": "龜尾市",
+   "hanjaMeaning": "거북 구, 꼬리 미",
+   "look": "낙동강이 한가운데를 흐르고 서쪽에 금오산이 솟은 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%AC%EB%AF%B8%EC%8B%9C"
+   ]
+  },
+  "경북 영주시": {
+   "sido": "경북",
+   "name": "영주시",
+   "mountains": [
+    "소백산"
+   ],
+   "waters": [
+    "내성천",
+    "죽계천"
+   ],
+   "sea": null,
+   "hanja": "榮州市",
+   "hanjaMeaning": "영화 영, 고을 주",
+   "look": "북쪽 소백산 아래 남쪽으로 열린 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경북 영천시": {
+   "sido": "경북",
+   "name": "영천시",
+   "mountains": [
+    "보현산",
+    "팔공산"
+   ],
+   "waters": [
+    "금호강",
+    "자호천"
+   ],
+   "sea": null,
+   "hanja": "永川市",
+   "hanjaMeaning": "길 영, 내 천",
+   "look": "북쪽 보현산과 서쪽 팔공산 사이 금호강 상류 분지",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%B2%9C%EC%8B%9C"
+   ]
+  },
+  "경북 상주시": {
+   "sido": "경북",
+   "name": "상주시",
+   "mountains": [
+    "속리산",
+    "갑장산"
+   ],
+   "waters": [
+    "낙동강",
+    "북천"
+   ],
+   "sea": null,
+   "hanja": "尙州市",
+   "hanjaMeaning": "숭상할 상, 고을 주",
+   "look": "서쪽 높은 산에서 동쪽 낙동강 가 들로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%83%81%EC%A3%BC%EC%8B%9C"
+   ]
+  },
+  "경북 문경시": {
+   "sido": "경북",
+   "name": "문경시",
+   "mountains": [
+    "조령산",
+    "주흘산"
+   ],
+   "waters": [
+    "영강",
+    "낙동강"
+   ],
+   "sea": null,
+   "hanja": "聞慶市",
+   "hanjaMeaning": "들을 문, 경사 경",
+   "look": "백두대간 고개 조령 아래 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%AC%B8%EA%B2%BD%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%A3%BC%ED%9D%98%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EA%B0%95"
+   ]
+  },
+  "경북 경산시": {
+   "sido": "경북",
+   "name": "경산시",
+   "mountains": [
+    "팔공산",
+    "선의산"
+   ],
+   "waters": [
+    "금호강",
+    "남천"
+   ],
+   "sea": null,
+   "hanja": "慶山市",
+   "hanjaMeaning": "경사 경, 산 산",
+   "look": "금호강 남쪽 들과 낮은 산이 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B2%BD%EC%82%B0%EC%8B%9C"
+   ]
+  },
+  "대구 군위군": {
+   "sido": "대구",
+   "name": "군위군",
+   "mountains": [
+    "팔공산"
+   ],
+   "waters": [
+    "위천"
+   ],
+   "sea": null,
+   "hanja": "軍威郡",
+   "hanjaMeaning": "군사 군, 위엄 위",
+   "look": "팔공산 북쪽, 위천을 따라 산과 구릉이 이어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B5%B0%EC%9C%84%EA%B5%B0"
+   ]
+  },
+  "경북 의성군": {
+   "sido": "경북",
+   "name": "의성군",
+   "mountains": [
+    "금성산"
+   ],
+   "waters": [
+    "위천",
+    "남대천"
+   ],
+   "sea": null,
+   "hanja": "義城郡",
+   "hanjaMeaning": "옳을 의, 성 성: 의로운 성",
+   "look": "낮은 산과 구릉 사이로 위천이 흐르는 내륙 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9D%98%EC%84%B1%EA%B5%B0"
+   ]
+  },
+  "경북 청송군": {
+   "sido": "경북",
+   "name": "청송군",
+   "mountains": [
+    "주왕산"
+   ],
+   "waters": [
+    "용전천",
+    "반변천"
+   ],
+   "sea": null,
+   "hanja": "靑松郡",
+   "hanjaMeaning": "푸를 청, 소나무 송: 푸른 소나무",
+   "look": "동·남·북이 산악인 깊은 산골, 주왕산 바위 봉우리",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%AD%EC%86%A1%EA%B5%B0"
+   ]
+  },
+  "경북 영양군": {
+   "sido": "경북",
+   "name": "영양군",
+   "mountains": [
+    "일월산"
+   ],
+   "waters": [
+    "반변천"
+   ],
+   "sea": null,
+   "hanja": "英陽郡",
+   "hanjaMeaning": "꽃부리 영, 볕 양",
+   "look": "일월산 아래 반변천 골짜기를 따라 난 깊은 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EC%96%91%EA%B5%B0"
+   ]
+  },
+  "경북 영덕군": {
+   "sido": "경북",
+   "name": "영덕군",
+   "mountains": [
+    "팔각산",
+    "칠보산"
+   ],
+   "waters": [
+    "오십천"
+   ],
+   "sea": "동해",
+   "hanja": "盈德郡",
+   "hanjaMeaning": "찰 영, 덕 덕",
+   "look": "산줄기가 동해로 내려앉는 긴 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%81%EB%8D%95%EA%B5%B0"
+   ]
+  },
+  "경북 청도군": {
+   "sido": "경북",
+   "name": "청도군",
+   "mountains": [
+    "운문산",
+    "화악산"
+   ],
+   "waters": [
+    "청도천",
+    "동창천"
+   ],
+   "sea": null,
+   "hanja": "淸道郡",
+   "hanjaMeaning": "맑을 청, 길 도",
+   "look": "운문산·화악산 사이로 청도천과 동창천이 흐르는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B2%AD%EB%8F%84%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%EC%9A%B4%EB%AC%B8%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%ED%99%94%EC%95%85%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%B0%80%EC%96%91%EA%B0%95"
+   ]
+  },
+  "경북 고령군": {
+   "sido": "경북",
+   "name": "고령군",
+   "mountains": [
+    "미숭산"
+   ],
+   "waters": [
+    "낙동강",
+    "회천"
+   ],
+   "sea": null,
+   "hanja": "高靈郡",
+   "hanjaMeaning": "높을 고, 신령 령",
+   "look": "서쪽 미숭산 아래 구릉, 동쪽은 낙동강 가 들",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EA%B3%A0%EB%A0%B9%EA%B5%B0"
+   ]
+  },
+  "경북 성주군": {
+   "sido": "경북",
+   "name": "성주군",
+   "mountains": [
+    "가야산"
+   ],
+   "waters": [
+    "낙동강",
+    "성주호"
+   ],
+   "sea": null,
+   "hanja": "星州郡",
+   "hanjaMeaning": "별 성, 고을 주: 별 고을",
+   "look": "서쪽 가야산에서 동쪽 낙동강으로 낮아지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%B1%EC%A3%BC%EA%B5%B0"
+   ]
+  },
+  "경북 칠곡군": {
+   "sido": "경북",
+   "name": "칠곡군",
+   "mountains": [
+    "유학산",
+    "가산"
+   ],
+   "waters": [
+    "낙동강"
+   ],
+   "sea": null,
+   "hanja": "漆谷郡",
+   "hanjaMeaning": "옻 칠, 골 곡",
+   "look": "낙동강이 가운데를 흐르고 유학산·가산이 둘러선 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%B9%A0%EA%B3%A1%EA%B5%B0"
+   ]
+  },
+  "경북 예천군": {
+   "sido": "경북",
+   "name": "예천군",
+   "mountains": [
+    "학가산"
+   ],
+   "waters": [
+    "내성천",
+    "낙동강"
+   ],
+   "sea": null,
+   "hanja": "醴泉郡",
+   "hanjaMeaning": "단술 례, 샘 천: 단 샘",
+   "look": "내성천이 낙동강으로 흘러드는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%98%88%EC%B2%9C%EA%B5%B0"
+   ]
+  },
+  "경북 봉화군": {
+   "sido": "경북",
+   "name": "봉화군",
+   "mountains": [
+    "청량산",
+    "태백산"
+   ],
+   "waters": [
+    "내성천"
+   ],
+   "sea": null,
+   "hanja": "奉化郡",
+   "hanjaMeaning": "받들 봉, 될 화",
+   "look": "계곡이 많은 경북 북쪽 깊은 산골",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EB%B4%89%ED%99%94%EA%B5%B0",
+    "https://ko.wikipedia.org/wiki/%ED%83%9C%EB%B0%B1%EC%82%B0",
+    "https://ko.wikipedia.org/wiki/%EB%82%B4%EC%84%B1%EC%B2%9C"
+   ]
+  },
+  "경북 울진군": {
+   "sido": "경북",
+   "name": "울진군",
+   "mountains": [
+    "통고산",
+    "백암산"
+   ],
+   "waters": [
+    "왕피천",
+    "남대천"
+   ],
+   "sea": "동해",
+   "hanja": "蔚珍郡",
+   "hanjaMeaning": "우거질 울, 보배 진",
+   "look": "태백산맥 동쪽 비탈이 동해로 내려앉는 긴 바닷가",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9A%B8%EC%A7%84%EA%B5%B0"
+   ]
+  },
+  "경북 울릉군": {
+   "sido": "경북",
+   "name": "울릉군",
+   "mountains": [
+    "성인봉"
+   ],
+   "waters": [
+    "봉래폭포"
+   ],
+   "sea": "동해",
+   "hanja": "鬱陵郡",
+   "hanjaMeaning": "울창할 울, 큰 언덕 릉",
+   "look": "동해 한가운데 울릉도와 44개 부속 섬",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%9A%B8%EB%A6%89%EA%B5%B0"
+   ]
+  },
+  "제주 제주시": {
+   "sido": "제주",
+   "name": "제주시",
+   "mountains": [
+    "한라산"
+   ],
+   "waters": [
+    "산지천",
+    "한천"
+   ],
+   "sea": "",
+   "hanja": "濟州市",
+   "hanjaMeaning": "건널 제, 고을 주",
+   "look": "한라산 북쪽, 해안을 따라 시가지가 띠처럼 발달한 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%A0%9C%EC%A3%BC%EC%8B%9C",
+    "https://ko.wikipedia.org/wiki/%EC%9A%A9%EB%8B%B4%EB%8F%99_(%EC%A0%9C%EC%A3%BC%EC%8B%9C)"
+   ]
+  },
+  "제주 서귀포시": {
+   "sido": "제주",
+   "name": "서귀포시",
+   "mountains": [
+    "한라산",
+    "산방산"
+   ],
+   "waters": [
+    "천지연폭포",
+    "정방폭포"
+   ],
+   "sea": "",
+   "hanja": "西歸浦市",
+   "hanjaMeaning": "서녘 서, 돌아갈 귀, 물가 포: 서불이 서쪽으로 돌아간 포구",
+   "look": "한라산 남쪽, 폭포가 바닷가 절벽으로 떨어지는 땅",
+   "sources": [
+    "https://ko.wikipedia.org/wiki/%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C"
+   ]
+  }
+ }
+}

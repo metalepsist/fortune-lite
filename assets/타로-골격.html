@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>타로 카드 리딩</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  입력형 미니앱 골격 — 타로(카드 고르기 → 스프레드 리딩)용 시작 파일이다. 입력형 공통 계약은 references/입력형-계약.md,
+  고르기 입력·해시 뽑기 규칙은 references/뽑기-입력-계약.md, 덱 자료 형식은 references/tarot/타로-덱.md,
+  주제·스프레드·위치·슬롯 좌표는 references/tarot/스프레드-규칙.md, 리딩 합성 규칙·금지 표현·검사 사례는 references/리딩-합성.md 에 있다.
+  이 파일에는 계약 배선·카드 풀·picks 숨은 칸·해시 뽑기 함수·스프레드 슬롯 그리기·뒤집기 연출·빈 리딩 자리만 있다.
+  카드 목록·카드 문장·주제·합성 문장·이미지·화면 디자인은 들어 있지 않다. 덱·주제·합성 자료는 사용자 자료로 채운다.
+
+  시작하는 법: 이 골격을 작업 폴더의 "<이름>.html"로 복사하고 <title>·h1 을 제목으로 바꾼다.
+  복사한 파일을 읽고 그 위에 이어 쓴다(통째로 새로 쓰지 않는다).
+
+  ★ 검증 계약 — 이름을 바꾸지 마세요. SELF_CASES의 입력을 폼에 넣고 #startBtn을 눌렀을 때의 결과로 확인합니다.
+    #intro 안의 입력 칸(name 속성: topic · sub · question · draw_date · picks) · #startBtn(리딩 보기) · #result · #restartBtn · #formError
+    picks 는 숨은 칸이다. 고른 카드 번호를 고른 순서대로 쉼표로 잇는다(예: "3,17,30"). 카드 풀을 누르거나 #drawBtn 이 이 칸을 채운다
+    window.__fortuneTest = {kind:"입력", screen, resultId, error, cases, reset(), josa()} — josa()는 결과 글 전체 조사 검사로 [] 이어야 한다
+
+  주요 자리:
+    DECK             카드 목록 — 타로-덱.md 형식. 지금은 비어 있다
+    TOPICS           주제·스프레드·위치 — 스프레드-규칙.md 형식. 지금은 비어 있다
+    LAYOUTS          슬롯 좌표 — 스프레드-규칙.md 형식. 지금은 비어 있다(없으면 한 줄로 늘어놓는다)
+    COMPOSE          합성 자료 — 리딩-합성.md 형식. 문장은 모두 사용자 자료에서 온다
+    drawOrder()      질문·날짜·위치 번호 해시로 덱 순서를 정한다. 뽑기-입력-계약.md 규칙 그대로다. 바꾸면 사례를 다시 계산한다
+    validate/compute 자료 없음·주제·세부 주제·질문(60자)·picks(형식·범위·중복·개수)를 먼저 막는다. 결과 경로에 난수를 쓰지 않는다
+    compose()        톤·위치별 면(side)·경고 카드·질문 분류를 정하는 구조만 있다. 문장은 DECK·COMPOSE 에서 꺼낸다
+    연출(#reveal)    #startBtn 과 #result 사이. 3초 안에 끝나고, prefers-reduced-motion 이면 바로 끝난다
+    SELF_CASES            검사 사례. 기대값은 규칙대로 따로 계산해 넣는다
+    drawCard()       캡처 카드를 Canvas로 직접 그린다
+    #tableBoard      테이블 자리판(drawTableBoard). 고른 차례대로 자리가 찬다. 넓은 화면에서 자리판 + 카드 더미 36장이 첫 화면(1280×900) 안에
+                     함께 들도록 크기가 CSS "★ 배치 고정"에 묶여 있다. 자리판을 따로 크게 새로 짜지 않는다
+    J`…` · fixJosa() 조사 태그와 결과 화면 조사 바로잡기. 결과 문장을 템플릿 리터럴로 짤 때 J를 붙이고 값 뒤 조사를 손으로 고르지 않는다.
+                     조사 블록은 assets/josa.js 와 같은 글이다(이라는·이었·이에요까지). 고치지 말고 낱말은 JOSA_EXTRA 에 더한다
+    conclude()       카드 조합 결론 2~3문장(톤·열쇠 카드·같은 숫자 짝·많은 슈트·메이저 비율). 문장은 COMPOSE.CONCLUDE 에서.
+                     결론은 여기서만 나온다 — 화면을 새로 짜도 readingOf(입력) → showConclusion(요소, r) 또는 talk.say(conclusionLines(r)).
+                     마지막 카드 조언·advice() 로 결론을 따로 짓지 않는다
+    PIXEL · applyPixelScale()  도트 앱의 정수배 배율. PIXEL.on 을 켜고 도트 그림은 <img class="px">
+    도트 무대        PIXEL.on 이면 #pxScene(승인본과 같은 하늘·배경·별·왼쪽 위 초승달·별똥별 캔버스) · .px-frame(5칸 금테·모서리 징) 가 켜진다. 표지는 .px-cover 안에
+                     .px-title(제목 액자) / .px-hero(주인공 — 잘리지 않게 정수배로 맞춤) / 대화창·.px-menu .px-btn. 표지에는 고지를 두지 않는다 —
+                     고지는 결과 대화창 makeTalk(상자, {note}) 작은 줄(승인본). 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
+                     배경 층을 새로 만들지 않고 body·#app 에 배경색을 칠하지 않는다(★ 쌓임 고정)
+    makeTalk(상자)   RPG 대화창 — 한 글자씩, 4줄을 넘으면 문장 단위로 쪽을 나눈다(paginate). 대사를 손으로 자르지 않는다
+    storyLines(r)    리딩 대화 줄(COMPOSE.STORY 템플릿 + 조사). 카드 줄·마지막 줄을 + 로 이어 붙이지 않는다(「약속야」「관계이야」)
+    makeDeck(상자)   78장 더미 — 판 폭에 맞춘 두 줄 가로 스크롤. 한 줄 flex 로 새로 짜면 금테 띠로 나간다
+    결론 화면        결론 아래에 「뒤로」(앞 단계)와 「처음으로」를 함께 둔다. 질문 갈래 낱말은 QUESTION_KINDS 에 더한다
+    켜기만 하는 부품  makeFlipBoard(판, r, {talk}) 한 장씩 뒤집기(장마다 COMPOSE.FLIP 한 줄, flipAll 도 카드마다 한 줄) · nav.go/back/backButton 뒤로 가기 ·
+                     questionKind(주제, 질문) 질문 읽기(거절 감지 REFUSAL_KW) · INPUT.questionRequired 빈 질문 허용. 골격 함수 안은 고치지 않는다(시험 「골격 대조」)
+    PACKED · IMAGES · CARD_IMAGES  첨부 그림 자리. scripts/tarot_pack.py 가 채운다(카드 앞면은 업로드 순서 = 표준 순서)
+    FLOWS            화면을 새로 짰을 때 분야마다 처음부터 결론까지 누르는 단계. assets/타로-흐름-시험.py 가 돌린다
+    시험             python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> — 분야 전체 흐름·조사·4줄·배율·넘침·콘솔·외부 요청을 한 번에
+-->
+<style>
+  :root{
+    --bg:#f1ede6; --card:#fffdf9; --ink:#231f1a; --sub:#6a6257;
+    --accent:#4a3f6b; --line:#231f1a; --bad:#b3261e;
+    --accent-ink:#fff;
+    --back:#4a3f6b; --back-ink:#e9e2ff;
+    --font: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);
+    -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+  /* 한글 줄바꿈은 낱말 단위 — 「서로 다/른」처럼 낱말 가운데에서 끊지 않는다. 너무 긴 낱말 하나만 칸 끝에서 끊는다(넘침 방지). 덮어쓰지 않는다 */
+  body{word-break:keep-all;overflow-wrap:break-word;}
+  body{display:flex;justify-content:center;padding:20px 16px 40px;}
+  #app{width:100%;max-width:520px;}
+  /* 표지 — 제목·한 줄·시작 버튼. 좁은 화면에서 버튼은 가운데 넓게(작게 왼쪽에 두지 않는다) */
+  .cover{min-height:calc(100svh - 60px);display:flex;flex-direction:column;justify-content:center;text-align:center;}
+  .cover .eyebrow{margin:0;color:var(--sub);font-weight:700;letter-spacing:.08em;}
+  .cover-btn{width:min(100%,360px);margin:24px auto 0;}
+  .table-step{display:grid;gap:14px;}
+  /* 좁은 화면 차례: 입력 칸 → 카드 더미·랜덤 뽑기 → 안내·리딩 보기 */
+  .table-step .fields{display:contents;}
+  .table-step .pool-side{display:grid;gap:10px;align-content:start;order:5;}
+  .table-step #formError{order:8;} .table-step #startBtn{order:9;}
+  /* 넓은 화면 — 표지 글은 왼쪽 가운데, 테이블은 두 단(왼쪽 입력 · 오른쪽 카드 더미)이라 카드 더미가 첫 화면 안에 다 보인다 */
+  @media(min-width:900px){
+    body:has(#intro.on) #app,body:has(#result.on) #app{max-width:1120px;}
+    .cover{align-items:flex-start;text-align:left;max-width:440px;}
+    .cover-btn{margin-left:0;}
+    .table-step{grid-template-columns:minmax(300px,380px) 1fr;gap:28px;align-items:start;}
+    .table-step .fields{display:grid;gap:14px;align-content:start;}
+    .table-step .pool-side{position:sticky;top:16px;}
+  }
+  [hidden]{display:none!important;}
+  .screen{display:none;}
+  .screen.on{display:block;}
+  h1{font-size:clamp(1.7rem,7vw,2.4rem);margin:.2em 0 .3em;line-height:1.25;}
+  .sub{color:var(--sub);line-height:1.6;margin:0 0 1.4em;}
+  .form{display:grid;gap:14px;}
+  label.field{display:grid;gap:6px;font-weight:700;}
+  select,textarea,input[type=date]{font:inherit;font-size:1rem;padding:12px 14px;min-height:48px;
+    border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;}
+  textarea{resize:vertical;min-height:72px;}
+  .hint{font-weight:400;color:var(--sub);font-size:.85rem;}
+  #formError{color:var(--bad);font-weight:700;min-height:1.4em;margin:0;}
+  .btn{display:block;width:100%;font:inherit;font-weight:700;font-size:1.05rem;padding:16px 18px;min-height:52px;
+    border:2px solid var(--line);border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);cursor:pointer;margin-top:12px;}
+  .btn.ghost{background:var(--card);color:var(--ink);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row .btn{margin-top:0;}
+
+  /* 고른 자리 미리보기 — 위치 짧은 이름과 고른 차례 */
+  #spreadPreview{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;}
+  #spreadPreview li{border:1.5px dashed var(--line);border-radius:8px;padding:6px 10px;font-size:.85rem;color:var(--sub);}
+  #spreadPreview li.on{border-style:solid;color:var(--ink);font-weight:700;}
+  html.px-on #spreadPreview li{border-radius:0;border-color:var(--px-gold);color:var(--px-cream);background:var(--px-deep);}
+  html.px-on #spreadPreview li.on{color:var(--px-ink);background:var(--px-gold);}
+
+  /* 카드 풀 — 뒷면만 보인다. 순서는 drawOrder() 로 정한다(난수 아님) */
+  #pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:340px;overflow:auto;padding:2px;}
+  .back-btn{position:relative;aspect-ratio:5/8;padding:0;border:1.5px solid var(--line);border-radius:6px;background:var(--back);
+    color:var(--back-ink);cursor:pointer;}
+  .back-btn svg{display:block;width:100%;height:100%;}
+  .back-btn[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:1px;transform:translateY(-3px);}
+  .back-btn .order{position:absolute;top:2px;left:2px;min-width:18px;border-radius:9px;background:var(--card);color:var(--ink);
+    font-size:.7rem;font-weight:800;line-height:18px;text-align:center;}
+  #poolNote{color:var(--sub);font-size:.9rem;margin:0;}
+  /* ★ 배치 고정 — 넓은 화면(900px 이상) 테이블 첫 화면(900px 높이)에 자리판(#tableBoard)과 카드 더미(#pool) 36장이 함께 들어온다.
+     자리판은 높이 --board-vh(화면 높이의 28%) 안, 더미는 남은 높이에 맞춰 카드 크기가 정해진다(36장이면 9열 4줄).
+     자리판·더미의 width·max-width·카드 크기를 덧붙이는 style에서 다시 쓰지 않는다. 자리판을 더미 위에 크게(카드 90px 넘게) 두면
+     더미가 첫 화면 밖으로 밀린다(시험: 3×3 자리판 527px 아래로 더미가 y=863에서 시작해 한 장도 안 보였다). */
+  :root{--board-vh:28vh;}
+  @media(min-width:900px){
+    #pool{grid-template-columns:repeat(var(--cols,9),minmax(0,1fr));max-height:none;overflow:visible;width:100%;margin:0 auto;
+      max-width:calc((100vh - var(--board-vh) - 250px) / var(--rows,4) * .625 * var(--cols,9) + (var(--cols,9) - 1) * 6px) !important;}
+    .table-board{width:min(100%, calc(var(--board-vh) * var(--board-ratio,1))) !important;max-height:var(--board-vh);}
+    .table-board.line{width:100% !important;}
+    .table-board.line{flex-wrap:nowrap;max-height:none;}   /* 10장도 한 줄 — 줄이 넘쳐 아래 더미를 덮지 않게 */
+    .table-board.line .slot{flex:1 1 0;min-width:0;width:auto !important;max-width:calc(var(--board-vh) / 1.6 - 20px);}
+  }
+  /* 테이블 자리판 — 고른 차례대로 자리가 찬다. 빈 자리는 점선, 다음 자리는 밝게 */
+  .table-board{margin:0 auto;}
+  .table-board .face.empty{border-style:dashed;background:transparent;}
+  .table-board .slot.next .face.empty{box-shadow:0 0 0 3px var(--accent);}
+
+  /* 스프레드 판 — LAYOUTS 의 pts(카드 가운데, 판 너비·높이의 %)와 w(카드 너비, 판 너비의 %) */
+  .board{position:relative;width:100%;margin:0 auto;}
+  /* 좌표 배열판(말굽·십자 등)은 높이가 화면의 62%를 넘지 않게 폭을 줄인다(넓은 화면에서 카드가 한 장씩 화면을 채우지 않게) */
+  #resultBoard:not(.line),#revealBoard:not(.line){max-width:calc(62vh * var(--ratio, 1));}
+  .board.line{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
+  .slot{perspective:600px;}
+  .board:not(.line) .slot{position:absolute;transform:translate(-50%,-50%);}
+  .board.line .slot{width:min(22%,96px);}
+  .flip{position:relative;width:100%;aspect-ratio:5/8;transform-style:preserve-3d;transition:transform .24s ease;}
+  .slot.open .flip{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;border:1.5px solid var(--line);border-radius:6px;backface-visibility:hidden;overflow:hidden;}
+  .face.back{background:var(--back);color:var(--back-ink);}
+  .face.back svg{display:block;width:100%;height:100%;}
+  .face.front{background:var(--card);transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;
+    padding:4px;text-align:center;font-size:.72rem;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;}
+  .face.front .card-img{width:100%;height:100%;object-fit:contain;display:block;}
+  .slot-name{display:block;text-align:center;font-size:.7rem;color:var(--sub);margin-top:4px;word-break:keep-all;}
+  .slot-no{font-weight:800;}
+  /* 78장 더미(makeDeck) — 판 폭을 넘지 않는다(contain). 넘치는 카드는 더미 안 가로 스크롤 */
+  .deck-strip{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--deck-rows,2),auto);grid-auto-columns:var(--deck-card,calc(var(--u,2px) * 20));
+    gap:calc(var(--u,2px) * 2);width:100%;max-width:100%;min-width:0;margin:0 auto;contain:inline-size;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-padding-inline:calc(var(--u,2px) * 2);
+    padding:calc(var(--u,2px) * 3) calc(var(--u,2px) * 2);box-sizing:border-box;scrollbar-color:var(--px-gold,#888) transparent;}
+  .deck-card{position:relative;aspect-ratio:5/8;margin:0;padding:0;scroll-snap-align:start;border:calc(var(--u,2px) * 1) solid var(--px-gold,var(--line));background:var(--px-deep,var(--back));
+    color:var(--back-ink);cursor:pointer;}
+  .deck-card img,.deck-card svg{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;}
+  .deck-card[aria-pressed=true]{outline:calc(var(--u,2px) * 1.5) solid var(--px-pink,var(--accent));transform:translateY(calc(var(--u,2px) * -2));}
+  .deck-card .order{position:absolute;top:2px;left:2px;min-width:16px;background:var(--px-deep,var(--card));color:var(--px-cream,var(--ink));
+    font-size:.68rem;font-weight:800;line-height:16px;text-align:center;}
+  /* 좌표 배열판(말굽·십자 등)에서는 자리 이름표를 카드 왼쪽 위 번호 딱지로만 둔다 — 카드 아래로 늘어진 이름표가 옆·아래 카드를 덮지 않게.
+     자리 이름은 slot 의 title·자리 미리보기(#spreadPreview)·리딩 제목에 있다 */
+  .board:not(.line) .slot-name{position:absolute;top:3px;left:3px;z-index:2;margin:0;min-width:1.6em;padding:0 3px;border-radius:9px;
+    background:var(--card);color:var(--ink);font-size:.68rem;line-height:1.5;}
+  .board:not(.line) .slot-label{display:none;}
+  html.px-on .board:not(.line) .slot-name{border-radius:0;background:var(--px-deep);color:var(--px-cream);box-shadow:0 0 0 1px var(--px-gold);}
+  .slot.tap{cursor:pointer;} .slot.tap:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  /* 자리 번호·이름표는 자기 카드 칸 안(아래)에 둔다. 위 카드 칸으로 올려 붙이면(top:-13px 등) 위 카드 테두리를 덮는다 — 흐름 시험 「겹침」이 잡는다 */
+
+  #reveal{text-align:center;padding-top:10vh;}
+  #revealMsg{color:var(--sub);margin-top:20px;}
+
+  #card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:20px 16px;}
+  #resultTopic{font-size:1.2rem;margin:0 0 14px;text-align:center;word-break:keep-all;}
+  .detail-body{margin:24px 0;line-height:1.8;overflow-wrap:anywhere;word-break:keep-all;}
+  .detail-body section{margin:0 0 20px;}
+  .detail-body h2{font-size:1.05rem;margin:0 0 6px;}
+  .detail-body p{margin:0 0 6px;}
+  .basis,.notice{font-size:.8rem;line-height:1.6;margin:14px 0;color:var(--sub);}
+  button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px;}
+  /* 결론 — 카드 조합으로 낸 2~3문장 */
+  .detail-body .conclusion{border-top:2px solid var(--line);padding-top:14px;}
+  /* 대화창(makeTalk) — line-height 를 숫자로 둔다(줄 수를 높이 ÷ line-height 로 센다). 높이는 4줄분 */
+  .talk{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 14px 22px;border:2px solid var(--line);
+    background:var(--card);color:var(--ink);cursor:pointer;}
+  .talk-face{grid-row:1 / span 2;width:48px;height:48px;object-fit:contain;}
+  .talk-name{margin:0;font-weight:700;}
+  .talk-text{grid-column:2;margin:0;line-height:1.6;min-height:calc(1.6em * 4);white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;}
+  .talk-face[hidden]+.talk-name,.talk-face[hidden]~.talk-text{grid-column:1 / -1;}
+  .talk-more{position:absolute;right:12px;bottom:4px;animation:talkBlink 1s steps(1) infinite;}
+  /* 고지 — makeTalk(상자, {note: "카드는 …"}) 가 대화창 맨 아래에 작게 넣는다(승인본처럼 결과 화면에만, 판 안 작은 글. 따로 띠를 두지 않는다) */
+  .talk-note{grid-column:1 / -1;margin:6px 0 0;padding-top:4px;border-top:1px dotted currentColor;font-size:.68em;line-height:1.45;}
+  @keyframes talkBlink{50%{opacity:0;}}
+  /* 도트 그림 — 정수배 배율(applyPixelScale)이 width·height 를 박는다. 흐림 없이 */
+  img.px,canvas.px{image-rendering:crisp-edges;image-rendering:pixelated;max-width:none;}
+
+  /* ★ 쌓임 고정 — body 를 쌓임 맥락으로 묶는다. 그래서 배경 층(#pxScene, 직접 만든 #bg 등)을 z-index 음수로 두어도
+     body 배경색이 그 위를 덮지 않는다(시험: html,body{background:#0c073c} 가 #bg{z-index:-3} 의 하늘·구름·별을 다 가렸다).
+     이 두 줄을 지우거나 body 의 position·z-index 를 바꾸지 않는다. 바탕색은 html 에 칠하고 body·#app 에는 칠하지 않는다 */
+  body{position:relative;z-index:0;min-height:100svh;}
+  html.px-on body{background:transparent!important;}
+
+  /* ===================== 도트 무대 — PIXEL.on 이면 html 에 px-on 이 붙는다. 아래 부품을 쓰고 같은 일을 하는 층을 새로 짜지 않는다 =====================
+     #pxScene   배경 그림(IMAGES.bg, 정수배로 화면을 덮고 아래 가운데 맞춤) + 별·달·별똥별 캔버스. 모든 화면 뒤에 깔린다
+     .px-frame  화면 가장자리 금테(모서리 징). 내용은 --px-inset 만큼 안쪽에서 시작한다(html.px-on body 가 띄운다 — #app 밖에 새 무대를 짜도 금테에 붙지 않는다.
+                body 의 padding 을 0 으로 덮어쓰지 않는다. 흐름 시험 「금테 겹침」이 금테 띠 안으로 들어온 판·글을 잡는다)
+     .px-title  제목 액자(남색 판·금테). 줄마다 <span>, 둘째 줄은 분홍
+     .px-cover  표지 격자: 제목 / .px-hero(주인공, 남은 높이에 정수배로 맞춤 — 잘리지 않는다) / 대화창·단추
+     .px-box    남색 패널 · .px-menu 안 .px-btn = ▷ 커서 단추(위·아래 화살표로 옮긴다) · .px-foot 작은 안내(줄바꿈 됨) */
+  html.px-on{--u:var(--unit,2px);--px-inset:calc(var(--u) * 9);--px-gold:#fbce71;--px-gold-dark:#a8463a;--px-navy:#23168a;--px-deep:#110a52;
+    --px-ink:#1a0f3a;--px-cream:#fff4d6;--px-pink:#fbc6d5;--px-amber:#ef9530;--px-plum:#6c1e5c;background:var(--px-sky,#241a5c);color:var(--px-cream);}
+  html.px-on body{display:block;padding:var(--px-inset)!important;color:var(--px-cream);-webkit-font-smoothing:none;}
+  html.px-on #card,html.px-on .detail-body,html.px-on #reveal,html.px-on .table-step{border-radius:0;background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);
+    box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);padding:calc(var(--u) * 5) calc(var(--u) * 6);}
+  html.px-on .basis,html.px-on .notice{background:var(--px-deep);padding:calc(var(--u) * 2) calc(var(--u) * 4);box-shadow:0 0 0 var(--u) var(--px-ink);}
+  html.px-on .basis,html.px-on .notice,html.px-on .sub,html.px-on .hint,html.px-on #poolNote,html.px-on .slot-name,html.px-on #revealMsg{color:var(--px-cream);}
+  html.px-on #app{max-width:none!important;min-height:calc(100svh - 2 * var(--px-inset));padding:0;}
+  #pxScene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+  #pxCanvas,#pxFrame canvas{position:absolute;left:0;top:0;image-rendering:pixelated;}
+  .px-frame{position:fixed;inset:0;z-index:30;pointer-events:none;}
+  /* 제목 액자 — html.px-on 을 붙여 직접 쓴 .cover-title 같은 한 클래스 규칙이 여백·테·글자 그림자를 덮지 못하게 한다.
+     글자 굵기는 같은 색을 오른쪽 1칸 겹치고 잉크 외곽선·자두색 그림자를 두르는 도트 굵게(승인본과 같은 방식). 테 안쪽 여백은 좌우 8칸 */
+  html.px-on .px-title{--i:var(--px-ink);--q:calc(-1 * var(--u));--u2:calc(2 * var(--u));
+    margin:0 auto;width:max-content;max-width:100%;padding:calc(var(--u) * 3) calc(var(--u) * 9) calc(var(--u) * 5) calc(var(--u) * 8);text-align:center;
+    background:#23168a;color:var(--px-cream);font:400 calc(var(--u) * 15)/calc(var(--u) * 19) var(--font);letter-spacing:0;word-break:keep-all;
+    border:calc(var(--u) * 3) solid var(--px-gold);border-color:#ffe6ad var(--px-amber) var(--px-amber) #ffe6ad;
+    box-shadow:0 0 0 var(--u) var(--px-ink),inset 0 0 0 var(--u) var(--px-ink);
+    text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),
+      0 var(--u) var(--i),var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),
+      0 var(--u2) var(--px-plum),var(--u) var(--u2) var(--px-plum),var(--u2) var(--u2) var(--px-plum);}
+  html.px-on .px-title span{display:block;} html.px-on .px-title span+span{color:var(--px-pink);}
+  .px-cover,.cover.px-cover{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:calc(var(--u) * 4);
+    width:min(100%,calc(var(--u) * 320));max-width:none;min-height:0;height:calc(100svh - 2 * var(--px-inset));margin:0 auto;text-align:center;}
+  .px-cover .talk,.px-cover .px-box{text-align:left;}
+  /* 승인본 배치 — 아래 묶음(대화창·선택지)은 가운데 폭 최대 300칸(2배면 600px), 표지 대화는 2줄 자리. 표지에는 고지를 두지 않는다(승인본).
+     고지는 결과 대화창 안 작은 줄(makeTalk 의 note)로 둔다. 주인공은 세로 화면이면 제목 아래 9칸, 가로 화면이면 남은 높이의 2/3 아래에 선다(구름도 발을 따라간다) */
+  .px-cover > :last-child{width:min(100%,calc(var(--u) * 300));margin:0 auto;}
+  .px-cover .talk-text{min-height:calc(1.6em * 2);}
+  .px-hero{position:relative;min-height:0;}
+  .px-hero img.px{position:absolute;top:0;}
+  .px-box{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);
+    box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);padding:calc(var(--u) * 5) calc(var(--u) * 6);}
+  .px-menu{display:grid;gap:calc(var(--u) * 1);}
+  .px-btn{position:relative;display:block;width:100%;margin:0;padding:calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 11);
+    border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;word-break:keep-all;}
+  /* 커서 ▷·▶ 는 장식이다 — content 뒤 「/ ""」(대체 글 비움)로 단추 이름(접근성 이름)에서 뺀다. 직접 만든 단추 장식도 이렇게 쓴다 */
+  .px-btn::before{content:"▷";content:"▷" / "";position:absolute;left:calc(var(--u) * 2);}
+  .px-btn:hover::before,.px-btn:focus-visible::before{content:"▶";content:"▶" / "";color:var(--px-gold);}
+  .px-btn:focus-visible{outline:none;color:var(--px-gold);}
+  /* 안내 글 — 대화창과 같은 폭의 얇은 판(남색 바탕 크림 글, 대비 4.5:1 넘음). 화면 가득 찬 띠로 따로 두지 않는다 */
+  .px-foot{margin:calc(var(--u) * 2) 0 0;padding:calc(var(--u) * 2) calc(var(--u) * 4);background:var(--px-deep);color:var(--px-cream);
+    box-shadow:0 0 0 var(--u) var(--px-ink);font-size:calc(var(--u) * 5.5);line-height:1.5;text-align:center;
+    white-space:normal;word-break:keep-all;overflow-wrap:break-word;}   /* anywhere 는 "확정하지"처럼 낱말 가운데를 끊는다 */
+  /* .px-fit 안 img.px — 칸에 들어가는 가장 큰 정수배(카드 뒷면·아이콘 등). 소수배로 늘리지 않는다 */
+  .px-fit{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;}
+  html.px-on .talk{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);
+    box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+<style id="packedFont">/* scripts/tarot_pack.py --font 가 스킬의 assets/글꼴 woff2 를 @font-face 로 여기에 넣는다. 비어 있으면 시스템 서체 */</style>
+</head>
+<body>
+<!-- 카드 뒷면 — 인라인 SVG 하나를 모든 뒷면이 <use>로 같이 쓴다. 이미지 파일을 쓰려면 타로-덱.md 의 이미지 규칙을 따른다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="cardBack" viewBox="0 0 50 80">
+    <rect x="3" y="3" width="44" height="74" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="7" y="7" width="36" height="66" rx="2" fill="none" stroke="currentColor" stroke-width=".8"/>
+    <path d="M25 22 L29 36 L43 40 L29 44 L25 58 L21 44 L7 40 L21 36 Z" fill="currentColor" opacity=".85"/>
+    <circle cx="25" cy="40" r="4" fill="none" stroke="currentColor" stroke-width="1"/>
+  </symbol>
+</svg>
+<!-- 도트 무대(PIXEL.on 일 때만 보인다) — 배경 그림·별 캔버스와 금테. 지우거나 옮기지 않는다. 다른 배경 층을 새로 만들지 않는다 -->
+<div id="pxScene" aria-hidden="true" hidden><canvas id="pxCanvas"></canvas></div>
+<div class="px-frame" id="pxFrame" aria-hidden="true" hidden><canvas></canvas></div>
+<div id="app">
+
+  <section class="screen on" id="intro">
+    <!-- 표지: 제목·한 줄·시작 버튼만. #enterBtn 을 누르면 같은 #intro 안의 테이블 단계가 열린다 -->
+    <div class="cover" id="cover">
+      <p class="eyebrow">TAROT</p>
+      <h1>타로 카드 리딩</h1>
+      <p class="sub">주제를 고르고 질문을 적은 뒤 카드를 골라 보는 재미용 리딩이에요. 입력한 값은 이 화면 밖으로 나가지 않아요.</p>
+      <button class="btn cover-btn" id="enterBtn" type="button">테이블에 앉기</button>
+    </div>
+    <!-- 테이블: 넓은 화면에서 왼쪽 입력 · 오른쪽 카드 더미 두 단. <form> 을 쓰지 않는다 -->
+    <div class="table-step form" id="tableStep" hidden>
+     <div class="fields">
+      <label class="field">주제
+        <select name="topic" id="topic"><option value="">고르기</option></select>
+      </label>
+      <label class="field" id="subField" hidden>세부 주제
+        <select name="sub" id="sub"><option value="">고르기</option></select>
+      </label>
+      <label class="field">질문 <span class="hint">60자 안으로 · 질문은 이 화면 밖으로 보내지 않아요</span>
+        <textarea name="question" id="question" maxlength="60" autocomplete="off"></textarea>
+      </label>
+      <label class="field">뽑는 날 <span class="hint">같은 질문, 같은 날이면 카드가 같은 순서로 섞여요</span>
+        <input type="date" name="draw_date" id="draw_date">
+      </label>
+      <input type="hidden" name="picks" id="picks" value="">
+      <p id="formError" role="alert"></p>
+      <button class="btn" id="startBtn" type="button">리딩 보기</button>
+     </div>
+     <div class="pool-side">
+      <ul id="spreadPreview" aria-label="고른 자리"></ul>
+      <div class="board table-board" id="tableBoard" aria-label="카드를 놓을 자리" hidden></div>
+      <div id="pool" role="group" aria-label="뒷면 카드"></div>
+      <p id="poolNote"></p>
+      <div class="row">
+        <button class="btn ghost" id="drawBtn" type="button">랜덤 뽑기</button>
+        <button class="btn ghost" id="clearBtn" type="button">다시 고르기</button>
+      </div>
+     </div>
+    </div>
+  </section>
+
+  <!-- 연출 자리 — 고른 카드를 자리 순서대로 한 장씩 뒤집는다. 결과는 연출이 끝난 뒤 #result 로 넘어갈 때 한 번에 보인다 -->
+  <section class="screen" id="reveal" aria-live="polite">
+    <div class="board" id="revealBoard"></div>
+    <p id="revealMsg">카드를 뒤집는 중</p>
+  </section>
+
+  <section class="screen" id="result">
+    <div id="card">
+      <h2 id="resultTopic"></h2>
+      <div class="board" id="resultBoard"></div>
+    </div>
+    <!-- 리딩 자리 — compose() 결과를 위치 순서대로 텍스트로 넣는다 -->
+    <div id="resultDetails" class="detail-body"></div>
+    <p class="basis" id="basis"></p>
+    <p class="notice">재미로 보는 리딩입니다. 관계·돈·건강·진로를 판단하는 근거가 아닙니다.</p>
+    <button class="btn" id="saveBtn" type="button">카드 이미지로 저장</button>
+    <button class="btn ghost" id="shareBtn" type="button">결과 문구 복사</button>
+    <button class="btn ghost" id="restartBtn" type="button">다시 고르기</button>
+  </section>
+
+</div>
+<script>
+"use strict";
+
+/* ===================== 자료 자리 — 사용자 자료로 채운다 ===================== */
+// 카드 목록. 형식은 타로-덱.md — {no, key, name, keyword, light, shadow, tone, ...}. no 는 1부터 차례로, DECK[no-1] 이 그 카드다
+const DECK = [];
+// 주제·스프레드·위치. 형식은 스프레드-규칙.md — {key, name, spread, layout, keys, subs, positions:[{name, short, purpose, side, mode, role}]}
+const TOPICS = [];
+// 슬롯 좌표. 형식은 스프레드-규칙.md — 이름 → {w, ratio, pts:[[x, y], …]}
+const LAYOUTS = {};
+// 미리 둔 배열 — topic.layout 에 이 이름을 쓰면 LAYOUTS 에 없어도 이 좌표로 놓는다(승인본과 같은 순서·방향). pts 는 카드 가운데(판 너비·높이 %)
+//   horseshoe 말굽 7장(왼쪽 아래 → 위 → 오른쪽 아래) · cross 십자 5장(왼·오른·아래·가운데·위) · path 길 5장(위에서 지그재그로 아래) · triad 10장(3→6→1)
+//   같은 줄 카드끼리 겹치지 않게 w·ratio 를 맞춰 두었다. 자리판은 buildBoard()·drawTableBoard() 가 그린다(직접 grid 로 늘어놓지 않는다)
+const LAYOUT_PRESETS = {
+  horseshoe: {w: 14, ratio: 1.07, pts: [[11, 85], [15, 55], [30, 24], [50, 13], [70, 24], [85, 55], [89, 85]]},
+  cross: {w: 19, ratio: .83, pts: [[16, 48], [84, 48], [50, 82], [50, 48], [50, 16]]},
+  path: {w: 18, ratio: .95, pts: [[20, 13], [56, 27], [82, 49], [46, 66], [20, 86]]},
+  // triad 10장 3→6→1 — 첫 줄 3장, 가운데 두 줄은 세 열(나·상대·관계)에 위·아래(기대/부담 등, 열 순서대로 4·5 / 6·7 / 8·9번), 마지막 줄 가운데 1장.
+  // 카드 칸이 판 너비의 19%라 390 화면에서도 60px 넘는다(시험: 직접 짠 w 12 격자에서 카드가 37px로 작았다)
+  triad: {w: 19, ratio: .72, pts: [[20, 12], [50, 12], [80, 12], [20, 37], [20, 62], [50, 37], [50, 62], [80, 37], [80, 62], [50, 88]]},
+};
+const layoutOf = name => LAYOUTS[name] || LAYOUT_PRESETS[name];
+// 합성 자료. 형식은 리딩-합성.md. 문장은 모두 여기와 DECK 에서 온다(골격은 문장을 만들지 않는다)
+const COMPOSE = {
+  style: "card",        // "card" = 카드별 문장(light·shadow) · "fragment" = 문장 조각 템플릿(READ)
+  toneCut: [-2, 2],     // tone 합이 앞 값 이하면 "주의", 뒤 값 이상이면 "길", 그 사이는 "평"
+  // mode(flow·self·other) → 카드 문장을 감싸는 틀. {text} 는 카드 문장 한두 개(마침표로 끝난다)라 그 뒤에 조사·"라고"를 붙이지 않고 문장을 잇는다
+  // (시험: "상대에게는 주의할 점은 사소한 말다툼야. 라고 보일 수도 있거든"). 없는 mode 는 카드 문장 그대로
+  FRAME: {other: "상대 쪽에서 보면 이렇게 읽혀. {text} 실제 마음은 대화로만 알 수 있어."},
+  READ: {},             // style "fragment" 일 때: 카드 no → {역할 → [조각 템플릿, …]}
+  VOCAB: {},            // 주제 key → 템플릿 변수 기본값
+  GROUPS: [],           // 질문 키워드 → 직군·상황 분류. [{name, topics, kw:[…], v:{…}}]
+  WATCH: [],            // 경고 카드. [{key, cards:[no…], skipKey, text}]
+  CONCLUDE: {},         // 카드 조합 결론 템플릿. {answer:{길,평,주의}, pair, suit:{wands,cups,swords,pentacles}, major, mix, next:{주제 key|"*"}, refusal:{next}} — 아래 conclude()
+  // 한 장씩 뒤집을 때 한 줄 — flipLine(r, i) 가 채운다. {name}·{keyword}·{pos}·{light}·{shadow}, 조사는 {keyword:이}처럼 적는다(받침에 맞춰 바뀐다).
+  // 손으로 c.name + "가 …" 처럼 붙이지 않는다(시험: "분명한 경계와 독립성가 눈에 들어와"). 바꿔도 되지만 조사는 꼭 {…:이} 꼴로
+  FLIP: "{name:이} 나왔네. 이 자리에서는 {keyword:이} 눈에 들어와.",
+  // 리딩 이야기(대화창) — storyLines(r, {question}) 가 이 순서로 줄을 만든다: 상황 정리 → 토끼의 답 → 카드마다 → 최종 한마디 → (질문이 있으면) 인용 → 마무리.
+  // 변수: {topic} {choice} {question} {answer}(결론 첫 문장) {basis}(둘째) {next}(셋째) · 카드 줄은 {no} {pos} {name} {keyword} {text}(그 자리 리딩 문장).
+  // 조사는 {pos:은}·{name:이}처럼 적는다. 대사를 문자열 + 로 잇지 않는다(시험: "이 자리의 이름은 현재 관계이야", "약속야")
+  STORY: {
+    intro: ["네 이야기는 {topic} 이야기구나. {choice:을} 골랐지.", "네 이야기는 {topic} 이야기구나."],   // 앞 템플릿에 빈 변수가 있으면 다음 것
+    answer: "{answer}",
+    card: "{no}번 자리, {pos}에는 {name:이} 놓였어. {text}",
+    final: ["여러 카드가 한 장면을 함께 비추고 있어. {basis} {next}", "여러 카드가 한 장면을 함께 비추고 있어. {next}"],
+    quote: "네가 꼭 하고 싶다던 말, ‘{question}’.",
+    outro: "카드는 가능성을 비출 뿐이야. 네 마음과 서로의 선택을 소중히 여겨 줘.",
+  },
+};
+// 입력 규칙 — questionRequired:false 면 빈 질문도 받는다(요청문이 "질문 없이도"라고 할 때만). validate() 를 고치지 말고 이 값만 바꾼다
+const INPUT = {questionRequired: true};
+// 첨부 그림 — scripts/tarot_pack.py 가 PACKED 의 두 자리를 채운다. 합치기 전(빈 골격)에는 둘 다 비어 있다.
+//   IMAGES       앞쪽 그림(배경·인물·얼굴·뒷면·아이콘)을 --roles 로 준 이름 → 그림 data 주소
+//   CARD_IMAGES  카드 앞면. CARD_IMAGES[i] 가 DECK[i](no = i + 1)의 그림이다. 78장 앞면은 업로드 순서가 곧 표준 순서
+//                (메이저 0~21 → 완드 → 컵 → 소드 → 펜타클 각 에이스~10·시종·기사·여왕·왕)라 이름을 읽어 맞추지 않는다
+const PACKED = {images: "@@tarot:images@@", cards: "@@tarot:cards@@"};
+const IMAGES = PACKED.images && typeof PACKED.images === "object" ? PACKED.images : {};
+const CARD_IMAGES = Array.isArray(PACKED.cards) ? PACKED.cards : [];
+
+/* 검사 사례 — 이 입력을 폼에 넣었을 때의 결과로 확인한다. expect 값은 결과 화면에 나와야 하는 글자다(공백·줄바꿈 무시).
+   topic 값 "topic1" 은 자리표시다. TOPICS 를 채우면 그 key 로 바꾸고, 리딩-합성.md 의 사례 표처럼 카드 이름·위치 이름 기대값도 넣는다.
+   input 키 순서는 topic → sub → question → draw_date → picks 로 둔다. 자료가 비어 있으면 성공 사례는 '자료가 아직 없어요'에서 멈춘다. */
+const SELF_CASES = [
+  {input:{topic:"topic1", sub:"", question:"다음 달 계획을 어떻게 세울까", draw_date:"2027-01-01", picks:"3,17,30"}, expect:{카드번호:"3·17·30"}},   // ← topic1 을 3장 주제 key 로(세부 주제가 있으면 sub 도)
+  {input:{topic:"topic1", sub:"", question:"다음 달 계획을 어떻게 세울까", draw_date:"2027-01-01", picks:"3,17"}, expect:{error:true}},      // 개수 부족
+  {input:{topic:"topic1", sub:"", question:"다음 달 계획을 어떻게 세울까", draw_date:"2027-01-01", picks:"3,3,30"}, expect:{error:true}},    // 중복
+  {input:{topic:"topic1", sub:"", question:"다음 달 계획을 어떻게 세울까", draw_date:"2027-01-01", picks:"3,17,999"}, expect:{error:true}},  // 범위 밖
+  {input:{topic:"topic1", sub:"", question:"   ", draw_date:"2027-01-01", picks:"3,17,30"}, expect:{error:true}, when:"questionRequired"},   // 빈 질문(INPUT.questionRequired 일 때만)
+  {input:{topic:"", sub:"", question:"다음 달 계획을 어떻게 세울까", draw_date:"2027-01-01", picks:"3,17,30"}, expect:{error:true}},        // 주제 안 고름
+];
+
+/* ===================== 계산 — 뽑기-입력-계약.md 규칙. 같은 입력이면 같은 결과, 난수 없음 ===================== */
+const QUESTION_MAX = 60;
+// 질문 정리: 유니코드 NFC, 앞뒤 공백 제거, 안쪽 공백 여러 개는 하나로
+const normQuestion = q => String(q || "").normalize("NFC").trim().split(/\s+/).filter(Boolean).join(" ");
+const qLength = q => [...normQuestion(q)].length;          // 글자 수는 코드 포인트로 센다
+// FNV-1a 32비트(UTF-8 바이트) 뒤에 murmur3 fmix32 로 비트를 섞는다
+function hash32(str){
+  let h = 0x811c9dc5;
+  for(const b of new TextEncoder().encode(str)){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+// 덱 순서: [1..n] 에서 j = n-1 → 1 로 내려가며 hash32(질문 + "\n" + 날짜 + "\n" + j) % (j+1) 자리와 바꾼다
+function drawOrder(question, date, n){
+  const base = normQuestion(question) + "\n" + String(date || "");
+  const order = Array.from({length: n}, (_, i) => i + 1);
+  for(let j = n - 1; j >= 1; j--){
+    const r = hash32(base + "\n" + j) % (j + 1);
+    const t = order[j]; order[j] = order[r]; order[r] = t;
+  }
+  return order;
+}
+const drawPicks = (question, date, n, count) => drawOrder(question, date, n).slice(0, count);
+
+// picks 칸 읽기: 공백을 지우고 쉼표로 나눈다. 각 조각은 0으로 시작하지 않는 자연수
+function parsePicks(str){
+  const s = String(str || "").replace(/\s+/g, "");
+  if(!s) return {list: [], bad: false};
+  const parts = s.split(",");
+  if(parts.some(p => !/^[1-9]\d*$/.test(p))) return {list: [], bad: true};
+  return {list: parts.map(Number), bad: false};
+}
+const topicOf = key => TOPICS.find(t => t.key === key) || null;
+const countOf = t => (t && t.positions ? t.positions.length : 0);
+const validDate = d => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+  if(!m) return false;
+  const [y, mo, da] = m.slice(1).map(Number);
+  return y >= 1900 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
+};
+
+function readInput(){
+  return {topic: $("topic").value, sub: $("sub").value, question: $("question").value,
+          draw_date: $("draw_date").value, picks: $("picks").value};
+}
+// 막는 순서: 자료 없음 → 주제 → 세부 주제 → 질문 → picks 형식 → 범위 → 중복 → 개수. 여기서 막아야 결과에 NaN·undefined가 안 나온다
+function validate(inp){
+  if(!DECK.length || !TOPICS.length) return "카드·주제 자료가 아직 없어요. 자료를 채우면 리딩이 나와요.";
+  const t = topicOf(inp.topic);
+  if(!t) return "주제를 골라 주세요.";
+  const subs = t.subs || [];
+  if(subs.length ? !subs.some(s => s.key === inp.sub) : inp.sub) return "세부 주제를 골라 주세요.";
+  if(INPUT.questionRequired && !normQuestion(inp.question)) return "질문을 적어 주세요.";
+  if(qLength(inp.question) > QUESTION_MAX) return "질문은 60자 안으로 적어 주세요.";
+  const {list, bad} = parsePicks(inp.picks);
+  if(bad) return "고른 카드를 읽을 수 없어요. 다시 골라 주세요.";
+  if(list.some(no => no > DECK.length)) return "덱에 없는 카드가 들어 있어요. 다시 골라 주세요.";
+  if(new Set(list).size !== list.length) return "같은 카드가 두 번 들어 있어요. 다시 골라 주세요.";
+  const need = countOf(t);
+  if(list.length < need) return "카드를 " + need + "장 골라 주세요. 지금 " + list.length + "장이에요.";
+  if(list.length > need) return "이 주제는 카드를 " + need + "장만 골라요.";
+  return "";
+}
+function compute(inp){
+  const t = topicOf(inp.topic), picks = parsePicks(inp.picks).list;
+  const cards = picks.map(no => DECK[no - 1]);
+  const sub = (t.subs || []).find(s => s.key === inp.sub) || null;
+  const question = normQuestion(inp.question);
+  return {id: t.key + ":" + picks.join("-"), topic: t, sub, question, picks, cards,
+          reading: compose(t, sub, question, cards)};
+}
+
+/* ===================== 합성 — 리딩-합성.md. 구조만 있고 문장은 DECK·COMPOSE 에서 꺼낸다 ===================== */
+/* ===================== 조사 — assets/josa.js (타로 골격에 같은 글이 들어 있다. scripts/tarot_pack.py 가 둘이 같은지 본다) =====================
+   josa(낱말, 조사)  조사는 받침 있을 때 꼴로 적는다: 이 · 은 · 을 · 과 · 으로 · 아 · 이야 · 이라 · 이라는 · 이라고 · 이란 · 이나 · 이랑 · 이며 · 이고 · 이든 · 이면 · 이지 · 이었 · 이에요
+                     josa("만남", "이라는") → "만남이라는", josa("거리", "이라는") → "거리라는", josa("만남", "이었") → "만남이었", josa("거리", "이었") → "거리였"
+   J`…`              결과 문장을 템플릿 리터럴로 짤 때 앞에 붙인다. ${값} 바로 뒤 조사를 값의 받침에 맞춰 바꾼다. 손으로 고른 조사가 틀려도 바로잡힌다.
+                     J`${choice}라는 선택` → "다음 만남이라는 선택" · J`${choice}였지` → "다음 만남이었지"
+   fixJosaText(글, 낱말 목록)  글 안에서 그 낱말 바로 뒤 조사를 바로잡는다. josaProblems(글, 낱말 목록) 는 틀린 자리 목록([]이어야 통과)
+   받침은 마지막 한글 음절을 NFD 로 풀어 본다(낱자 셋이면 받침). 숫자는 읽는 소리, 끝의 괄호 덧말·따옴표·닫는 괄호는 건너뛴다.
+   시험에서 나온 틀린 꼴: "다음 만남라는", "다음 만남였지", "말가", "여우은", "카드으로" */
+const JOSA_PAIRS = {"이": ["이", "가"], "은": ["은", "는"], "을": ["을", "를"], "과": ["과", "와"], "아": ["아", "야"]};
+const DIGIT_FINAL = [true, true, false, true, false, false, true, true, true, false];   // 영 일 이 삼 사 오 육 칠 팔 구
+const DIGIT_RIEUL = [false, true, false, false, false, false, false, true, true, false]; // ㄹ 받침: 일 칠 팔
+function josaTail(word){
+  // 끝의 괄호 덧말 "말(馬)"·따옴표·닫는 괄호·공백은 건너뛰고 앞 글자를 본다
+  return String(word).replace(/\s*[(（][^()（）]*[)）]\s*$/, "").replace(/[\s"'”’」』》〉\]]+$/, "");
+}
+function finalOf(word){
+  const ch = josaTail(word).slice(-1);
+  if(/[가-힣]/.test(ch)){
+    const parts = ch.normalize("NFD");            // 한글 음절을 낱자로 풀면 받침 있는 글자만 셋이다
+    return {fin: parts.length === 3, rieul: parts[2] === "ᆯ"};
+  }
+  if(/\d/.test(ch)) return {fin: DIGIT_FINAL[+ch], rieul: DIGIT_RIEUL[+ch]};
+  if(/[lmnLMN]/.test(ch)) return {fin: true, rieul: /[lL]/.test(ch)};
+  return {fin: false, rieul: false};
+}
+function josa(word, p){
+  const w = String(word), {fin, rieul} = finalOf(w);
+  if(JOSA_PAIRS[p]) return w + JOSA_PAIRS[p][fin ? 0 : 1];
+  if(p === "으로") return w + (fin && !rieul ? "으로" : "로");
+  if(p.startsWith("이었")) return w + (fin ? p : "였" + p.slice(2));
+  if(p.startsWith("이에")) return w + (fin ? p : "예" + p.slice(2));
+  if(p.startsWith("이")) return w + (fin ? p : p.slice(1));   // 이야·이라·이라는·이라고·이란·이나·이랑·이며·이고·이든·이면·이지
+  return w + p;
+}
+// 템플릿 뒤 조사 — 앞의 것부터 맞춰 본다(긴 꼴 먼저). 값 = 받침형
+const JOSA_FORMS = [["이라는","이라는"],["라는","이라는"],["이라고","이라고"],["라고","이라고"],["이었","이었"],["였","이었"],["이에요","이에요"],["예요","이에요"],
+  ["으로","으로"],["이야","이야"],["이라","이라"],["이란","이란"],["이나","이나"],["이랑","이랑"],["이며","이며"],
+  ["로","으로"],["야","이야"],["라","이라"],["란","이란"],["나","이나"],["랑","이랑"],["며","이며"],
+  ["은","은"],["는","은"],["이","이"],["가","이"],["을","을"],["를","을"],["과","과"],["와","과"]];
+const JOSA_BASE = Object.fromEntries(JOSA_FORMS);
+// 뒤에 한글이 이어져도 되는 꼴(이었지·였어·이에요·예요)과, 뒤에 한글이 오면 조사가 아닌 꼴("가다"·"나무"·"이야기")을 가른다
+const JOSA_OPEN = new Set(["이었", "였", "이에요", "예요"]);
+// 글을 뒤에서 바로잡을 때(fixJosaText·josaProblems)는 동사 끝과 헷갈리는 꼴(야·라·나·며·랑·란 — "달라"·"가나")을 보지 않는다.
+// 서술격 꼴(라는·라고·였·예요)은 두 글자 이상 낱말에만 본다("돈을 달라는"의 "달"은 카드 이름 달이 아니다)
+const JOSA_FIX = new Set(["이라는","라는","이라고","라고","이었","였","이에요","예요","이야","야","으로","로","은","는","이","가","을","를","과","와"]);
+const JOSA_COPULA = new Set(["이라는","라는","이라고","라고","이었","였","이에요","예요","이야","야"]);
+const JOSA_RE_SRC = "(" + JOSA_FORMS.map(f => f[0]).filter(f => JOSA_FIX.has(f)).join("|") + ")";
+function josaAt(rest, word){
+  for(const [form] of JOSA_FORMS){
+    if(!rest.startsWith(form)) continue;
+    if(word !== undefined && (!JOSA_FIX.has(form) || (JOSA_COPULA.has(form) && [...josaTail(word)].length < 2))) continue;
+    if(!JOSA_OPEN.has(form) && /^[가-힣]/.test(rest.slice(form.length))) continue;
+    return form;
+  }
+  return "";
+}
+function J(strings, ...vals){
+  let out = strings[0];
+  vals.forEach((v, i) => {
+    let rest = strings[i + 1];
+    const form = josaAt(rest);
+    if(form){ out += josa(v, JOSA_BASE[form]); rest = rest.slice(form.length); }
+    else out += String(v);
+    out += rest;
+  });
+  return out;
+}
+function josaWordRe(words){
+  const list = [...new Set(words)].filter(w => typeof w === "string" && w && w.length <= 40 && /[가-힣\dA-Za-z)）"'”’」』]$/.test(w))
+    .sort((a, b) => b.length - a.length);
+  if(!list.length) return null;
+  const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp("(" + list.map(esc).join("|") + ")" + JOSA_RE_SRC, "g");
+}
+// 낱말 목록 없이도 보는 서술격 꼴 — 받침 있는 글자 바로 뒤 낱말 끝 "야"·"예요"와 ㄹ 아닌 받침 뒤 "라는"·"라고"는 늘 틀린 꼴이다
+// ("지킬 수 없는 약속야" → "약속이야", "다툼예요" → "다툼이에요", "약속라는" → "약속이라는"). 분야·평야 같은 낱말과 "달라고"(ㄹ)는 건드리지 않는다
+const COPULA_KEEP = new Set(["분야", "평야", "광야", "심야", "전야", "산야", "본야"]);
+const COPULA_RE = /([가-힣]+?)(야|예요|라는|라고)(?=[\s.,!?…~)」』"'”’:;]|$)/g;
+function copulaFix(text, report){
+  return String(text).replace(COPULA_RE, (all, w, p) => {
+    const {fin, rieul} = finalOf(w);
+    if(!fin || COPULA_KEEP.has(all.slice(-2)) || COPULA_KEEP.has(w.slice(-1) + p) || ((p === "라는" || p === "라고") && rieul)) return all;
+    const good = w + "이" + (p === "예요" ? "에요" : p);
+    if(report) report.push(all + " → " + good);
+    return good;
+  });
+}
+// 글에서 낱말 바로 뒤 조사를 바로잡는다. 조사가 아닌 끝("달라"·"카드가게")은 건드리지 않는다. 받침 뒤 서술격 꼴(copulaFix)도 함께 고친다
+function fixJosaText(text, words){
+  const re = words instanceof RegExp ? words : josaWordRe(words || []);
+  const fixed = !re ? String(text) : String(text).replace(re, (all, w, p, at, s) => {
+    const form = josaAt(s.slice(at + w.length), w);
+    return form ? josa(w, JOSA_BASE[form]) + p.slice(form.length) : all;
+  });
+  return copulaFix(fixed);
+}
+function josaProblems(text, words){
+  const re = words instanceof RegExp ? words : josaWordRe(words || []), bad = [];
+  copulaFix(text, bad);
+  if(!re) return bad;
+  const s = String(text);
+  for(const m of s.matchAll(re)){
+    const form = josaAt(s.slice(m.index + m[1].length), m[1]);
+    if(!form) continue;
+    const good = josa(m[1], JOSA_BASE[form]);
+    if(good !== m[1] + form) bad.push(m[1] + form + " → " + good);
+  }
+  return bad;
+}
+if(typeof module !== "undefined" && module.exports) module.exports = {josa, J, fixJosaText, josaProblems, josaWordRe, finalOf, copulaFix};
+/* ===================== 조사 끝 ===================== */
+
+// 결과 화면 조사 바로잡기 — #result 의 글에서 카드 이름·열쇠말·자리 이름·VOCAB 값·선택지 글 바로 뒤 조사를 받침에 맞춘다
+// ("여우은" → "여우는", "다음 만남라는" → "다음 만남이라는", "카드으로" → "카드로"). show("result") 가 부른다. 손으로 짠 문장의 실수를 막는 마지막 그물이니 지우지 않는다.
+// 골격 밖에서 결과·대사를 새로 그려도 띄운 뒤 fixJosa(그 칸)를 부르고, 낱말 자리를 더 늘리려면 JOSA_EXTRA 에 넣는다(선택지 글·분야 이름 등)
+const JOSA_EXTRA = [];
+function josaWords(){
+  const vocab = Object.values(COMPOSE.VOCAB || {}).flatMap(o => Object.values(o || {}));
+  const subV = TOPICS.flatMap(t => (t.subs || []).flatMap(s => [s.label, ...Object.values(s.v || {})]));
+  const groupV = (COMPOSE.GROUPS || []).flatMap(g => Object.values(g.v || {}));
+  return [...DECK.flatMap(c => [c.name, c.keyword, c.light, c.shadow, ...(Array.isArray(c.keywords) ? c.keywords : [])]),
+    ...TOPICS.flatMap(t => [t.name, ...t.positions.flatMap(p => [p.name, p.short])]), ...vocab, ...subV, ...groupV, ...JOSA_EXTRA];
+}
+function fixJosa(root){
+  const re = josaWordRe(josaWords());
+  if(!re || !root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for(let n = walker.nextNode(); n; n = walker.nextNode()){
+    const fixed = fixJosaText(n.nodeValue, re);
+    if(fixed !== n.nodeValue) n.nodeValue = fixed;
+  }
+}
+// 결과 문장 전체 조사 검사 — 받침과 어긋난 조사 자리를 모두 돌려준다. 빈 배열이어야 통과다. window.__fortuneTest.josa() 가 부른다
+function josaCheck(root){
+  return root ? josaProblems(root.textContent || "", josaWords()) : [];
+}
+// 조사 자체 시험 — 시험에서 나온 틀린 꼴이 바로잡히는지 문서가 열릴 때 한 번 본다. 틀리면 콘솔 오류로 알린다
+(function josaSelfTest(){
+  const words = ["여우", "십자가", "전략과 실무", "작은 기회", "카드", "길", "달", "다음 만남", "서로의 거리"];
+  const samples = [["여우은 웃는다", "여우는 웃는다"], ["전략과 실무을 본다", "전략과 실무를 본다"], ["작은 기회과 함께", "작은 기회와 함께"],
+    ["십자가이 선다", "십자가가 선다"], ["카드으로 본다", "카드로 본다"], ["길로 간다", "길로 간다"], ["달으로 간다", "달로 간다"],
+    ["여우를 본다", "여우를 본다"], ["여우가 달라", "여우가 달라"], ["다음 만남라는 선택", "다음 만남이라는 선택"],
+    ["다음 만남였지", "다음 만남이었지"], ["서로의 거리이라는 말", "서로의 거리라는 말"], ["카드가게", "카드가게"],
+    ["주의할 점은 지킬 수 없는 약속야.", "주의할 점은 지킬 수 없는 약속이야."], ["이 자리는 서로의 거리이야.", "이 자리는 서로의 거리야."],
+    ["질투와 다툼예요", "질투와 다툼이에요"], ["돈을 달라고 했어", "돈을 달라고 했어"], ["연애 분야 이야기", "연애 분야 이야기"], ["아이야, 여우야", "아이야, 여우야"]];
+  const failed = samples.filter(([a, b]) => fixJosaText(a, words) !== b);
+  if(failed.length) console.error("조사 자체 시험 실패: " + failed.map(f => f[0]).join(", "));
+})();
+// 템플릿 채우기: {key} 또는 {key:조사}(조사는 받침 있을 때 꼴 — 이·은·을·과·으로·이라는·이었 …). 빠진 변수가 하나라도 있으면 그 문장은 통째로 버린다("")
+function fill(tpl, vars){
+  let missing = false;
+  const out = String(tpl).replace(/\{(\w+)(?::([가-힣]+))?\}/g, (_, k, p) => {
+    const v = vars[k];
+    if(v == null || v === ""){ missing = true; return ""; }
+    return p ? josa(v, p) : String(v);
+  });
+  return missing ? "" : out;
+}
+// 질문 분류: GROUPS 를 앞에서부터 보고, 주제가 맞고 키워드 하나가 질문에 들어 있는 첫 묶음
+function groupOf(topicKey, question){
+  return (COMPOSE.GROUPS || []).find(g => (!g.topics || g.topics.includes(topicKey))
+    && (g.kw || []).some(k => k && question.includes(k))) || null;
+}
+// 위치의 면: light·shadow 는 그 면 하나, both(기본)는 카드 tone 이 음수면 shadow 먼저
+function sidesFor(pos, card){
+  const side = pos.side || "both";
+  if(side === "light" || side === "shadow") return [side];
+  return (Number(card.tone) || 0) < 0 ? ["shadow", "light"] : ["light", "shadow"];
+}
+function toneOf(cards){
+  const score = cards.reduce((s, c) => s + (Number(c.tone) || 0), 0);
+  const [lo, hi] = COMPOSE.toneCut || [-2, 2];
+  return {score, tone: score <= lo ? "주의" : score >= hi ? "길" : "평"};
+}
+function watchHits(cards, keys){
+  return (COMPOSE.WATCH || []).map(w => ({key: w.key, text: w.text || "",
+    names: cards.filter((c, i) => (w.cards || []).includes(c.no) && !(w.skipKey && keys.includes(i))).map(c => c.name)}))
+    .filter(h => h.names.length);
+}
+function textFor(pos, card, i, vars){
+  const base = Object.assign({}, vars, {name: card.name, keyword: card.keyword || "", pos: pos.short || pos.name});
+  let lines;
+  if(COMPOSE.style === "fragment"){
+    const R = (COMPOSE.READ || {})[card.no] || {};
+    lines = [].concat(R[pos.role] || []).map(tpl => fill(tpl, base));
+  } else {
+    lines = sidesFor(pos, card).map(s => card[s] || "");
+  }
+  const frame = (COMPOSE.FRAME || {})[pos.mode || "flow"];
+  return lines.filter(Boolean).map(text => frame ? fill(frame, Object.assign({}, base, {text})) : text).filter(Boolean);
+}
+function compose(t, sub, question, cards){
+  const keys = t.keys || [];
+  const group = groupOf(t.key, question);
+  const vars = Object.assign({}, (COMPOSE.VOCAB || {})[t.key] || {}, sub && sub.v || {}, group && group.v || {});
+  const {score, tone} = toneOf(cards);
+  const items = t.positions.map((pos, i) => ({pos, card: cards[i], isKey: keys.includes(i),
+    sides: COMPOSE.style === "fragment" ? [] : sidesFor(pos, cards[i]), lines: textFor(pos, cards[i], i, vars)}));
+  if(sub) vars.choice = vars.choice || sub.label || sub.key;
+  return {score, tone, group: group ? group.name : "", items, watch: watchHits(cards, keys),
+          conclusion: conclude(t, sub, question, cards, vars)};
+}
+
+/* ===================== 카드 조합 결론 — 카드 설명을 나열하고 끝내지 않는다 =====================
+   뽑힌 카드 전체를 묶어 2~3문장 결론을 만든다. 같은 카드·같은 자리·같은 선택이면 같은 결론이다(난수 없음).
+   보는 것: ① 톤(길·평·주의, toneOf) ② 열쇠 카드 — t.keys 의 첫 자리, 없으면 마지막 자리 ③ 같은 숫자 짝(수비학 짝, 메이저 제외)
+   ④ 많은 슈트(2장 이상이고 다른 슈트보다 많을 때) ⑤ 메이저 비율(절반 이상이면 큰 흐름). 슈트는 card.suit, 없으면 key 앞말(major·wands·cups·swords·pentacles)
+   문장은 COMPOSE.CONCLUDE 템플릿에서만 꺼낸다(골격은 문장을 만들지 않는다). 형식(리딩-합성.md "결론"):
+     CONCLUDE = {answer: {길: "…", 평: "…", 주의: "…"},          // 첫 문장 — 질문에 대한 답. 열쇠 카드 이름 {lead} 를 꼭 넣는다(없으면 conclusionRules 실패).
+                                                                 //   {leadPos}·{leadKeyword}·{topic}·{choice} 도 쓸 수 있다. 예) "{leadPos}의 {lead:이} 길을 열어 줘. …"
+                 pair: "…", suit: {wands: "…", cups: "…", swords: "…", pentacles: "…"}, major: "…",   // 둘째 — 조합 근거 하나(pair → suit → major 순서로 있는 것)
+                 mix: "…",                                          // 둘째 — 위 셋이 다 없을 때(슈트가 고루 섞임). {count}·{majors}. 넷 모두 채운다(conclusionRules)
+                 next: {"<주제 key>": "…", "*": "…"},                // 셋째 — 다음 한 걸음. {choice}·{question} 와 VOCAB·sub.v·GROUPS v
+                 override: [{topics: ["<주제 key>"], subs: ["<세부 key>"], kw: ["연락하지 말", "차단"], answer: "…", next: "…"}],  // 질문에 kw 가 들면 그 문장을 바꾼다
+                 refusal: {next: "…", answer: "…(선택)"}}           // 연락·만남 거절 감지(REFUSAL_KW) — override 가 안 맞을 때 쓴다. next 는 꼭 채운다
+     answer 는 주제마다 달리 써도 된다: answer: {"<주제 key>": {길, 평, 주의}, "*": {길, 평, 주의}}.
+     길·평·주의 세 답은 서로 다른 문장이어야 한다(같으면 conclusionRules() 가 콘솔 오류를 내고 흐름 시험이 실패한다).
+     override 는 상대가 연락·만남을 원하지 않는다고 적은 질문처럼 다음 한 걸음이 상대 뜻을 거스르면 안 될 때 쓴다(first match).
+     거절 감지는 골격이 한다 — questionKind(주제, 질문).refusal 이 REFUSAL_KW(연락하지 말·차단·연락 끊 …)로 보고, 맞으면 CONCLUDE.refusal 문장을 쓴다.
+     세부 주제마다 다른 다음 한 걸음은 next 의 "<주제>.<세부>" 키로 넣는다. ★ conclude()·validate() 안을 문자열 바꾸기로 고치지 않는다(흐름 시험이 골격과 대조해 실패시킨다)
+   템플릿 조사는 {lead:이}·{choice:이라는}처럼 적는다. 결론은 #result 맨 끝 section.conclusion 에 들어가고, 대화형이면 conclude() 결과를 그대로 쓴다.
+   ★ 결론은 이 함수에서만 나온다. 화면을 새로 짜도 결론 문장을 따로 만들지 않는다 — advice()·finish() 같은 함수에서 마지막 카드·열쇠 카드 문장을 이어
+     결론을 짓지 않는다(시험: 마지막 카드 조언으로 결론을 지어 길·평·주의가 같은 답이 되었다). 결과는 readingOf(입력) 로 얻고,
+     결론은 showConclusion(요소, r) 로 그리거나 대화형이면 talk.say(conclusionLines(r)) 로 말한다. 흐름 시험이 화면·대화에 나온 결론이 LAST_CONCLUSION 과 같은지 본다 */
+let LAST_CONCLUSION = null;
+const SUITS = ["wands", "cups", "swords", "pentacles"];
+const suitOf = c => c.suit || (String(c.key || "").match(/^(major|wands|cups|swords|pentacles)/) || [])[1] || "";
+const rankOf = c => { const m = String(c.key || "").match(/^(?:wands|cups|swords|pentacles)-(\d{2})/); return m ? +m[1] : 0; };
+function conclude(t, sub, question, cards, vars){
+  const C = COMPOSE.CONCLUDE || {};
+  const {tone} = toneOf(cards);
+  const keyAt = (t.keys && t.keys.length ? t.keys[0] : cards.length - 1);
+  const lead = {card: cards[keyAt], pos: t.positions[keyAt]};
+  const count = Object.fromEntries(SUITS.map(s => [s, cards.filter(c => suitOf(c) === s).length]));
+  const top = SUITS.slice().sort((a, b) => count[b] - count[a] || cards.findIndex(c => suitOf(c) === a) - cards.findIndex(c => suitOf(c) === b))[0];
+  const suit = count[top] >= 2 && SUITS.every(s => s === top || count[s] < count[top]) ? top : "";
+  const majors = cards.filter(c => suitOf(c) === "major").length;
+  let pair = null;
+  for(let i = 0; i < cards.length && !pair; i++) for(let j = i + 1; j < cards.length && !pair; j++)
+    if(rankOf(cards[i]) && rankOf(cards[i]) === rankOf(cards[j])) pair = [cards[i], cards[j]];
+  const v = Object.assign({}, vars, {lead: lead.card.name, leadPos: lead.pos.short || lead.pos.name, leadKeyword: lead.card.keyword || "",
+    topic: t.name, question, pairA: pair ? pair[0].name : "", pairB: pair ? pair[1].name : "", majors: String(majors), count: String(cards.length)});
+  const pick = o => (o && typeof o === "object") ? ((sub && o[t.key + "." + sub.key]) || o[t.key] || o["*"] || "") : (o || "");   // "<주제>.<세부>" → "<주제>" → "*"
+  let second = "", basis = "";                              // 둘째 문장 = 카드 조합 근거. 어느 것을 썼는지 basis 에 남긴다
+  if(pair && C.pair){ second = C.pair; basis = "pair"; }
+  else if(suit && C.suit && C.suit[suit]){ second = C.suit[suit]; basis = "suit"; }
+  else if(majors * 2 >= cards.length && C.major){ second = C.major; basis = "major"; }
+  else if(C.mix && cards.length > 1){ second = C.mix; basis = "mix"; }
+  let answer = answersFor(t.key)[tone] || "", next = pick(C.next);
+  const ov = (C.override || []).find(o => (!o.topics || o.topics.includes(t.key)) && (!o.subs || (sub && o.subs.includes(sub.key)))
+    && (o.kw || []).some(k => k && question.includes(k))) || (C.refusal && questionKind(t.key, question).refusal ? C.refusal : null);
+  if(ov){ if(ov.answer) answer = ov.answer; if(ov.next) next = ov.next; }
+  const basisText = fill(second, v);
+  const sentences = [fill(answer, v), basisText, fill(next, v)].filter(Boolean).slice(0, 3);
+  LAST_CONCLUSION = {tone, lead, suit, majors, pair: pair ? pair.map(c => c.name) : null, override: !!ov, refusal: !!ov && ov === C.refusal,
+    basis: basisText ? basis : "", basisText, sentences};
+  return LAST_CONCLUSION;
+}
+const TONES = ["길", "평", "주의"];
+// 질문 읽기 — 화면·대사에서 질문 내용에 맞춰 갈라야 할 때 이것을 쓴다(직접 includes 로 늘어놓지 않는다).
+//   {empty: 빈 질문, group: GROUPS 묶음 이름(없으면 kind), kind·kinds: QUESTION_KINDS 이름, refusal: 상대가 연락·만남을 거절했다는 말이 있음, words: 질문 낱말}
+//   REFUSAL_KW 는 요청문에 맞춰 더 넣어도 된다(빼지 않는다)
+// 질문 종류 — 연애 질문에서 자주 나오는 결. questionKind().kinds 에 맞는 이름이 모두, kind 에 첫 이름이 들어간다(GROUPS 가 안 맞으면 group 도 이것).
+// 요청문 낱말에 맞춰 더 넣어도 된다(지우거나 비우지 않는다 — 흐름 시험 「골격 대조」가 골격 낱말이 다 남았는지 본다)
+const QUESTION_KINDS = [
+  {name: "연락", kw: ["연락", "문자", "메시지", "카톡", "답장", "전화", "디엠", "DM", "읽씹", "안읽씹", "잠수"]},
+  {name: "마음", kw: ["마음", "속마음", "좋아하", "좋아할", "관심", "감정", "진심", "생각하", "날 어떻게", "나를 어떻게", "호감", "사랑하"]},
+  {name: "시기", kw: ["언제", "시기", "타이밍", "얼마나", "몇 달", "올해", "다시 만날", "다시 볼", "기다려", "기다리"]},
+  {name: "결혼", kw: ["결혼", "상견례", "프러포즈", "청혼", "예식", "식장", "혼인", "동거"]},
+  {name: "만남", kw: ["만남", "만나", "데이트", "약속", "장소", "어디서", "소개팅", "모임"]},
+  {name: "고백", kw: ["고백", "사귀", "다가가", "먼저 말", "표현"]},
+  {name: "재회", kw: ["재회", "다시 시작", "돌아올", "다시 사귈", "헤어진", "이별", "전 애인", "전남친", "전여친"]},
+  {name: "갈등", kw: ["싸움", "싸웠", "다툼", "서운", "질투", "오해", "화해", "권태"]},
+  {name: "돈", kw: ["돈", "비용", "경제", "월급", "집값", "대출", "빚"]},
+  {name: "가족", kw: ["가족", "부모", "엄마", "아빠", "시댁", "처가", "형제"]},
+  {name: "미래", kw: ["미래", "앞으로", "계속", "오래", "평생", "끝까지", "가능성", "될까", "해도 될까"]},
+];
+const REFUSAL_KW = ["연락하지 말", "연락 하지 말", "연락하지 마", "연락 하지 마", "연락 말라", "연락 끊", "연락을 끊", "차단", "만나지 말", "찾아오지 말",
+  "그만 연락", "다시는 연락", "보지 말자", "보고 싶지 않다", "싫다고 했", "거절했", "거절당"];
+function questionKind(topicKey, question){
+  const q = normQuestion(question), flat = q.replace(/\s+/g, ""), g = groupOf(topicKey, q);
+  const kinds = q ? QUESTION_KINDS.filter(k => k.kw.some(w => flat.includes(w.replace(/\s+/g, "")))).map(k => k.name) : [];
+  return {empty: !q, group: g ? g.name : kinds[0] || "", kind: kinds[0] || "", kinds,
+    refusal: REFUSAL_KW.some(k => flat.includes(k.replace(/\s+/g, ""))), words: q ? q.split(" ") : []};
+}
+function answersFor(key){                                       // answer 가 {길,평,주의} 하나이거나 주제별 {"<key>": {…}, "*": {…}}
+  const A = (COMPOSE.CONCLUDE || {}).answer || {};
+  return TONES.some(x => x in A) ? A : (A[key] || A["*"] || {});
+}
+// 결론 규칙 — CONCLUDE 를 채웠으면: 답 세트마다 길·평·주의가 다 있고 서로 다른 문장, next 가 있다. 빈 배열이어야 통과(어기면 열 때 콘솔 오류)
+function conclusionRules(){
+  const C = COMPOSE.CONCLUDE || {}, bad = [];
+  if(!Object.keys(C).length) return bad;
+  const A = C.answer || {};
+  const sets = TONES.some(x => x in A) ? [["answer", A]] : Object.entries(A).map(([k, s]) => ["answer." + k, s]);
+  if(!sets.length) bad.push("CONCLUDE.answer 가 없다");
+  for(const [tag, s] of sets){
+    const vals = TONES.map(x => String((s || {})[x] || "").replace(/\s+/g, " ").trim());
+    TONES.forEach((x, i) => { if(!vals[i]) bad.push(tag + "." + x + " 가 비었다"); });
+    for(let i = 0; i < 3; i++) for(let j = i + 1; j < 3; j++)
+      if(vals[i] && vals[i] === vals[j]) bad.push(tag + " 의 " + TONES[i] + "·" + TONES[j] + " 답이 같다 — 톤마다 다른 답을 쓴다");
+    TONES.forEach((x, i) => { if(vals[i] && !/\{lead(:[가-힣]+)?\}/.test(vals[i])) bad.push(tag + "." + x + " 에 열쇠 카드 {lead} 가 없다 — 첫 문장은 열쇠 카드 이름으로 답한다"); });
+  }
+  for(const o of C.override || []) if(o.answer && !/\{lead(:[가-힣]+)?\}/.test(o.answer)) bad.push("CONCLUDE.override answer 에 {lead} 가 없다");
+  if(C.refusal && C.refusal.answer && !/\{lead(:[가-힣]+)?\}/.test(C.refusal.answer)) bad.push("CONCLUDE.refusal.answer 에 {lead} 가 없다");
+  if(!(C.refusal && C.refusal.next)) bad.push("CONCLUDE.refusal.next 가 없다(질문에 연락·만남 거절이 있을 때 다음 한 걸음)");
+  for(const [m, f] of Object.entries(COMPOSE.FRAME || {}))
+    if(/\{text\}\s*(이라고|라고|이라는|라는|이|가|은|는|을|를|와|과|로|으로|야|이야)/.test(String(f))) bad.push("COMPOSE.FRAME." + m + " 에서 {text}(카드 문장) 뒤에 조사·라고를 붙였다 — 문장 뒤에 새 문장으로 잇는다");
+  if(!C.next) bad.push("CONCLUDE.next 가 없다");
+  // 조합 근거 — 둘째 문장이 늘 카드 조합에서 나오도록 pair·suit 넷·major·mix 를 모두 채운다
+  if(!C.pair) bad.push("CONCLUDE.pair 가 없다(같은 숫자 짝 문장)");
+  for(const su of SUITS) if(!(C.suit || {})[su]) bad.push("CONCLUDE.suit." + su + " 가 없다(많은 슈트 문장)");
+  if(!C.major) bad.push("CONCLUDE.major 가 없다(메이저가 절반 넘을 때 문장)");
+  if(!C.mix) bad.push("CONCLUDE.mix 가 없다(고루 섞였을 때 문장)");
+  return bad;
+}
+// 화면을 새로 짤 때 쓰는 길 — 입력 하나로 검사·계산(결론 포함)까지. 막히면 {error}
+function readingOf(inp){
+  const e = validate(Object.assign({sub: "", draw_date: todayKst(), picks: ""}, inp));
+  return e ? {error: e} : compute(Object.assign({sub: "", draw_date: todayKst()}, inp));
+}
+const conclusionLines = (r, name) => r.reading.conclusion.sentences.map(text => ({name: name || "", text}));
+function showConclusion(el, r){
+  el.dataset.conclusion = r.reading.conclusion.tone;
+  el.replaceChildren(...r.reading.conclusion.sentences.map(line => Object.assign(document.createElement("p"), {textContent: line})));
+  return el;
+}
+/* 한 장씩 뒤집기 — 카드를 눌러 하나씩 열고, 열 때마다 그 카드 한 줄(flipLine)을 말한다. 모두 열기도 카드마다 한 줄씩 말한다.
+   const fb = makeFlipBoard(판 요소, r, {talk, name: "토끼", face, onDone})   // 판은 buildBoard() 로 그리고 자리마다 눌러 연다
+     fb.open(i) · fb.flipAll()(남은 카드를 모두 열고 카드마다 한 줄씩) · fb.opened. onDone 은 마지막 카드 줄이 끝나면 한 번 불린다.
+   뒤집기 문구는 COMPOSE.FLIP 템플릿 하나에서만 나온다 — c.name + "가 …" 처럼 손으로 붙이지 않는다(받침이 있으면 조사가 틀린다).
+   흐름 시험 FLOWS 에서는 ["flipEach", "<판 안 자리 선택자>"] 로 한 장씩 눌러 보게 한다(자리마다 화면 조사 검사) */
+function flipLine(r, i){
+  const c = r.cards[i], pos = r.topic.positions[i];
+  return fill(COMPOSE.FLIP || "", {name: c.name, keyword: c.keyword || c.name, pos: pos.short || pos.name, light: c.light || "", shadow: c.shadow || ""});
+}
+const flipLines = (r, list) => (list || r.cards.map((_, i) => i)).map(i => flipLine(r, i)).filter(Boolean);
+// 리딩 이야기 줄 — COMPOSE.STORY 템플릿을 fill() 로 채운다(조사는 {…:이} 꼴로 받침에 맞춘다). 돌려주는 줄: {kind, card(카드 줄이면 자리 번호 0부터), name, face, text}.
+//   talk.say(storyLines(r, {name: "기묘한 토끼", face: IMAGES.face})) 로 말하거나, 줄마다 장면(카드 앞면·수정구 토끼)을 바꿔 가며 하나씩 말한다.
+//   상황별 한마디(헤어진 시기·연락 거절 등)는 결론 next("<주제>.<세부>"·refusal)에 두면 final 줄에 들어간다 — 여기에 문장을 + 로 끼우지 않는다
+function storyLines(r, o = {}){
+  const S = COMPOSE.STORY || {}, c = r.reading.conclusion || {sentences: []}, sub = r.sub;
+  const v = {topic: r.topic.name, choice: sub ? (sub.label || sub.key) : "", question: r.question || "",
+    answer: c.sentences[0] || "", basis: c.basisText || "", next: c.sentences.slice(1).filter(s => s !== c.basisText).join(" ")};
+  const one = tpl => [].concat(tpl || []).map(x => fill(x, v)).find(Boolean) || "";
+  const say = (kind, text, card) => text ? [Object.assign({kind, name: o.name || "", face: o.face, text: text.replace(/\s+/g, " ").trim()}, card == null ? {} : {card})] : [];
+  return [...say("intro", one(S.intro)), ...say("answer", one(S.answer)),
+    ...r.reading.items.flatMap((it, i) => say("card", [].concat(S.card || []).map(x => fill(x, Object.assign({}, v, {no: String(i + 1), pos: it.pos.name,
+      name: it.card.name, keyword: it.card.keyword || "", text: it.lines.join(" ")}))).find(Boolean) || "", i)),
+    ...say("final", one(S.final)), ...(v.question ? say("quote", one(S.quote)) : []), ...say("outro", one(S.outro))];
+}
+function makeFlipBoard(box, r, o = {}){
+  buildBoard(box, r, false);
+  const slots = [...box.children], opened = slots.map(() => false);
+  const finish = () => opened.every(Boolean) && o.onDone ? o.onDone : null;
+  const say = list => {
+    const lines = flipLines(r, list).map(text => ({name: o.name || "", face: o.face, text}));
+    const end = finish();
+    if(o.talk && lines.length) o.talk.say(lines, end || undefined); else if(end) end();
+    return lines;
+  };
+  const open = i => {
+    if(opened[i]) return [];
+    opened[i] = true; slots[i].classList.add("open"); slots[i].setAttribute("aria-pressed", "true");
+    if(o.onFlip) o.onFlip(i, flipLine(r, i));
+    return say([i]);
+  };
+  slots.forEach((s, i) => {
+    const pos = r.topic.positions[i];
+    s.classList.add("tap"); s.tabIndex = 0; s.setAttribute("role", "button"); s.setAttribute("aria-pressed", "false");
+    s.setAttribute("aria-label", (i + 1) + "번째 " + (pos.short || pos.name) + " 카드 뒤집기");
+    s.addEventListener("click", () => open(i));
+    s.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); open(i); } });
+  });
+  return {open, get opened(){ return opened.slice(); },
+    flipAll(){ const rest = opened.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+      rest.forEach(i => { opened[i] = true; slots[i].classList.add("open"); slots[i].setAttribute("aria-pressed", "true"); });
+      return say(rest); }};
+}
+/* 78장 더미 — 뒷면을 판 폭 안에서 펼친다. 넘치는 만큼은 더미 안에서 가로로 굴러간다(스크롤), 기본 두 줄.
+   const deck = makeDeck(상자, {order: drawOrder(질문, 날짜, DECK.length), picked: [no, …], onPick(no){…}, rows: 2, label: "섞은 카드 78장"})
+   deck.update(picked) 로 고른 표시(순서 번호)만 바꾼다. 뒷면 그림은 IMAGES.back(없으면 골격 뒷면 SVG). 카드 칸 너비는 CSS --deck-card.
+   더미를 flex·grid 로 직접 늘어놓지 않는다(시험: 78장 줄이 판 오른쪽 금테 밖으로 넘쳐 잘렸다 — 흐름 시험 「금테 겹침」) */
+function makeDeck(box, o = {}){
+  const order = o.order || DECK.map(c => c.no), back = o.back !== undefined ? o.back : IMAGES.back;
+  box.classList.add("deck-strip"); box.setAttribute("role", "group"); box.setAttribute("aria-label", o.label || "섞은 카드 " + order.length + "장");
+  box.style.setProperty("--deck-rows", o.rows || 2);
+  box.replaceChildren(...order.map((no, i) => {
+    const b = Object.assign(document.createElement("button"), {type: "button", className: "deck-card"});
+    b.dataset.no = no; b.setAttribute("aria-label", "뒷면 카드 " + (i + 1) + "번째");
+    if(back) b.append(Object.assign(document.createElement("img"), {src: back, alt: ""})); else b.append(backSvg());
+    b.addEventListener("click", () => { if(o.onPick) o.onPick(no); });
+    return b;
+  }));
+  const update = picked => {
+    for(const b of box.children){
+      const k = (picked || []).indexOf(Number(b.dataset.no));
+      b.setAttribute("aria-pressed", k >= 0 ? "true" : "false");
+      b.querySelector(".order")?.remove();
+      if(k >= 0) b.append(Object.assign(document.createElement("span"), {className: "order", textContent: k + 1}));
+    }
+  };
+  update(o.picked);
+  // 보이는 폭을 카드 칸의 정수배로 맞춘다 — 판 끝에서 카드가 반쯤 잘려 보이지 않게(굴리면 카드 단위로 멈춘다)
+  const fit = () => {
+    const first = box.firstElementChild, host = box.parentElement;
+    if(!first || !host) return;
+    box.style.width = "";
+    const cs = getComputedStyle(box), gap = parseFloat(cs.columnGap) || 0, pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const cw = first.offsetWidth, avail = box.clientWidth - pad;
+    if(!cw || avail <= 0) return;
+    const n = Math.max(1, Math.floor((avail + gap) / (cw + gap)));
+    box.style.width = Math.ceil(n * (cw + gap) - gap + pad + (box.offsetWidth - box.clientWidth)) + "px";
+  };
+  requestAnimationFrame(fit);
+  if(typeof ResizeObserver === "function" && box.parentElement) new ResizeObserver(() => requestAnimationFrame(fit)).observe(box.parentElement);
+  return {update, fit};
+}
+/* 뒤로 가기 — 화면 함수를 nav.go(화면 함수, …인자) 로 부르면 쌓아 두고, nav.back() 이 바로 앞 화면 함수를 다시 부른다.
+   nav.backButton("◁ 뒤로") 는 앞 화면이 있을 때만 보이는 단추. 표지로 돌아가면 nav.reset(). 브라우저 기록(history)은 건드리지 않는다(미리보기 틀 밖으로 나간다) */
+const nav = (() => {
+  const stack = [];
+  return {
+    go(fn, ...args){ stack.push([fn, args]); return fn(...args); },
+    back(){ if(stack.length < 2) return false; stack.pop(); const [fn, args] = stack[stack.length - 1]; fn(...args); return true; },
+    get canBack(){ return stack.length > 1; },
+    reset(){ stack.length = 0; },
+    backButton(label = "뒤로"){
+      const b = Object.assign(document.createElement("button"), {type: "button", className: "btn ghost px-btn nav-back", textContent: label});
+      b.hidden = stack.length < 2; b.addEventListener("click", () => nav.back()); return b;
+    }};
+})();
+// 흐름 끝 검사 — 마지막 화면에 showConclusion() 이 그린 결론 칸([data-conclusion])이 보이고, 그 칸의 글이 conclude() 문장 그대로인가.
+// 결론 칸 안에 직접 지은 문장(상황 조언 등)을 끼우거나 순서를 바꾸면 실패한다. 상황 조언은 CONCLUDE.next("<주제>.<세부>")·override 로 넣는다
+function conclusionShown(){
+  if(!Object.keys(COMPOSE.CONCLUDE || {}).length) return [];
+  if(!LAST_CONCLUSION) return ["conclude() 를 거치지 않았다 — 결과는 readingOf()·compute() 로 얻는다"];
+  const norm = s => fixJosaText(String(s), josaWords()).replace(/\s+/g, "");
+  const want = norm(LAST_CONCLUSION.sentences.join(""));
+  const boxes = [...document.querySelectorAll("[data-conclusion]")].filter(el => el.checkVisibility ? el.checkVisibility() : !!el.offsetParent);
+  if(!boxes.length) return ["보이는 결론 칸이 없다 — 마지막 화면에 showConclusion(요소, r) 로 그린다"];
+  if(!boxes.some(el => norm(el.innerText) === want))
+    return ["결론 칸 글이 conclude() 문장과 다르다(사이에 다른 문장을 끼웠거나 고쳐 썼다): " + boxes[0].innerText.replace(/\s+/g, " ").slice(0, 50)];
+  return [];
+}
+
+/* ===================== 정수배 배율 — 도트(픽셀 아트) 앱에서만 켠다 =====================
+   배율 = max(1, min(floor((화면 높이 − reserve) / baseH), floor(화면 너비 / baseW), max)). 기본값은 "높이 280칸 기준, 390×844 폰 2배, 1280×900 2배" 요청에 맞춘 값이다.
+   요청문 숫자가 다르면 PIXEL 값(baseH·baseW·reserve)만 바꾸고 expect 에 요청문의 화면별 배율을 적는다 — pixelProblems() 가 pixelScaleFor() 로 대조한다.
+   도트 그림은 <img class="px"> 로 넣는다. applyPixelScale() 가 원래 크기(naturalWidth·Height) × 배율로 width·height 를 정수 px 로 박는다.
+   transform: scale()·% 크기·object-fit·max-width 로 맞추지 않는다(소수배가 되어 흐려진다). 글자·테두리·간격도 calc(var(--unit) * n) 으로 쓴다.
+   카드 앞면처럼 도트가 아닌 그림은 px 클래스를 주지 않는다(부드럽게 줄여도 된다).
+   .px-hero 안의 img.px(표지 주인공)만은 그 칸에 들어가는 가장 큰 정수배(배율 이하)로 맞춘다 — 그래서 좁고 낮은 화면에서도 아래가 잘리지 않는다.
+   PIXEL.on 을 켜면 html 에 px-on 이 붙고 도트 무대(#pxScene 배경·별, .px-frame 금테)가 켜진다. frame:false 면 금테만 끈다 */
+const PIXEL = {on: false, baseH: 280, baseW: 180, reserve: 64, max: 6, frame: true, expect: {"390x844": 2, "1280x900": 2}};
+function pixelScaleFor(w, h){
+  return Math.max(1, Math.min(Math.floor((h - PIXEL.reserve) / PIXEL.baseH), Math.floor(w / PIXEL.baseW), PIXEL.max));
+}
+let pixelScale = 1;
+function sizePixelImg(img){
+  if(!img.naturalWidth) return;
+  const hero = img.closest(".px-hero"), fit = !hero && img.closest(".px-fit"), box = hero || fit;
+  let s = pixelScale;
+  if(box && box.clientWidth && box.clientHeight)   // 주인공 칸은 배율 이하, .px-fit 칸은 PIXEL.max 이하에서 들어가는 가장 큰 정수배(1 이상)
+    s = Math.max(1, Math.min(hero ? pixelScale : Math.max(pixelScale, PIXEL.max), Math.floor(box.clientWidth / img.naturalWidth), Math.floor(box.clientHeight / img.naturalHeight)));
+  img.style.width = img.naturalWidth * s + "px";
+  img.style.height = img.naturalHeight * s + "px";
+  if(hero){
+    const room = hero.clientHeight - img.naturalHeight * s, portrait = innerHeight > innerWidth * 1.15;
+    img.style.left = Math.floor((hero.clientWidth - img.naturalWidth * s) / 2) + "px";
+    img.style.top = Math.max(0, portrait ? Math.min(room, 9 * pixelScale) : Math.round(room * 2 / 3)) + "px";   // 승인본: 세로는 제목 아래 9칸, 가로는 발끝을 대화창이 가장 높을 때(이름표·선택지) 위에 둔 만큼 띄운다
+    pxScene.relayout();
+  }
+}
+function applyPixelScale(){
+  if(!PIXEL.on) return;
+  pixelScale = pixelScaleFor(innerWidth, innerHeight);
+  const root = document.documentElement, rs = root.style;
+  root.classList.add("px-on");
+  rs.setProperty("--px", pixelScale); rs.setProperty("--unit", pixelScale + "px");
+  $("pxScene").hidden = false; $("pxFrame").hidden = PIXEL.frame === false;
+  for(const img of document.querySelectorAll("img.px")){
+    if(img.complete) sizePixelImg(img); else img.addEventListener("load", () => sizePixelImg(img), {once: true});
+  }
+  pxScene.layout();
+}
+// 배율 검사 — 화면별 기대 배율, 보이는 img.px 마다 그려진 크기 = 원래 크기 × 배율(정수), image-rendering 이 pixelated 인지. 빈 배열이어야 통과
+function pixelProblems(){
+  if(!PIXEL.on) return [];
+  const bad = Object.entries(PIXEL.expect || {}).filter(([k, s]) => { const [w, h] = k.split("x").map(Number); return pixelScaleFor(w, h) !== s; })
+    .map(([k, s]) => k + " 배율 " + pixelScaleFor(...k.split("x").map(Number)) + " (기대 " + s + ")");
+  for(const img of document.querySelectorAll("img.px")){
+    const r = img.getBoundingClientRect();
+    if(!r.width || !img.naturalWidth) continue;
+    const name = img.alt || img.id || img.className;
+    const k = Math.round(r.width / img.naturalWidth);                  // 정수배여야 한다(주인공 칸은 배율보다 작을 수 있다)
+    if(k < 1 || Math.abs(r.width - img.naturalWidth * k) > 0.5 || Math.abs(r.height - img.naturalHeight * k) > 0.5)
+      bad.push(name + " " + r.width.toFixed(1) + "×" + r.height.toFixed(1) + " (원래 " + img.naturalWidth + "×" + img.naturalHeight + "의 정수배가 아님)");
+    else if(!img.closest(".px-hero, .px-fit") && k !== pixelScale) bad.push(name + " " + k + "배 (배율 " + pixelScale + ")");
+    if(getComputedStyle(img).imageRendering !== "pixelated") bad.push(name + " image-rendering 이 pixelated 가 아님");
+  }
+  return bad;
+}
+addEventListener("resize", applyPixelScale);
+// 나중에 src 를 넣은 도트 그림(pxTint 결과 등)도 읽히는 대로 정수배로 맞춘다
+document.addEventListener("load", ev => { if(PIXEL.on && ev.target.matches && ev.target.matches("img.px")) sizePixelImg(ev.target); }, true);
+
+/* ===================== 도트 무대 — 승인본 표지와 같은 방식으로 그린다 (PIXEL.on 일 때 applyPixelScale 이 켠다) =====================
+   한 캔버스(#pxCanvas)를 배율 칸 단위로 그리고 배율만큼 키운다:
+     하늘     배경 그림 위로 남는 칸은 sky 색(배경 맨 윗색 쪽에서 위로 갈수록 짙은 남색, 28칸마다 체크 디더로 이음)
+     배경     IMAGES[bg] 를 배율 그대로(정수배) 아래 가운데에. 폭이 남으면 좌우로 뒤집어 잇고, 아래가 남으면 구름 바다 아래 64줄을 잇는다.
+              표지에 .px-hero 주인공이 있으면 구름 윗선(그림 높이의 cloudLine 비율 줄)이 발끝보다 sink 칸 위에 오게 올려 구름 위에 서게 한다
+     별       하늘 칸(배경 그림의 어두운 칸 포함)에만 화면 넓이 ÷ density 개, 위로 갈수록 촘촘. 점·작은 십자·십자·큰 반짝이·대각 반짝이 다섯 모양,
+              별마다 주기 두 개를 섞어 0.11초 단위로 깜박인다. 달 둘레는 비운다
+     달       은빛 초승달(구덩이·빛 번짐). 자리는 승인본처럼 왼쪽 위(x 0.17) 제목 아래로 고정 — set({moon}) 은 크기 r 과 끄기(null)만 받고 x·y 는 무시한다
+     별똥별   5~14초마다 한 번(움직임 줄이기면 없음)
+     금테     .px-frame 캔버스 — 잉크·금·금·주황·잉크 5칸 테와 네 모서리 징. 내용은 --px-inset 안쪽
+   pxScene.set({...}) 로 바꾼다: bg · sky · density · colors · moon({r} 또는 null) · meteor · dim(true 면 하늘 칸만 남색 체크 디더로 한 번 더 어둡게 —
+   구름·배경 그림은 그대로 보인다. 글은 판(.px-box·.px-foot) 위에 둔다) · cloudLine · sink. 요청문이 따로 말하지 않으면 기본값을 둔다. 글자(★·✦)로 별을 찍지 않는다.
+   pxScene.state 는 흐름 시험이 달 자리·배경 보임을 재는 값이다 */
+const pxScene = (() => {
+  const cfg = {bg: "bg", sky: ["#1b1789", "#160f6c", "#110a52", "#0c073c"], density: 48, cloudLine: .69, sink: null, dim: false, meteor: true,
+    colors: [["#fff4d6", "#c370d1"], ["#fdd89f", "#fca784"], ["#ffa8d8", "#ee75be"], ["#9fe6ff", "#9d4ee7"], ["#b6f5bf", "#9a62ce"]],
+    moon: {x: .17, y: null, r: 16}};
+  const C = {ink: "#1a0f3a", gold: "#fbce71", amber: "#ef9530", cream: "#fff4d6", pink: "#cb4887", blush: "#fbc6d5"};
+  const M = ["#ffffff", "#eef0ff", "#d8dcf6", "#b9bde8"], GLOW = ["#a99cf0", "#7062d8"];
+  const CORNER = ["DDDDDDDDD", "DHHHHHHGD", "DHGGDGGOD", "DHGDPDGOD", "DHDPWPDOD", "DHGDPDGOD", "DHGGDGGOD", "DGOOOOOOD", "DDDDDDDDD"];
+  const KEY = {D: C.ink, H: C.cream, G: C.gold, O: C.amber, P: C.pink, W: C.blush};
+  const scene = document.createElement("canvas"), sc = scene.getContext("2d");
+  let s = 1, nw = 0, nh = 0, bx = 0, by = 0, BW = 0, BH = 0, stars = [], moonAt = null, moonCv = null, skyPix = null;
+  let bg = null, bgSrc = "", meteor = null, nextMeteor = 0, timer = 0, pending = 0, rnd = Math.random;
+  const rng = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const dot = (g, x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  const seen = el => el && (el.checkVisibility ? el.checkVisibility() : !!el.offsetParent);
+  function makeMoon(MR){                                   // 은빛 초승달 — 안쪽 경계로 갈수록 어둡고 구덩이, 빛 번짐은 단색·체크 디더 링
+    const N = 2 * (MR + 6) + 1, cv = document.createElement("canvas"), g = cv.getContext("2d"), o = MR + 6, lit = [];
+    cv.width = cv.height = N;
+    const k0 = MR / 16, craters = [[-10, 3, 1.8], [-6, 9, 1.3], [-13, -3, 1.1], [-2, 13, 1], [-9, -9, .9], [-12, 7, .8]].map(([x, y, r]) => [x * k0, y * k0, r * k0]);
+    for(let y = -o; y <= o; y++) for(let x = -o; x <= o; x++){
+      const d1 = Math.hypot(x, y), d2 = Math.hypot(x - 7 * k0, y + 6 * k0) - (MR - 1);
+      if(d1 > MR + .3 || d2 <= 0) continue;
+      let k = d2 < 1.6 ? 3 : d2 < 3.4 ? 2 : 1;
+      if(d1 > MR - 1.2 && x - y < 6 * k0) k = 0;
+      for(const [cx, cy, cr] of craters) if(Math.hypot(x - cx, y - cy) <= cr) k = Math.min(3, k + 1);
+      if(k === 1 && ((x * 7 + y * 13) & 15) === 0) k = 2;
+      lit.push([x, y]); dot(g, x + o, y + o, M[k]);
+    }
+    for(let y = -o; y <= o; y++) for(let x = -o; x <= o; x++){
+      if(Math.hypot(x, y) <= MR + .3 && Math.hypot(x - 7 * k0, y + 6 * k0) > MR - 1) continue;
+      let d = 99;
+      for(const [lx, ly] of lit) d = Math.min(d, Math.hypot(x - lx, y - ly));
+      if(d <= 1.5) dot(g, x + o, y + o, GLOW[0]);
+      else if(d <= 3.2 && (x + y) % 2 === 0) dot(g, x + o, y + o, GLOW[1]);
+      else if(d <= 5.2 && x % 2 === 0 && y % 2 === 0) dot(g, x + o, y + o, GLOW[1]);
+    }
+    return cv;
+  }
+  function isSky(x, y){
+    if(y < by) return true;
+    if(!skyPix) return false;
+    let u = x - bx; const v = y - by;
+    if(u < 0) u = -1 - u; else if(u >= BW) u = 2 * BW - 1 - u;
+    if(u < 0 || u >= BW || v >= BH) return false;
+    return skyPix[(v * BW + u) * 4 + 1] < 0x40;               // 초록이 낮은 칸만 하늘(구름·노을 위에는 별을 두지 않는다)
+  }
+  function loadBg(){
+    const src = IMAGES[cfg.bg] || "";
+    if(src === bgSrc) return;
+    bgSrc = src; bg = null; skyPix = null;
+    if(!src) return;
+    const im = new Image();
+    im.onload = () => {
+      bg = im; BW = im.naturalWidth; BH = im.naturalHeight;
+      try{ const c = document.createElement("canvas"); c.width = BW; c.height = BH; const g = c.getContext("2d"); g.drawImage(im, 0, 0); skyPix = g.getImageData(0, 0, BW, BH).data; }catch(e){ skyPix = null; }
+      layout();
+    };
+    im.src = src;
+  }
+  function layout(){
+    loadBg();
+    s = pixelScale;
+    const W = document.documentElement.clientWidth || innerWidth, H = innerHeight, cv = $("pxCanvas");
+    nw = Math.ceil(W / s); nh = Math.ceil(H / s);
+    for(const c of [cv, scene]){ c.width = nw; c.height = nh; }
+    cv.style.width = nw * s + "px"; cv.style.height = nh * s + "px";
+    const hero = [...document.querySelectorAll(".px-hero img.px")].find(seen), title = [...document.querySelectorAll(".px-title")].find(seen);
+    const foot = hero ? Math.round(hero.getBoundingClientRect().bottom / s) : 0;
+    const tBottom = title ? Math.ceil(title.getBoundingClientRect().bottom / s) : 0;
+    const sink = cfg.sink != null ? cfg.sink : (nw < 300 || nh > nw * 1.15 ? 6 : 16);   // 발이 구름에 묻히는 깊이 — 승인본: 세로 6칸, 가로 16칸
+    by = bg ? Math.min(nh - BH, foot ? foot - Math.round(BH * cfg.cloudLine) - sink : nh - BH) : nh;
+    bx = bg ? Math.round((nw - BW) / 2) : 0;
+    document.documentElement.style.setProperty("--px-sky", cfg.sky[cfg.sky.length - 1]);
+    const MR = cfg.moon ? cfg.moon.r || 16 : 0;
+    if(cfg.moon && (!moonCv || moonCv.r !== MR)){ moonCv = makeMoon(MR); moonCv.r = MR; }
+    moonAt = cfg.moon ? [Math.max(MR + 8, Math.round(nw * (cfg.moon.x ?? .17))),
+      cfg.moon.y != null ? Math.round(nh * cfg.moon.y) : Math.max(MR + 10, tBottom ? tBottom + MR + 6 : Math.round(nh * .16))] : null;
+    compose();
+    rnd = rng(nw * 7 + nh * 13);
+    stars = [];
+    for(let i = 0; i < nw * nh / cfg.density; i++){
+      const x = 8 + Math.floor(rnd() * (nw - 16)), y = 8 + Math.floor(rnd() * (nh - 16));
+      if(!isSky(x, y) || rnd() > 1 - y / nh * .7 || (moonAt && Math.hypot(x - moonAt[0], y - moonAt[1]) < MR + 9)) continue;
+      const kr = rnd(), cr = rnd(), per = 1400 + rnd() * 5200;
+      stars.push({x, y, kind: kr < .62 ? 0 : kr < .8 ? 1 : kr < .91 ? 2 : kr < .96 ? 3 : 4,
+        col: cfg.colors[cr < .4 ? 0 : cr < .65 ? 1 : cr < .8 ? 2 : cr < .92 ? 3 : 4] || cfg.colors[0],
+        p: per, q: per * (1.37 + rnd() * .5), a: rnd() * 6.283, b: rnd() * 6.283, w: .45 + rnd() * .35});
+    }
+    drawFrame();
+    nextMeteor = performance.now() + 3000;
+    draw(performance.now(), true);
+    clearInterval(timer); timer = 0;
+    if(!reduceMotion()) timer = setInterval(() => draw(performance.now()), 110);
+  }
+  function compose(){                                       // 움직이지 않는 부분(하늘·배경·달)을 한 번만 그려 둔다
+    sc.imageSmoothingEnabled = false;
+    const UP = cfg.sky;
+    sc.fillStyle = UP[UP.length - 1]; sc.fillRect(0, 0, nw, nh);
+    for(let y = 0; y < Math.min(by, nh); y++){
+      const d = by - 1 - y, k = Math.min(UP.length - 1, Math.floor(d / 28)), f = d % 28;
+      sc.fillStyle = UP[k]; sc.fillRect(0, y, nw, 1);
+      if(k < UP.length - 1 && f >= 20) for(let x = 0; x < nw; x++)
+        if(f >= 25 ? (x + y) % 2 === 0 || x % 2 === 0 : f >= 22 ? (x + y) % 2 === 0 : x % 2 === 0 && y % 2 === 0) dot(sc, x, y, UP[k + 1]);
+    }
+    if(bg){
+      for(const t of bx > 0 ? [-1, 0, 1] : [0]){
+        sc.save(); sc.translate(bx + t * BW + (t ? BW : 0), 0); if(t) sc.scale(-1, 1);
+        sc.drawImage(bg, 0, by);
+        for(let y = by + BH; y < nh; y += 64) sc.drawImage(bg, 0, BH - 64, BW, 64, 0, y, BW, 64);
+        sc.restore();
+      }
+    }
+    if(cfg.dim){ sc.fillStyle = cfg.sky[cfg.sky.length - 1];         // 하늘 칸만 — 구름·배경 그림은 덮지 않는다
+      for(let y = 0; y < nh; y++) for(let x = (y & 1); x < nw; x += 2) if(isSky(x, y)) sc.fillRect(x, y, 1, 1); }
+    if(moonAt && moonCv) sc.drawImage(moonCv, moonAt[0] - moonCv.width / 2 | 0, moonAt[1] - moonCv.height / 2 | 0);
+  }
+  function drawFrame(){                                     // 금테 — 잉크·금·금·주황·잉크 5칸과 모서리 징 9×9
+    const cv = $("pxFrame").querySelector("canvas"), g = cv.getContext("2d");
+    cv.width = nw; cv.height = nh; cv.style.width = nw * s + "px"; cv.style.height = nh * s + "px";
+    [C.ink, C.gold, C.gold, C.amber, C.ink].forEach((c, i) => { g.fillStyle = c; g.fillRect(i, i, nw - i * 2, nh - i * 2); });
+    g.clearRect(5, 5, nw - 10, nh - 10);
+    for(const [cx, cy] of [[0, 0], [nw - 9, 0], [0, nh - 9], [nw - 9, nh - 9]])
+      CORNER.forEach((row, y) => [...row].forEach((ch, x) => dot(g, cx + x, cy + y, KEY[ch])));
+  }
+  function drawStar(ctx, st, t, still){
+    const v = still ? st.w : st.w * (.5 + .5 * Math.sin(t / st.p * 6.283 + st.a)) + (1 - st.w) * (.5 + .5 * Math.sin(t / st.q * 6.283 + st.b));
+    const lv = v > .78 ? 3 : v > .55 ? 2 : v > .3 ? 1 : v > .15 ? 0 : -1;
+    if(lv < 0) return;
+    const {x, y, kind} = st, [hi, lo] = st.col;
+    const arm = (n, c, dx, dy) => { for(let i = 1; i <= n; i++){ dot(ctx, x + dx * i, y + dy * i, c); dot(ctx, x - dx * i, y - dy * i, c); } };
+    if(kind === 0){ dot(ctx, x, y, lv >= 2 ? hi : lo); return; }
+    if(lv === 0){ dot(ctx, x, y, lo); return; }
+    const size = Math.min(lv, kind === 1 ? 1 : 3) + (kind === 3 ? 1 : 0);
+    if(kind === 4){ arm(size, hi, 1, 1); arm(size, hi, 1, -1); if(size > 2){ arm(1, lo, 1, 0); arm(1, lo, 0, 1); } }
+    else {
+      arm(Math.max(1, size - 1), hi, 1, 0); arm(Math.max(1, size - 1), hi, 0, 1);
+      if(size > 1){ dot(ctx, x + size, y, lo); dot(ctx, x - size, y, lo); dot(ctx, x, y + size, lo); dot(ctx, x, y - size, lo); }
+      if(kind === 3 && size > 2){ arm(1, lo, 1, 1); arm(1, lo, 1, -1); }
+    }
+    dot(ctx, x, y, lv >= 2 ? C.cream : hi);
+  }
+  function draw(t){
+    const ctx = $("pxCanvas").getContext("2d"), still = reduceMotion();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(scene, 0, 0);
+    for(const st of stars) drawStar(ctx, st, t, still);
+    if(cfg.meteor && !still){
+      if(!meteor && t > nextMeteor){ meteor = {t0: t, x: nw * (.35 + rnd() * .6), y: 10 + rnd() * Math.max(10, Math.min(by + 40, nh * .3))}; nextMeteor = t + 5000 + rnd() * 9000; }
+      if(meteor){
+        const n = Math.floor((t - meteor.t0) / 1000 * 70), trail = ["#ffffff", "#fff4d6", "#fdd89f", "#fdd89f", "#fca784", "#ffa8d8", "#ee75be", "#c370d1"];
+        for(let i = 0; i < 18; i++){
+          const k = n - i; if(k < 0) break;
+          if(i > 12 && i % 2) continue;
+          const c = trail[Math.min(trail.length - 1, i >> 1)];
+          dot(ctx, Math.round(meteor.x - k * 2), Math.round(meteor.y + k), c);
+          if(i < 3) dot(ctx, Math.round(meteor.x - k * 2) + 1, Math.round(meteor.y + k), c);
+        }
+        if(n > 70) meteor = null;
+      }
+    }
+  }
+  return {layout, relayout(){ if(!PIXEL.on || pending) return; pending = requestAnimationFrame(() => { pending = 0; layout(); }); },
+    set(o){ o = Object.assign({}, o || {});
+      if(typeof o.stars === "number"){ if(!o.stars) o.density = 1e9; delete o.stars; }   // 예전 이름(stars: 개수) — 0 이면 별 없음
+      if(o.moon) o.moon = {x: .17, y: null, r: Math.max(8, Math.min(24, Math.round(o.moon.r || cfg.moon.r || 16)))};   // 자리는 고정, 크기만
+      Object.assign(cfg, o); if(PIXEL.on) layout(); },
+    get config(){ return Object.assign({}, cfg); },
+    get state(){ return {s, nw, nh, bx, by, BW, BH, moon: moonAt ? moonAt.slice() : null, bg: !!bg, sky: isSky}; }};
+})();
+
+/* 도트 도우미 — 그림을 새로 그리지 않고 받은 그림에서 만든다. 둘 다 Promise(data 주소)를 돌려준다
+     pxTint(IMAGES.rabbit, "#160e45")      그림 모양 그대로 한 색 실루엣(표지 그림자 주인공)
+     pxCrop(IMAGES.rabbit, x, y, w, h)     원래 칸 기준으로 잘라 낸 얼굴 등. 받은 그림에 얼굴(face)이 따로 있으면 그것을 쓴다 */
+function pxImage(src){ return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
+async function pxTint(src, color){
+  const im = await pxImage(src), c = document.createElement("canvas");
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext("2d"); g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
+async function pxCrop(src, x, y, w, h){
+  const im = await pxImage(src), c = document.createElement("canvas");
+  c.width = w; c.height = h; c.getContext("2d").drawImage(im, x, y, w, h, 0, 0, w, h);
+  return c.toDataURL("image/png");
+}
+// .px-menu 안 .px-btn — 위·아래 화살표로 커서(▶)를 옮긴다. Enter·Space 는 단추 기본 동작
+document.addEventListener("keydown", ev => {
+  if(ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+  const menu = ev.target.closest && ev.target.closest(".px-menu");
+  if(!menu) return;
+  const btns = [...menu.querySelectorAll(".px-btn")].filter(b => b.offsetParent && !b.disabled);
+  const i = btns.indexOf(ev.target);
+  if(i < 0) return;
+  ev.preventDefault();
+  btns[(i + (ev.key === "ArrowDown" ? 1 : btns.length - 1)) % btns.length].focus();
+});
+
+/* ===================== 대화창 — 한 글자씩 찍고, 4줄을 넘으면 문장 단위로 나눠 보인다 =====================
+   makeTalk(상자) → {say(줄들, 끝나면), skip(), busy}. 줄 = {name:"이름표(없으면 서술)", text:"대사", face:"얼굴 그림 주소(선택)"}.
+   makeTalk(상자, {note: "고지 문구"}) 면 대화창 맨 아래에 고지를 작게 둔다 — 승인본처럼 결과(리딩) 대화창에만 두고, 표지·화면 아래에 따로 고지 띠를 만들지 않는다.
+   상자 안에 .talk-name · .talk-text · .talk-more(▼) 를 만든다. 쪽 나누기는 paginate() — 문장(. ! ? … 뒤)마다 이어 붙이다 TALK.maxLines 줄을 넘으면
+   새 쪽으로 넘긴다. 한 문장이 혼자 넘으면 낱말 단위로 나눈다. 줄 수는 같은 폭·같은 글꼴의 숨은 칸에 넣어 높이 ÷ line-height 로 센다(글자 수로 어림하지 않는다).
+   상자를 누르거나 Enter·Space: 찍는 중이면 그 쪽을 다 보이고, 다 보였으면 다음 쪽. 움직임 줄이기 설정이면 바로 다 보인다.
+   보인 쪽은 TALK_LOG 에 남는다 — window.__fortuneTest.dialog() 가 4줄을 넘은 쪽을 돌려준다(빈 배열이어야 통과) */
+const TALK = {maxLines: 4, cps: 40};
+const TALK_LOG = [];
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function splitSentences(text){
+  return (String(text).match(/[^.!?…。]+(?:[.!?…。]+["'”’」』)]*)?\s*/g) || []).map(s => s.trim()).filter(Boolean);
+}
+// 줄 수 재기 — 같은 폭·같은 글꼴의 숨은 칸에 넣어 높이 ÷ line-height 로 센다(글자 수로 어림하지 않는다)
+function makeProbe(el){
+  const host = el.parentElement || document.body, probe = el.cloneNode(false);
+  probe.removeAttribute("id");
+  Object.assign(probe.style, {position: "absolute", visibility: "hidden", left: "0", top: "0", height: "auto", minHeight: "0", maxHeight: "none",
+    width: (el.clientWidth || host.clientWidth || 320) + "px"});
+  host.append(probe);
+  return {
+    lines(text){
+      probe.textContent = text;
+      const cs = getComputedStyle(probe);
+      const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.6;
+      return Math.round(probe.getBoundingClientRect().height / lh);
+    },
+    done(){ probe.remove(); }
+  };
+}
+function linesOf(el, text){ const p = makeProbe(el), n = p.lines(text); p.done(); return n; }
+function paginate(text, el, maxLines = TALK.maxLines){
+  const probe = makeProbe(el), fits = s => probe.lines(s) <= maxLines;
+  const pages = [];
+  let cur = "";
+  const push = s => {
+    if(fits(s)){ pages.push(s); return; }
+    let part = "";                                            // 한 문장이 혼자 넘치면 낱말 단위로
+    for(const w of s.split(" ")){
+      const next = part ? part + " " + w : w;
+      if(part && !fits(next)){ pages.push(part); part = w; } else part = next;
+    }
+    if(part) pages.push(part);
+  };
+  for(const s of splitSentences(text)){
+    const next = cur ? cur + " " + s : s;
+    if(!cur || fits(next)) cur = next; else { push(cur); cur = s; }
+  }
+  if(cur) push(cur);
+  probe.done();
+  return pages;
+}
+function makeTalk(box, opt = {}){
+  box.classList.add("talk");
+  box.tabIndex = 0;
+  const name = Object.assign(document.createElement("p"), {className: "talk-name"});
+  const face = Object.assign(document.createElement("img"), {className: "talk-face", alt: ""});
+  const text = Object.assign(document.createElement("p"), {className: "talk-text"});
+  const more = Object.assign(document.createElement("span"), {className: "talk-more", textContent: "▼", ariaHidden: "true"});
+  const note = opt.note ? Object.assign(document.createElement("p"), {className: "talk-note", textContent: opt.note}) : null;
+  box.replaceChildren(...[face, name, text, note, more].filter(Boolean));
+  let queue = [], page = "", shown = 0, timer = 0, done = null;
+  const api = {busy: false};
+  const mark = b => { api.busy = b; box.dataset.busy = b ? "1" : ""; };   // data-busy — 흐름 시험의 ["talk"] 단계가 대화 끝을 안다
+  const finishPage = () => { clearInterval(timer); timer = 0; text.textContent = page; shown = page.length; more.hidden = false; };
+  const nextPage = () => {
+    if(!queue.length){ mark(false); more.hidden = true; const d = done; done = null; if(d) d(); return; }
+    const it = queue.shift();
+    name.textContent = it.name || ""; name.hidden = !it.name;
+    face.hidden = !it.face; if(it.face) face.src = it.face;
+    page = it.text; shown = 0; more.hidden = true;
+    TALK_LOG.push({text: page, lines: linesOf(text, page)});
+    text.textContent = "";
+    if(reduceMotion()){ finishPage(); return; }
+    timer = setInterval(() => { shown++; text.textContent = page.slice(0, shown); if(shown >= page.length) finishPage(); }, 1000 / TALK.cps);
+  };
+  api.say = (lines, onDone) => {
+    clearInterval(timer); timer = 0;
+    box.hidden = false;
+    if(PIXEL.on && !document.documentElement.classList.contains("px-on")) applyPixelScale();   // 배율을 잡기 전에 부르면 폭이 좁게 재져 쪽이 잘게 나뉜다
+    queue = []; done = onDone || null; mark(true);
+    for(const l of [].concat(lines)) for(const p of paginate(fixJosaText(l.text, josaWords()), text)) queue.push(Object.assign({}, l, {text: p}));
+    nextPage();
+  };
+  api.advance = () => { if(!api.busy) return; if(timer) finishPage(); else nextPage(); };
+  api.skip = () => { clearInterval(timer); timer = 0; queue = []; nextPage(); };
+  box.addEventListener("click", api.advance);
+  box.addEventListener("keydown", ev => { if((ev.key === "Enter" || ev.key === " ") && !ev.isComposing){ ev.preventDefault(); api.advance(); } });
+  return api;
+}
+// 4줄을 넘은 쪽 — 빈 배열이어야 통과
+const dialogProblems = () => TALK_LOG.filter(p => p.lines > TALK.maxLines).map(p => p.lines + "줄: " + p.text.slice(0, 30));
+
+// 화면 조사 그물 — 문서에 새로 붙거나 바뀐 글(직접 짠 화면·대사·뒤집기 문구 포함)을 받침에 맞춰 바로 고친다. 대화창이 찍는 글(.talk-text)은
+// say() 가 미리 고치니 건너뛴다. 지우지 않는다. 낱말 자리는 josaWords()(카드 이름·열쇠말·자리 이름·VOCAB·JOSA_EXTRA)
+let josaReKey = "", josaReMemo = null;
+function josaRe(){ const k = DECK.length + ":" + TOPICS.length + ":" + JOSA_EXTRA.length; if(k !== josaReKey){ josaReKey = k; josaReMemo = josaWordRe(josaWords()); } return josaReMemo; }
+const josaWatch = new MutationObserver(muts => {
+  const re = josaRe();
+  if(!re) return;
+  const fixNode = n => { const p = n.parentElement;
+    if(!p || p.closest(".talk-text, script, style, textarea")) return;
+    const f = fixJosaText(n.nodeValue, re); if(f !== n.nodeValue) n.nodeValue = f; };
+  for(const m of muts){
+    if(m.type === "characterData") fixNode(m.target);
+    else for(const a of m.addedNodes){
+      if(a.nodeType === 3) fixNode(a);
+      else if(a.nodeType === 1){ const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); for(let n = w.nextNode(); n; n = w.nextNode()) fixNode(n); }
+    }
+  }
+});
+josaWatch.observe(document.body, {childList: true, subtree: true, characterData: true});
+
+/* 흐름 시험 — assets/타로-흐름-시험.py 가 분야마다 처음부터 결론까지 눌러 본다. 골격 화면(#cover → #tableStep → #result)을 그대로 쓰면 비워 둔다(시험이 저절로 짠다).
+   화면을 새로 짰으면 주제(분야)마다 한 줄씩 적는다. 단계: ["click", "버튼 글자"] · ["css", "선택자"] · ["fill", "선택자", "글"] · ["key", "Enter"] ·
+   ["talk"](대화창이 끝날 때까지 Enter) · ["wait", 밀리초] · ["see", "화면에 보여야 할 글"] ·
+   ["flipEach", "판 안 카드 자리 선택자"](한 장씩 차례로 누르고 장마다 대화를 끝까지 넘기며 화면 조사·겹침을 본다 — FLOWS 중 하나는 꼭 쓴다). 예)
+   {topic: "some", steps: [["click", "토끼에게 말을 건다"], ["click", "썸 타로"], ["click", "다음 만남"], ["fill", "#question", "만남 장소를 어떻게 정할까"],
+    ["click", "카드 뽑기"], ["click", "랜덤 뽑기"], ["flipEach", "#flipBoard .slot"], ["click", "리딩 보기"], ["talk"], ["see", "결론"]]} */
+const FLOWS = [];
+
+/* ===================== 배선 — 계약 이름은 그대로 둔다 ===================== */
+const $ = id => document.getElementById(id);
+let screen = "intro", current = null, lastError = "", revealTimer = 0;
+const todayKst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 칸의 기본값으로만 쓴다
+
+function show(name){
+  screen = name;
+  if(name === "result") fixJosa($("result"));
+  for(const el of document.querySelectorAll(".screen")) el.classList.toggle("on", el.id === name);
+  scrollTo(0, 0);
+}
+function backSvg(){
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
+  svg.setAttribute("viewBox", "0 0 50 80"); svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#cardBack"); svg.append(use);
+  return svg;
+}
+const currentPicks = () => parsePicks($("picks").value).list;
+
+// 카드 풀 — 뒷면 N장. 순서는 drawOrder(질문, 날짜) 라서 같은 질문·같은 날이면 같은 자리에 같은 카드가 놓인다
+function buildPool(){
+  const pool = $("pool");
+  pool.replaceChildren();
+  if(!DECK.length){ $("poolNote").textContent = "카드 자료를 채우면 뒷면 카드가 여기에 놓여요."; return; }
+  $("poolNote").textContent = "";
+  const cols = DECK.length > 36 ? 13 : 9;                    // 넓은 화면 열 수 — 36장이면 9열 4줄
+  pool.style.setProperty("--cols", cols);
+  pool.style.setProperty("--rows", Math.ceil(DECK.length / cols));
+  drawOrder($("question").value, $("draw_date").value, DECK.length).forEach((no, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "back-btn"; b.dataset.no = no;
+    b.setAttribute("aria-label", "뒷면 카드 " + (i + 1) + "번째");
+    b.append(backSvg());
+    pool.append(b);
+  });
+  markPool();
+}
+function markPool(){
+  const picks = currentPicks();
+  for(const b of $("pool").children){
+    const k = picks.indexOf(Number(b.dataset.no));
+    b.setAttribute("aria-pressed", k >= 0 ? "true" : "false");
+    b.querySelector(".order")?.remove();
+    if(k >= 0) b.append(Object.assign(document.createElement("span"), {className: "order", textContent: k + 1}));
+  }
+  const t = topicOf($("topic").value), list = $("spreadPreview");
+  list.replaceChildren(...(t ? t.positions : []).map((p, i) =>
+    Object.assign(document.createElement("li"), {className: i < picks.length ? "on" : "", textContent: (i + 1) + " " + (p.short || p.name)})));
+  drawTableBoard(t, picks);
+}
+// 테이블 자리판 — 주제의 자리를 LAYOUTS 좌표대로(없으면 한 줄로) 그린다. 고른 자리는 뒷면, 빈 자리는 점선, 다음 자리는 밝게.
+// 크기는 CSS "★ 배치 고정"이 정한다(넓은 화면에서 자리판 높이 --board-vh 안). 자리판을 따로 크게 새로 짜지 않는다
+function drawTableBoard(t, picks){
+  const box = $("tableBoard");
+  if(!t){ box.hidden = true; box.replaceChildren(); return; }
+  const lay = layoutOf(t.layout);
+  const usePts = lay && Array.isArray(lay.pts) && lay.pts.length === t.positions.length;
+  box.hidden = false;
+  box.className = "board table-board" + (usePts ? "" : " line");
+  box.style.aspectRatio = usePts ? String(lay.ratio || 1) : "";
+  box.style.setProperty("--board-ratio", usePts ? (lay.ratio || 1) : 4);
+  box.replaceChildren(...t.positions.map((pos, i) => {
+    const slot = document.createElement("div"), flip = document.createElement("div"), face = document.createElement("div");
+    slot.className = "slot" + (i < picks.length ? " filled" : "") + (i === picks.length ? " next" : "");
+    flip.className = "flip";
+    if(i < picks.length){ face.className = "face back"; face.append(backSvg()); }
+    else face.className = "face empty";
+    flip.append(face);
+    slot.append(flip, slotName(i, pos)); slot.title = (i + 1) + " " + (pos.short || pos.name);
+    if(usePts){
+      const [x, y] = lay.pts[i];
+      slot.style.left = x + "%"; slot.style.top = y + "%"; slot.style.width = (lay.w || 18) + "%";
+    }
+    return slot;
+  }));
+}
+// 자리 이름표 — 번호 딱지 + 이름. 좌표 배열판에서는 번호만 보인다(CSS)
+function slotName(i, pos){
+  const s = Object.assign(document.createElement("span"), {className: "slot-name"});
+  s.append(Object.assign(document.createElement("b"), {className: "slot-no", textContent: i + 1}), " ",
+    Object.assign(document.createElement("span"), {className: "slot-label", textContent: pos.short || pos.name}));
+  return s;
+}
+function setPicks(list){ $("picks").value = list.join(","); markPool(); }
+function fillSubs(){
+  const t = topicOf($("topic").value), subs = t && t.subs || [];
+  const sel = $("sub"), keep = sel.value;
+  sel.replaceChildren(Object.assign(document.createElement("option"), {value: "", textContent: "고르기"}),
+    ...subs.map(s => Object.assign(document.createElement("option"), {value: s.key, textContent: s.label || s.key})));
+  sel.value = subs.some(s => s.key === keep) ? keep : "";
+  $("subField").hidden = !subs.length;
+}
+
+// 스프레드 판 — LAYOUTS[topic.layout] 의 pts 가 위치 수와 같으면 좌표대로, 아니면 한 줄로 늘어놓는다
+function buildBoard(box, r, open){
+  const lay = layoutOf(r.topic.layout);
+  const usePts = lay && Array.isArray(lay.pts) && lay.pts.length === r.cards.length;
+  box.className = "board" + (usePts ? "" : " line");
+  box.style.aspectRatio = usePts ? String(lay.ratio || 1) : "";
+  box.style.setProperty("--ratio", usePts ? (lay.ratio || 1) : 1);
+  box.replaceChildren(...r.cards.map((c, i) => {
+    const pos = r.topic.positions[i];
+    const slot = document.createElement("div"), flip = document.createElement("div");
+    const back = document.createElement("div"), front = document.createElement("div");
+    slot.className = "slot" + (open ? " open" : ""); flip.className = "flip";
+    back.className = "face back"; back.append(backSvg());
+    front.className = "face front";
+    const src = CARD_IMAGES[c.no - 1];                                  // 앞면 그림(tarot_pack.py). 없으면 카드 이름 글자
+    if(src) front.append(Object.assign(document.createElement("img"), {src, alt: c.name, className: "card-img"})); else front.textContent = c.name;
+    flip.append(back, front);
+    slot.append(flip, slotName(i, pos)); slot.title = (i + 1) + " " + (pos.short || pos.name);
+    if(usePts){
+      const [x, y] = lay.pts[i];
+      slot.style.left = x + "%"; slot.style.top = y + "%"; slot.style.width = (lay.w || 18) + "%";
+    }
+    return slot;
+  }));
+}
+function render(r){
+  $("resultTopic").textContent = r.topic.name + (r.sub ? " · " + (r.sub.label || r.sub.key) : "");
+  buildBoard($("resultBoard"), r, true);
+  $("card").dataset.tone = r.reading.tone;                             // 톤은 표시 문구 없이 값만 둔다. 문구는 COMPOSE 자료로
+  const box = $("resultDetails");
+  box.replaceChildren();
+  for(const it of r.reading.items){                                    // 리딩 자리 — 텍스트로만 넣는다
+    const s = document.createElement("section"), h = document.createElement("h2");
+    h.textContent = it.pos.name + " · " + it.card.name;
+    s.append(h);
+    for(const line of it.lines) s.append(Object.assign(document.createElement("p"), {textContent: line}));
+    box.append(s);
+  }
+  for(const w of r.reading.watch) if(w.text) box.append(Object.assign(document.createElement("p"), {textContent: w.text}));
+  const cc = r.reading.conclusion;                                    // 카드 조합 결론 — 2~3문장. CONCLUDE 가 비면 그리지 않는다
+  if(cc && cc.sentences.length){
+    const s = Object.assign(document.createElement("section"), {className: "conclusion"});
+    s.append(Object.assign(document.createElement("h2"), {textContent: "결론"}), showConclusion(document.createElement("div"), r));
+    box.append(s);
+  }
+  $("basis").textContent = "고른 카드 번호 " + r.picks.join(" · ") + " · 같은 주제에 같은 카드면 같은 리딩이 나와요.";
+}
+
+/* 연출 — 고른 카드를 자리 순서대로 뒤집고 결과로 넘어간다. 3초 안(10장이면 약 2초)에 끝나고, 움직임 줄이기 설정이면 바로 끝난다.
+   screen 을 'result' 로 바꾸는 일과 #result 를 보이는 일은 finish() 한 곳에서 함께 한다 */
+const HOLD_MS = 300;
+const stepMs = n => Math.min(260, Math.floor(1600 / Math.max(1, n)));
+function playReveal(r, finish){
+  clearTimeout(revealTimer);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ finish(); return; }
+  const box = $("revealBoard");
+  buildBoard(box, r, false);
+  show("reveal");
+  let k = 0;
+  const step = () => {
+    if(k < box.children.length){ box.children[k].classList.add("open"); k++; revealTimer = setTimeout(step, stepMs(r.cards.length)); }
+    else revealTimer = setTimeout(finish, HOLD_MS);
+  };
+  revealTimer = setTimeout(step, 60);
+}
+
+function submit(ev){
+  if(ev) ev.preventDefault();
+  if(screen !== "intro") return;
+  const inp = readInput();
+  lastError = validate(inp);
+  $("formError").textContent = lastError;
+  if(lastError){ current = null; return; }
+  const r = compute(inp);
+  render(r);
+  playReveal(r, () => { current = r; show("result"); });
+}
+// 랜덤 뽑기 — 난수가 아니라 drawPicks(질문, 날짜, 덱 장수, 위치 수). 고른 카드를 모두 바꾼다
+function drawFromHash(){
+  const t = topicOf($("topic").value);
+  let msg = "";
+  if(!DECK.length || !TOPICS.length) msg = "카드·주제 자료가 아직 없어요. 자료를 채우면 리딩이 나와요.";
+  else if(!t) msg = "주제를 먼저 골라 주세요.";
+  else if(!validDate($("draw_date").value)) msg = "뽑는 날을 넣어 주세요.";
+  $("formError").textContent = msg;
+  if(msg) return;
+  setPicks(drawPicks($("question").value, $("draw_date").value, DECK.length, countOf(t)));
+}
+function togglePick(no){
+  const picks = currentPicks(), k = picks.indexOf(no), need = countOf(topicOf($("topic").value));
+  if(k >= 0) picks.splice(k, 1);
+  else if(!need || picks.length < need) picks.push(no);
+  else { $("formError").textContent = "이 주제는 카드를 " + need + "장만 골라요."; return; }
+  $("formError").textContent = "";
+  setPicks(picks);
+}
+function reset(){
+  clearTimeout(revealTimer); revealTimer = 0;
+  current = null; lastError = "";
+  $("formError").textContent = "";
+  $("resultDetails").replaceChildren();
+  $("shareBtn").textContent = "결과 문구 복사";
+  if(!validDate($("draw_date").value)) $("draw_date").value = todayKst();
+  setPicks([]);
+  $("cover").hidden = false; $("tableStep").hidden = true;
+  show("intro");
+}
+
+/* 캡처 카드 — Canvas로 직접 그린다. DOM을 그림으로 바꾸는 라이브러리는 한글 띄어쓰기를 뭉갠다 */
+function wrap(ctx, text, maxW){
+  const lines = []; let line = "";
+  for(const word of text.split(" ")){
+    const next = line ? line + " " + word : word;
+    if(ctx.measureText(next).width > maxW && line){ lines.push(line); line = word; } else line = next;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function drawCard(r){
+  const W = 1080, H = 1350, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), css = getComputedStyle(document.documentElement);
+  ctx.fillStyle = css.getPropertyValue("--bg").trim() || "#f1ede6"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = css.getPropertyValue("--card").trim() || "#fff"; ctx.fillRect(80, 80, W - 160, H - 160);
+  ctx.fillStyle = css.getPropertyValue("--ink").trim() || "#222";
+  ctx.textAlign = "center"; ctx.font = "bold 60px sans-serif";
+  wrap(ctx, r.topic.name, W - 280).forEach((l, i) => ctx.fillText(l, W / 2, 230 + i * 72));
+  ctx.font = "40px sans-serif";
+  r.reading.items.slice(0, 10).forEach((it, i) => ctx.fillText((it.pos.short || it.pos.name) + " · " + it.card.name, W / 2, 400 + i * 70));
+  ctx.font = "32px sans-serif"; ctx.fillText(document.title + " · 재미로 보는 리딩", W / 2, H - 140);
+  return c;
+}
+
+/* 공유 문구에는 질문 원문을 넣지 않는다(리딩-합성.md). 주제·카드 이름·제목만 */
+const shareText = r => document.title + " · " + r.topic.name + " · " + r.cards.map(c => c.name).join(" · ");
+
+applyPixelScale();
+for(const p of conclusionRules()) console.error("결론 규칙: " + p);
+for(const t of TOPICS){ const o = document.createElement("option"); o.value = t.key; o.textContent = t.name; $("topic").append(o); }
+$("draw_date").value = todayKst();
+buildPool();
+$("topic").addEventListener("change", () => { fillSubs(); markPool(); });
+$("question").addEventListener("input", buildPool);
+$("draw_date").addEventListener("change", buildPool);
+$("picks").addEventListener("input", markPool);
+$("picks").addEventListener("change", markPool);
+$("pool").addEventListener("click", ev => { const b = ev.target.closest(".back-btn"); if(b) togglePick(Number(b.dataset.no)); });
+$("drawBtn").addEventListener("click", drawFromHash);
+$("clearBtn").addEventListener("click", () => { $("formError").textContent = ""; setPicks([]); });
+// 진행은 #startBtn 클릭으로 건다. 일부 미리보기 프레임은 폼 제출을 막아 form 의 submit 이벤트가 오지 않는다 — submit 에만 걸면 버튼이 멈춘다
+$("startBtn").addEventListener("click", submit);
+// 입력 칸에서 Enter — form 없이 keydown 으로 받는다(질문 칸은 Shift+Enter 줄바꿈)
+$("tableStep").addEventListener("keydown", ev => {
+  if(ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && ev.target.matches("input, select, textarea")){ ev.preventDefault(); submit(); }
+});
+$("enterBtn").addEventListener("click", () => { $("cover").hidden = true; $("tableStep").hidden = false; scrollTo(0, 0); });
+$("restartBtn").addEventListener("click", reset);
+$("saveBtn").addEventListener("click", () => {
+  if(!current) return;
+  const a = document.createElement("a");
+  a.href = drawCard(current).toDataURL("image/png");
+  a.download = document.title + ".png";
+  a.click();
+});
+$("shareBtn").addEventListener("click", () => {
+  if(!current) return;
+  const text = shareText(current);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => { $("shareBtn").textContent = "복사됐어요!"; }, () => { $("shareBtn").textContent = text; });
+  } else { $("shareBtn").textContent = text; }
+});
+
+/* ★ 검증 계약 — 지우거나 이름을 바꾸지 않는다 */
+window.__fortuneTest = {
+  kind: "입력",
+  get screen(){ return screen; },
+  get resultId(){ return current ? current.id : null; },
+  get error(){ return lastError; },
+  cases: SELF_CASES,
+  reset: () => reset(),
+  josa: () => josaCheck($("result")),   // 결과 글 전체 조사 검사. 결과 화면에서 [] 이어야 한다
+  josaAll: () => josaProblems(document.body.innerText || "", josaWords()),   // 보이는 화면 전체(대화창·결론 포함) 조사 검사 — [] 이어야 한다
+  dialog: () => dialogProblems(),                   // 4줄을 넘은 대화 쪽 — [] 이어야 한다
+  pixel: () => pixelProblems(),                     // 정수배 배율 검사(PIXEL.on 일 때) — [] 이어야 한다
+  conclusion: () => conclusionShown(),              // 흐름 끝 — 결론(conclude())이 화면·대화에 나왔는지 — [] 이어야 한다
+  rules: () => conclusionRules(),                   // 길·평·주의 답이 서로 다른지 — [] 이어야 한다
+  get pixelOn(){ return !!PIXEL.on; },
+  get packedBg(){ return IMAGES[pxScene.config.bg] ? pxScene.config.bg : ""; },
+  flows: FLOWS,
+  topics: () => TOPICS.map(t => ({key: t.key, name: t.name, subs: (t.subs || []).map(s => s.key), count: t.positions.length})),
+  // 화면을 거치지 않고 입력 하나로 계산·결과 그리기까지 — 흐름 시험이 주제 × 세부 주제를 다 돌린다
+  run(inp){
+    const e = validate(inp);
+    if(e) return {error: e};
+    const r = compute(inp);
+    render(r); fixJosa($("result"));
+    return {error: "", id: r.id, text: $("result").textContent, conclusion: r.reading.conclusion.sentences, basis: r.reading.conclusion.basis,
+            lead: r.reading.conclusion.lead.card.name, refusal: !!r.reading.conclusion.refusal, override: !!r.reading.conclusion.override,
+            flips: r.cards.map((_, i) => flipLine(r, i)), story: storyLines(r).map(l => l.text), josa: josaCheck($("result"))};
+  },
+};
+</script>
+</body>
+</html>

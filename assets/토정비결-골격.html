@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<title>2027년 정미년 토정비결</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="fortune-skeleton" content="입력">
+<!--
+  토정비결 입력형 미니앱 골격 — 2027 정미년. 생년월일 하나로 144괘 가운데 한 괘를 찾아 총운과 음력 열두 달을 보인다.
+  다른 골격과 달리 계산·화면·풀이 그리기가 이미 들어 있다. 기본 모양·문구·순서는 기준 미니앱(원본 index.html) 그대로다.
+  ★ 골격을 고치지 않는다 — 값은 CFG·CHAT_LINES·:root 변수 값에서만 바꾼다. style·HTML 요소·스크립트·대화형 파일을 고치거나 style 블록을
+    더하면 합칠 때 「확인 실패 — 납품 금지」(끝 코드 2)로 멈춘다. 첫 화면 얼굴 44px·말풍선에 이름표 없음·양력에서도 보이는 윤달 칸·윷 던지기
+    움직임·윷 칸 바탕·도장 색(길·양 인주색, 평 #5b6b72, 주의 흰 바탕에 #a1442c 테두리)은 모두 원본 값이다. 요청문의 숫자가 이와 달라 보여도 골격 값을 그대로 둔다(검사는 tojeong_merge.py --test 한 줄).
+  ★ 나이는 「세는 나이 30세 · 만 27세」로 적는다(확인 표·풀이 위 줄·두루마리 아래 줄). 괘 계산은 세는 나이, 만 나이는 표시만 —
+    2027년 1월 1일 기준 2027 − 양력 생년 − 1(1월 1일생은 빼지 않음). 못 구하면 세는 나이만.
+  ★ 풀이 글은 파일 끝 #tojeong-data(144괘 원문·풀이)에서만 온다. 이 골격을 버리고 새 HTML을 짜거나, 괘 풀이·총운·월별·조언 문장을
+    지어내지 않는다. 사용자가 "풀이를 새로 지어 달라"고 해도 이 자료를 쓴다. 전달하는 것은 tojeong_merge.py 로 합친 완성 파일 그대로다.
+  자료(음력표·144괘 풀이·그림)는 크기 때문에 따로 된 파일에 있고, 이 골격에는 @@경로@@ 자리만 있다(경로는 스킬 폴더 기준).
+  자리를 채우지 않으면 동작하지 않는다.
+
+  시작: 이 골격을 작업 폴더의 "<이름>.html"로 파일 복사한다. 바꿀 곳은 CFG·CHAT_LINES 값과 :root 변수 값뿐이다. Read·Edit로 바꾼다.
+  끝: 고친 파일의 자리를 자료로 채워 한 파일을 만든다.
+    python3 scripts/tojeong_merge.py <이름>.html --out <이름>-완성.html --img-dir <받은 그림 폴더>
+    python3 scripts/tojeong_merge.py --test <이름>-완성.html --shot <캡처.png>   ← SELF_CASES·넘침·윷 화면 모양·콘솔·외부 요청을 한 번에. 모두 「통과」여야 전달한다
+    python3 scripts/tojeong_merge.py --check <이름>-완성.html      ← 원문 144괘가 그대로 들어 있는지 검사. "확인 통과"가 나와야 전달한다
+    따옴표로 감싼 @@경로@@ 자리를 따옴표까지 함께 바꾼다. .json 이면 파일 내용 그대로, .webp 면 그림 파일을 base64 로 바꾼 data 주소 문자열(image/webp)로,
+    references/tojeong/괘 면 괘 파일 144개를 references/tojeong/토정비결-자료.md 2절 칸으로 옮긴 JSON 배열로.
+    완성 파일(약 2MB)은 Read로 통째로 읽지 않는다. 사용자에게 보내는 것은 완성 파일이다
+  먼저 읽을 것: references/tojeong/토정비결-계산.md(작괘·검사 사례) · references/아트-디렉션.md "토정비결 입력형" · references/입력형-계약.md
+
+  ★ 검증 계약 — 이름을 바꾸지 마세요. SELF_CASES의 입력을 칸에 넣고 #startBtn을 눌렀을 때의 결과로 확인합니다.
+    #intro 안의 입력 칸(name 속성) · #startBtn(펼치기) · #result · #restartBtn · #formError
+    window["__fortuneTest"] = {kind:"입력", screen, resultId, error, cases, reset(), josa(), age()}
+  ★ 폼 요소와 제출 이벤트를 쓰지 않는다. #startBtn은 type="button"이고 click과 입력 칸의 Enter로 start()를 부른다
+    (폼 제출이 막힌 미리보기 프레임에서도 결과로 넘어가게 하려는 것이다)
+  ★ 대화형(생시·확인·윷·대화형 결과, 그리고 요청문이 적었을 때만 켜는 시작 대화·최판서 장면·괘사·달마다 한 장)은 맨 아래 <script id="chatInit"> 자리
+    (assets/토정-대화.js)가 맡는다. 기본 흐름은 원본 index.html 그대로 첫 화면 → 생일(이름 칸 포함) → 생시 → 확인 → 윷 → 풀이·두루마리다.
+    요청문에 없는 화면·단추는 넣지 않는다: 시작 대화·올해의 괘사·달마다 한 장·소리 단추·윷 누르기 안내 줄·빠른 답 셋 함께는
+    아래 CFG 의 story·gwaesa·monthly·sound·yutHint·quickAll·verseAll 칸이 false 라 나오지 않고(최종본 기능 yutHold·yutRedo·quickMonths·scrollBig 도 기본 false, yutNote·figure·yutTile·faceSlots·scrollHead 는 기본 true — 그림을 주면 저절로 쓴다. SKILL.md 「최종본 기능 스위치」 표), 요청문이 그 항목을 적었을 때만 true 로 바꾼다. 화면(section 요소에 screen 클래스)을 직접 더 짜지 않는다 — 합치기가 intro·result 밖의 화면을 찾으면 실패한다.
+    대사·단추 글은 아래 CHAT_LINES 에 바꿀 칸만 적는다(기본값은 토정-대화.js 의 BASE). 윷점 핵심 대사 yutGot·yutGeol·yutDone 은 적지 않는다(적어도 무시한다). 폼형(입력 판 하나 → 결과)이면 chatInit 줄을 지운다.
+    대화형 파일은 고치지 않는다(합치기가 지문을 대조한다).
+  ★ 프롬프트가 늘 바꾸는 제목(문서 제목 포함)·첫 화면 문구·윤달 칸 이름표·날짜 범위(1940-01-01부터 오늘까지)·빈 칸 문구·
+    고지(sourceNotice·aiNotice — 기본은 원본처럼 재미 고지 한 줄과 생일 줄뿐)·카드 아래 줄·받은 두루마리 문구는 아래 CFG 칸만 바꾼다. 위 title 요소는 불러올 때 CFG 의 title 로 바뀌니 손대지 않는다. 9:16 카드(1080x1920, 카드 저장 → 미리보기 → 이미지 저장)·링크 보내기(#g=괘&y=2027, 생일 없음)·
+    가족 운세 보기·받은 두루마리(#g=163&y=2027 로 열면 첫 화면에 괘 번호와 키워드, 단추는 「내 생일로 보기」)는 이미 들어 있다. 새로 짜지 않는다.
+  ★ 글꼴은 :root 의 --font 만 바꾼다. 원본 index.html 은 입력·칩·단추까지 본문과 같은 명조라 --font-ui 는 var(--font) 그대로 둔다
+    (합치기가 그 값을 대조한다. 고딕이나 다른 글꼴을 따로 넣지 않는다). 웹폰트를 내려받거나 파일에 넣지 않는다.
+    --font 순서는 원본대로 고운바탕 → 애플명조 → 나눔명조다. 고운바탕이 기기에 없으면 다음 글꼴로 넘어간다.
+  ★ 첫 화면 글자를 읽히게 하는 가독용 판(.hero 아래 그라데이션, 넓은 화면은 키아트 층의 오른쪽 덮개)이 골격에 있다.
+    제목·머리글·말풍선·상단 바마다 어두운 상자를 따로 깔지 않는다.
+
+  자리:
+    LUNAR       @@assets/토정비결-음력표.json@@ — 한국천문연구원 음력표 1939~2050 (음력-계산.md 표 형식)
+    IMAGES      @@assets/토정비결-그림/<이름>.webp@@ — 토정 이지함 캐릭터 그림(키아트·얼굴 넷). 캐릭터이므로 실존 인물 초상이라고 쓰지 않는다
+                @@user:<이름>@@ — 사용자가 준 그림 자리(keyartWide 가로 키아트 · scene 세로 풍경 · sceneWide 가로 풍경,
+                대화형이 쓰는 house·houseWide 최판서 댁 장면 · yutFloor·yutFloorWide 윷 바닥(세로·가로) · standing 윷 화면 왼쪽 전신 인물 ·
+                yutReady·yutHold·yutThrow 윷 · yutDo·yutGae·yutGeol·yutYut·yutMo 윷 패).
+                합칠 때 --img <이름>=<경로> 로 넣는다. 이름은 첨부 파일 이름 그대로 써도 된다(yut-throw → yutThrow, icon-calm → calm).
+                주지 않으면 빈 글자라 원본 모양으로 보인다(윷 바닥은 원본의 금빛 멍석 그라데이션, 가로 키아트·풍경이 없으면 같은 키아트를
+                흐린 바탕·어두운 고정 배경으로, 윷은 yutThrow 한 장만 있어도 처음·던질 때 모두 그 그림. 전신 인물만 없으면 키아트 윗부분,
+                패 그림이 없으면 코드로 그린 가락). 받지 않은 그림은 요구하거나 빠졌다고 알리지 않는다. 같은 방법으로 keyart·calm 등 기본 그림도 바꿀 수 있다
+    대화형       @@assets/토정-대화.js@@ — <script id="chatInit"> 자리. 합칠 때 파일 내용이 그대로 들어간다
+    #tojeong-data  파일 맨 끝. @@references/tojeong/괘@@ — 채팅 리딩과 같은 괘 파일 144개에서 원문 한자·독음과
+                자체 작성 풀이(총운·하오체 월별, 달마다 굵은 핵심 구)를 옮겨 온다. 자리는 고치지 않는다
+-->
+<style>
+  :root{
+    --night:#0a2238; --deep:#0e3445; --teal:#2f7f7a; --teal-soft:#9cc9c2; --mist:#e6efec;
+    --hanji:#f5efe2; --hanji-edge:#e4d9c2; --ink:#1d2628; --ink-soft:#55605f;
+    --seal:#b3322a; --gold:#c9a24a; --good:#2d6a4f; --plain:#5b6b72; --care:#a1442c;
+    --font: "Gowun Batang", "GowunBatang", "AppleMyungjo", "Nanum Myeongjo", "NanumMyeongjo", serif;
+    --font-ui: var(--font);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--deep),var(--night) 70%);color:var(--mist);
+    font-family:var(--font);font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere;}
+  button,input,select,textarea{font:inherit;}
+  button{cursor:pointer;}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+  .page{width:100%;max-width:560px;margin:0 auto;padding:0 16px 48px;}
+  /* ★ 배치 고정 — 이 블록(아래 「★ 배치 고정 끝」까지)과 그 밖의 .page·.hero·.intro-copy·.keyart-layer 줄은 기준본(원본 index.html) 배치다.
+     고치지 않고, 덧붙이는 <style>·대화형 스크립트에서도 .page·.hero·.intro-copy·.keyart-layer, body 요소의 wide-key·wide-scene 클래스가 든 규칙의
+     margin·width·max-width·height·left·background-position을 다시 쓰지 않는다. tojeong_merge.py 가 이 블록과 그 줄들의 지문을 대조한다.
+     바꿔도 되는 것은 색·글자·문구뿐이다.
+     좁은 화면(719px 이하): 키아트(.hero)를 9:16 가까이 크게 두고 아래로 흐려지게 한 뒤, 머리글·제목·말풍선(.intro-copy)을
+       그 흐린 아랫부분 위에 글자로만 올린다(판·카드는 올리지 않는다). 입력 판은 그 아래, 키아트가 거의 다 흐려진 곳부터.
+     넓은 화면(720px 이상)은 어느 화면이든 "그림 왼쪽, 내용 오른쪽"이다(원본 index.html: .main margin 0 max(24px,6vw) 0 auto).
+       키아트 층(#keyartLayer)이 화면 전체에 깔린다. 같은 키아트를 크게 흐려 바탕을 채우고, 선명한 선비 인물(keyart)은
+       화면 높이로 왼쪽에 세운다(인물 가운데가 32vw). 오른쪽으로 갈수록 어둡게 덮어 글자를 읽히게 한다.
+       내용은 오른쪽 칸(오른쪽 여백 max(24px,6vw), 폭 최대 560px, 720~1023px은 min(460px,60vw))에 둔다.
+       가로 키아트(keyartWide)가 있으면 첫 화면 흐린 바탕을 그 그림으로, 가로 풍경(sceneWide)이 있으면 둘째 화면부터 바탕을
+       그 풍경(흐리지 않음)으로 바꾼다. 어느 때든 선비 인물은 왼쪽에 선다. 풍경만 남기고 인물을 빼지 않는다.
+     키아트 층(#keyartLayer)과 IMAGES 의 keyart 칸은 지우거나 비우지 않는다. tojeong_merge.py --check 가 이것을 본다. */
+  .keyart-layer{display:none;}
+  @media(min-width:720px){
+    .hero{display:none !important;}
+    .page{position:relative;z-index:1;margin:0 max(24px,6vw) 0 auto;width:auto;max-width:560px;padding:40px 0 64px;}
+    #intro[class~="on"]{padding-top:22vh;}
+    .keyart-layer{display:block;position:fixed;z-index:0;inset:0;overflow:hidden;pointer-events:none;background:var(--night);}
+    .keyart-layer::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--keyart, none) center/100% 100% no-repeat;
+      filter:blur(70px) saturate(1.15);opacity:.9;}
+    .keyart-layer::after{content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(10,34,56,.1) 0%,rgba(10,34,56,.2) 38%,rgba(10,34,56,.78) 62%,rgba(10,34,56,.88) 100%),
+        linear-gradient(180deg,rgba(10,34,56,0) 60%,rgba(10,34,56,.6) 100%);}
+    .keyart-layer img{position:absolute;top:0;bottom:0;left:max(0px,calc(32vw - 28.125vh));width:auto;height:100%;object-fit:contain;
+      -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 78%,transparent 100%);
+      mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 78%,transparent 100%);}
+    body[class~="wide-key"][data-screen="intro"] .keyart-layer::before{background-image:var(--keyart-wide);background-size:cover;}
+    body[class~="wide-scene"]:not([data-screen="intro"]) .keyart-layer::before{background-image:var(--scene-wide);background-size:cover;filter:none;opacity:1;}
+  }
+  @media(min-width:720px) and (max-width:1023.98px){
+    .page{max-width:min(460px,60vw);}
+  }
+  @media(max-width:719.98px){
+    body[class~="has-scene"]:not([data-screen="intro"]){background:linear-gradient(180deg,rgba(10,34,56,.62) 0%,rgba(10,34,56,.72) 45%,rgba(10,34,56,.9) 100%) fixed,var(--scene) 50% 12%/cover no-repeat fixed var(--night);}
+    .intro-copy{position:relative;z-index:1;margin-top:calc(-1 * min(38vh, 80vw)) !important;text-shadow:0 1px 3px rgba(10,34,56,.9);}
+  }
+  /* ★ 배치 고정 끝 */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .screen{display:none;}
+  .screen[class~="on"]{display:block;}
+
+  /* 첫 화면 */
+  .hero{position:relative;margin:0 -16px;height:min(82vh,178vw) !important;background:var(--keyart, var(--deep)) 50% 12%/cover no-repeat;
+    -webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%);}
+  /* 가독용 판 — 원본 index.html 첫 화면처럼 키아트 아랫부분을 밤색 그라데이션으로 덮어, 그 위에 올린 머리글·제목·말풍선 글자를 읽히게 한다.
+     글자마다 어두운 상자(배경색 판)를 따로 깔지 않는다. 넓은 화면은 키아트 층의 오른쪽 덮개(.keyart-layer::after)가 같은 일을 한다 */
+  .hero::after{content:"";position:absolute;inset:40% 0 0 0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,34,56,0),rgba(10,34,56,.62) 38%,var(--night) 88%);}
+  .intro-copy .say{text-shadow:none;}
+  .eyebrow{font-size:13px;letter-spacing:.12em;color:var(--teal-soft);margin:0 0 6px;}
+  h1{font-weight:700;font-size:30px;line-height:1.25;margin:0;letter-spacing:-.01em;color:#fff;}
+  h1 .han{display:block;font-size:.55em;letter-spacing:.3em;color:var(--gold);margin-bottom:6px;}
+  .bubble{display:flex;gap:12px;align-items:flex-start;margin:18px 0;}
+  .face{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:var(--teal) center/cover no-repeat;border:2px solid var(--gold);}
+  .say{background:var(--hanji);color:var(--ink);border-radius:4px var(--radius) var(--radius) var(--radius);padding:12px 16px;margin:0;}
+  .say p{margin:0 0 .4em;} .say p:last-child{margin:0;}
+  #intro .bubble{gap:10px;align-items:flex-end;margin:16px 0 18px;}
+  #intro .face{flex-basis:44px;width:44px;height:44px;border-color:var(--hanji-edge);}
+  #intro .say{border-radius:16px 16px 16px 4px;padding:10px 14px;}
+
+  /* 입력 — 원본의 한지 카드·달력 고르기·고르기 메뉴·알약 단추 */
+  .panel{background:var(--hanji);color:var(--ink);border-radius:var(--radius);padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  .panel legend,.label{display:block;font-weight:700;font-size:15px;margin-bottom:8px;padding:0;}
+  .label input{margin-top:8px;font-weight:400;}
+  fieldset,.panel > .label{border:0;margin:0 0 16px;padding:0;min-width:0;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ece3d0;padding:4px;border-radius:12px;}
+  .seg label{display:grid;place-items:center;min-height:44px;border-radius:9px;color:var(--ink-soft);cursor:pointer;}
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg label:has(input:checked){background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px;}
+  .ymd{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;}
+  select,input[type=text]{font-size:1rem;padding:0 8px;min-height:48px;width:100%;
+    border:1px solid var(--hanji-edge);border-radius:10px;background:#fff;color:var(--ink);}
+  input[type=text]{padding:0 14px;}
+  .check{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:10px;}
+  .check input{width:22px;height:22px;accent-color:var(--seal);}
+  .check:has(input:disabled){color:#9a9a92;}
+  .hint{color:var(--ink-soft);font-size:13px;margin:6px 0 0;}
+  #nameHint{margin:-10px 0 16px;}
+  #formError{color:var(--care);font-size:14px;min-height:1.4em;margin:4px 0 10px;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 22px;border:0;border-radius:999px;
+    background:var(--seal);color:#fff;font-weight:700;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;
+    transition:transform .12s ease,background .2s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn[class~="ghost"]{background:transparent;color:var(--mist);border:1px solid rgba(230,239,236,.4);box-shadow:none;font-weight:400;font-size:15px;min-height:46px;}
+  .btn[class~="light"]{background:var(--hanji);color:var(--ink);}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
+  .acts .btn{width:auto;min-height:48px;font-size:15px;padding:0 10px;}
+  .scroll .btn[class~="ghost"],.panel .btn[class~="ghost"]{color:var(--ink);border-color:var(--hanji-edge);}
+  /* 받은 두루마리(공유 링크로 연 첫 화면) */
+  .shared{margin:18px 0;padding:14px;border-radius:var(--radius);background:rgba(245,239,226,.1);border:1px solid rgba(201,162,74,.5);}
+  .shared h2{margin:0 0 4px;font-size:1rem;color:var(--gold);}
+  .shared .code-mini{font-size:28px;font-weight:700;letter-spacing:.1em;color:#fff;}
+  .shared p{margin:4px 0 0;}
+  .shared .muted{font-size:13px;color:var(--teal-soft);}
+  /* 카드·링크 시트 — 닫혀 있을 때는 display:none, 열면 data-open="1" */
+  .sheet{position:fixed;inset:0;z-index:10;display:none;background:rgba(5,15,25,.72);padding:16px;overflow-y:auto;}
+  .sheet[data-open="1"]{display:block;}
+  .sheet-card{max-width:440px;margin:4vh auto;background:var(--hanji);color:var(--ink);border-radius:var(--radius);padding:18px 16px;}
+  .sheet-card h2{margin:0 0 8px;font-size:18px;color:var(--ink);}
+  .sheet-card p{margin:0 0 8px;}
+  .sheet-card .muted{font-size:13px;color:var(--ink-soft);}
+  .sheet-card .preview{display:block;width:100%;max-width:260px;margin:8px auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3);}
+  .sheet-card a[download]{text-decoration:none;text-align:center;}
+  .sheet-card textarea{width:100%;min-height:96px;font-size:.95rem;padding:10px 12px;border:1px solid var(--hanji-edge);border-radius:10px;}
+  .link-box{display:flex;gap:6px;margin:10px 0 4px;}
+  .link-box input{flex:1 1 auto;min-width:0;}
+  .link-box .btn{flex:none;width:auto;padding:0 18px;}
+
+  /* 결과 — 원본의 두루마리 한 장: 나무 머리띠 아래 한지에 제목·큰 괘 번호·괘 이름·첫 구 → 키워드와 총운 → 열두 달 → 조언 → 고지 → 단추 */
+  .scroll{margin:20px 0 0;background:var(--hanji);color:var(--ink);border-radius:6px;padding:0 0 18px;box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden;}
+  .scroll[hidden]{display:none;}
+  .scroll-head{height:96px;background:repeating-linear-gradient(90deg,#6b4a2b 0 6px,#7d5834 6px 12px);}
+  .scroll-head[data-art]{background:#6b7a4a var(--tj-head) 0 0 / auto 100% repeat-x;border-bottom:3px solid var(--gold);}
+  .scroll[data-big] .code-big{font-size:15px;letter-spacing:.08em;margin:4px 0 0;}
+  .scroll[data-big] .gwae{display:flex;flex-direction:column;}
+  .scroll[data-big] .gwae .hanja{order:-1;font-size:40px;line-height:1.35;letter-spacing:.16em;margin:4px 0 2px;color:var(--seal);}
+  .scroll[data-big] .gwae .hanja span{display:block;}
+  .scroll[data-big] .gwae .reading{order:-1;font-size:15px;}
+  .scroll[data-big] .gwae h2{order:-3;} .scroll[data-big] .gwae .code-big{order:-2;}
+  .scroll-body{padding:16px;}
+  .scroll h2{margin:0;font-size:20px;text-align:center;color:var(--ink);}
+  .scroll h3{font-size:15px;margin:18px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--hanji-edge);}
+  .scroll p{margin:0;}
+  .gwae{text-align:center;padding:0 0 6px;}
+  .code-big{text-align:center;font-size:52px;font-weight:700;color:var(--seal);letter-spacing:.14em;line-height:1.1;margin:6px 0;}
+  .gwae-title{font-size:16px;font-weight:700;line-height:1.5;}
+  .grade{display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;background:var(--seal);color:#fff;font-size:13px;vertical-align:2px;}
+  .gwae-desc{margin:4px 0 8px !important;font-size:14px;color:var(--ink-soft);}
+  .gwae .hanja{font-size:24px;letter-spacing:.2em;font-weight:700;}
+  .gwae .reading{font-size:14px;color:var(--ink-soft);}
+  .kw{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:999px;background:var(--seal);color:#fff;font-size:14px;}
+  .yearsum{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:13px;}
+  .yearsum caption{text-align:left;font-weight:700;font-size:14px;padding-bottom:4px;}
+  .yearsum th{width:6.2em;text-align:left;vertical-align:top;padding:6px 6px 6px 0;color:var(--seal);white-space:nowrap;}
+  .yearsum td{padding:6px 0;line-height:1.6;}
+  .yearsum tr + tr th,.yearsum tr + tr td{border-top:1px dashed var(--hanji-edge);}
+  /* 열두 달 — 521px 이상은 「음력 월 | 핵심 원문 | 월별 풀이 및 조언」 세 칸, 그 아래는 달마다 흰 카드 */
+  .months{display:grid;gap:6px;margin-top:4px;font-size:13px;}
+  .mcols,.month{display:grid;grid-template-columns:5.2em 7.5em minmax(0,1fr);}
+  .mcols{font-size:12px;color:var(--ink-soft);font-weight:700;}
+  .mcols span{padding:0 6px;}
+  .month{background:#fff;border:1px solid var(--hanji-edge);border-radius:10px;line-height:1.55;}
+  .month[data-now]{border-color:var(--gold);background:#fffaf0;}
+  .month > div{padding:8px 6px;min-width:0;}
+  .month .mname{display:block;font-weight:700;font-size:14px;}
+  .month small{display:block;font-size:11px;color:var(--ink-soft);}
+  .month .mh{display:block;font-size:15px;letter-spacing:.05em;word-break:keep-all;}
+  .month .body p + p{margin-top:6px;}
+  .stamp{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;font-weight:700;font-size:12px;color:#fff;background:var(--plain);
+    transform:rotate(-6deg);margin-bottom:4px;}
+  .stamp[data-tone="대길"],.stamp[data-tone="길"]{background:var(--seal);}
+  .stamp[data-tone="주의"]{background:#fff;color:var(--care);border:2px solid var(--care);}
+  @media(max-width:520px){
+    .mcols{display:none;}
+    .months{gap:8px;}
+    .month{display:block;}
+    .month[data-now]{border-width:2px;}
+    .month > div{padding:4px 10px;}
+    .month .mhead{display:flex;align-items:center;gap:8px;padding-top:8px;}
+    .month .mhead small,.month .mverse small{display:inline;}
+    .month .stamp{margin:0;}
+    .month .mverse{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+    .month .body{padding-bottom:10px;}
+  }
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .scroll .notice{font-size:12px;line-height:1.6;color:var(--ink-soft);margin:18px 0 0;}
+  .scroll .notice + .notice{margin-top:4px;}
+  .why{margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .why summary{cursor:pointer;min-height:32px;}
+  .why table{border-collapse:collapse;width:100%;margin-top:6px;}
+  .why td{border-top:1px solid var(--hanji-edge);padding:4px 2px;vertical-align:top;}
+  .verses{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;}
+  .verses li{border-left:3px solid var(--gold);padding:4px 8px;background:rgba(0,0,0,.04);}
+  .verses .h{display:block;font-size:15px;letter-spacing:.08em;color:var(--ink);}
+  .verses .r{font-size:12px;}
+  .care-note{margin:10px 0 0;}
+  .care-note .say{background:#fff4d6;text-align:left;font-size:14px;}
+  body[class~="tj-chat"] #greetWrap{display:none;}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body data-screen="intro">
+<!-- 키아트 층: 넓은 화면에서 선비 인물 그림(IMAGES 의 keyart)을 왼쪽에 크게 세운다. 지우지 않는다 -->
+<div class="keyart-layer" id="keyartLayer" aria-hidden="true"><img id="keyartLayerImg" alt=""></div>
+<div class="page">
+
+  <section class="screen on" id="intro">
+    <div class="hero" aria-hidden="true"></div>
+    <div class="intro-copy">
+      <!-- 첫 화면 문구는 아래 CFG(eyebrow·han·title·introLine·introFace)에서 바꾼다. 불러올 때 CFG 값이 이 자리에 들어간다 -->
+      <p class="eyebrow" id="introEyebrow">2027 신년운세</p>
+      <h1><span class="han" id="introHan">丁未年 土亭秘訣</span><span id="introTitle">2027년 정미년 토정비결</span></h1>
+      <div class="bubble"><span class="face" id="introFace" data-face="laugh" aria-hidden="true"></span>
+        <div class="say"><p id="introLine">정미년 한 해, 제가 먼저 펼쳐 보겠소.</p></div></div>
+      <!-- 받은 두루마리 — 공유 링크(#g=괘&y=2027)로 열면 괘 번호와 키워드를 보인다. 생일은 링크에 없다 -->
+      <div class="shared" id="sharedBox" hidden></div>
+    </div>
+
+    <div class="panel" id="form">
+      <label class="label">이름 (선택)
+        <input type="text" name="name" maxlength="10" autocomplete="off">
+      </label>
+      <p class="hint" id="nameHint">풀이 문장과 공유 카드에만 써요. 10자까지.</p>
+      <fieldset>
+        <legend>달력</legend>
+        <div class="seg" role="radiogroup" aria-label="달력 종류">
+          <label><input type="radio" name="cal" value="solar" checked> 양력</label>
+          <label><input type="radio" name="cal" value="lunar"> 음력</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>생년월일</legend>
+        <div class="ymd">
+          <select name="year" aria-label="태어난 해"></select>
+          <select name="month" aria-label="태어난 달"></select>
+          <select name="day" aria-label="태어난 날"></select>
+        </div>
+        <label class="check"><input type="checkbox" name="leap" disabled> <span id="leapLabel">윤달생이에요</span></label>
+        <p class="hint" id="leapHint">음력을 고르면, 그해 그 달에 윤달이 있을 때만 켤 수 있어요.</p>
+      </fieldset>
+      <p id="formError" role="alert"></p>
+      <button class="btn" id="startBtn" type="button">토정비결 펼치기</button>
+    </div>
+  </section>
+
+  <section class="screen" id="result">
+    <div class="bubble" id="greetWrap"><span class="face" data-face="surprised" aria-hidden="true"></span>
+      <div class="say" id="greet"></div></div>
+    <!-- 두루마리 — 원본 index.html 의 결과 한 장. 순서와 칸을 바꾸지 않는다 -->
+    <article class="scroll" id="scrollCard" aria-label="운세 두루마리">
+      <div class="scroll-head" id="scrollHead" aria-hidden="true"></div>
+      <div class="scroll-body">
+        <div class="gwae" id="gwaeCard"></div>
+        <div id="careNote"></div>
+        <h3>올해의 키워드와 총운</h3>
+        <p><span class="kw" id="kw"></span></p>
+        <table class="yearsum" id="yearTable"></table>
+        <h3>열두 달</h3>
+        <div class="months" id="months"></div>
+        <div class="legend"><span>길 · 좋은 달</span><span>평 · 보통인 달</span><span>주의 · 조심할 달</span></div>
+        <h3>토정의 조언</h3>
+        <div id="advice"></div>
+        <!-- ★ 원문 안내 — 이 줄은 지우거나 줄이지 않는다(합치기가 본다). 보일지는 CFG 의 sourceNotice 가 정한다(기본은 원본처럼 감춤). 괘 풀이에 옛 문헌의 질병·사고·사고팔기 같은 말이 그대로 있어, 풀이를 고치지 않고 이 안내를 함께 둔다(SKILL.md 토정비결 "표현 조건과 원문") -->
+        <p class="notice" id="sourceNotice">풀이는 이지함이 지었다고 전해지는 토정비결 원문과 그 뜻을 옮긴 글이에요. 옛 문헌의 표현이라 질병·사고·사고팔기 같은 말이 나오지만, 앞일을 정하는 예언이 아니고 의료·투자·법률 조언도 아니에요.</p>
+        <!-- 그림 고지 — 문구는 CFG 의 aiNotice 에서 바꾼다(기본은 빈 글자라 이 줄을 감춘다) -->
+        <p class="notice" id="aiNotice"></p>
+        <p class="notice">재미로 보는 풀이예요. 건강·돈·법률 같은 중요한 결정은 전문가와 상의해 스스로 판단해 주세요.</p>
+        <p class="notice" id="whoNote"></p>
+        <!-- 단추 — 카드 저장(9:16 카드 미리보기 → 이미지 저장) · 링크 보내기(생일 없이 #g=괘&y=2027) · 가족 운세 보기 · 다시 하기 -->
+        <div class="acts">
+          <button class="btn" id="saveBtn" type="button">카드 저장</button>
+          <button class="btn light" id="shareBtn" type="button">링크 보내기</button>
+          <button class="btn ghost" id="familyBtn" type="button">가족 운세 보기</button>
+          <button class="btn ghost" id="restartBtn" type="button">다시 하기</button>
+        </div>
+        <details class="why" id="why"></details>
+        <details class="why" id="verseBox"><summary>총운 원문 모두 보기</summary><ul class="verses" id="verses"></ul></details>
+      </div>
+    </article>
+  </section>
+
+</div>
+<!-- 카드·링크 시트 — saveBtn·shareBtn 이 연다. 화면(section)이 아니다 -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-card"><h2 id="sheetTitle"></h2><div id="sheetBody"></div>
+    <button class="btn light" id="sheetClose" type="button">닫기</button></div>
+</div>
+<script>
+"use strict";
+
+/* ===================== 자료 ===================== */
+const LUNAR = "@@assets/토정비결-음력표.json@@";                // 합칠 때 음력표 JSON 이 들어간다
+const IMAGES = {
+  keyart: "@@assets/토정비결-그림/keyart.webp@@",
+  calm: "@@assets/토정비결-그림/calm.webp@@",
+  surprised: "@@assets/토정비결-그림/surprised.webp@@",
+  laugh: "@@assets/토정비결-그림/laugh.webp@@",
+  cautious: "@@assets/토정비결-그림/cautious.webp@@",
+  keyartWide: "@@user:keyartWide@@",                         // 사용자 가로 키아트(없으면 빈 글자)
+  scene: "@@user:scene@@",                                   // 사용자 세로 풍경 — 둘째 화면부터 배경(좁은 화면)
+  sceneWide: "@@user:sceneWide@@",                           // 사용자 가로 풍경 — 둘째 화면부터 배경(넓은 화면)
+  house: "@@user:house@@",                                   // 대화형: 최판서 댁 장면(세로) — 시작 대화 한 대목에서 화면 가득
+  houseWide: "@@user:houseWide@@",                           // 대화형: 최판서 댁 장면(가로, 넓은 화면)
+  yutFloor: "@@user:yutFloor@@",                             // 대화형: 윷 던지는 바닥(세로·좁은 화면). 없으면 원본의 금빛 멍석 그라데이션
+  yutFloorWide: "@@user:yutFloorWide@@",                     // 대화형: 윷 던지는 바닥(가로, 720px 이상). 없으면 yutFloor
+  standing: "@@user:standing@@",                             // 대화형: 윷 화면 왼쪽 전신 인물(원본 96px 칸). 없으면 키아트 윗부분
+  yutReady: "@@user:yutReady@@",                             // 대화형: 가지런히 놓인 윷. 놓인·쥔·던지는 윷은 하나만 받아도 셋 자리에 돌려 쓴다(원본은 yutThrow 한 장)
+  yutHold: "@@user:yutHold@@",                               // 대화형: 손에 쥔 윷(누르는 동안)
+  yutThrow: "@@user:yutThrow@@",                             // 대화형: 던지는 윷
+  yutDo: "@@user:yutDo@@", yutGae: "@@user:yutGae@@", yutGeol: "@@user:yutGeol@@",   // 대화형: 윷 패 그림(도·개·걸·윷·모)
+  yutYut: "@@user:yutYut@@", yutMo: "@@user:yutMo@@",                               // 없으면 코드로 그린 가락을 쓴다
+  yutMat: "@@user:yutMat@@",                                 // 대화형: 윷 바닥 한 장(가로 4:3 전돌 바닥+담요). 주면 윷 칸이 4:3 으로 이 그림을 깐다(CFG yutTile 이 false 면 무시). yutFloor 보다 먼저
+  faceDo: "@@user:faceDo@@", faceGae: "@@user:faceGae@@", faceGeol: "@@user:faceGeol@@",   // 대화형: 상·중·하괘 칸에 칸을 꽉 채우는 신장 얼굴(도 돼지·개 개·걸 양). 윷·모는 큰 글자 타일. 없으면 숫자 칸(CFG faceSlots 가 false 면 무시)
+  a3Green: "@@user:a3Green@@",                               // 두루마리 머리 띠 그림(가로 반복, 높이 96px). 주면 머리 띠에 깐다(CFG scrollHead 가 false 면 무시)
+};
+/* 괘별 첫 문단은 파일 끝 #tojeong-data 의 intro 칸({"괘 번호": "글"})에 들어간다 — 합칠 때 --intro-json <파일> 로 넣는다. 없으면 빈 객체. 풀이 첫 말풍선이 이 글을 그대로 쓴다(대화형) */
+/* 대화형 문구 — assets/토정-대화.js 의 기본 대사(BASE)에서 바꿀 칸만 적는다. 예) inputLine: "태어난 날을 알려 주시오."
+   {호칭}·{괘} 같은 자리는 그대로 두고, 낱말 뒤 조사는 {패:이}처럼 적으면 josa()가 받침을 보고 붙인다. 이/가를 손으로 박지 않는다 */
+/* ★ 윷점 핵심 대사 yutGot·yutGeol·yutDone 은 여기서 덮어쓰지 않는다(적어도 코드가 무시하고 기본 대사를 쓴다). 괘 숫자·자리·동물이 든 줄이라 빠지면 안 된다.
+   yutWhy 는 「{이유}」 같은 자리표시 없이 글 셋짜리 목록일 때만 받는다. 같은 키를 두 번 적지 않는다 */
+const CHAT_LINES = {};
+/* 문구·범위 칸 — 프롬프트가 늘 바꾸는 것은 여기만 고친다(HTML·검증 코드를 고치지 않는다). 기본값은 원본 index.html 그대로 */
+const CFG = {
+  eyebrow: "2027 신년운세",                                  // 첫 화면 머리글
+  han: "丁未年 土亭秘訣",                                     // 제목 위 작은 한자
+  title: "2027년 정미년 토정비결",                            // 큰 제목(문서 제목·카드 머리·공유 제목에도 쓴다)
+  introLine: "정미년 한 해, 제가 먼저 펼쳐 보겠소.",            // 첫 화면 말풍선
+  introFace: "laugh",                                       // 첫 화면 얼굴: laugh·calm·surprised·cautious
+  leapLabel: "윤달생이에요",                                  // 윤달 확인 칸 이름표
+  leapHints: ["양력 생일은 음력으로 바꿔서 계산해요. 윤달도 알아서 찾아요.",   // 윤달 칸 아래 안내: 양력일 때
+    "{연}년에는 윤{월}월이 있어요. 윤달에 태어났으면 켜 주세요.",              // 음력이고 그해 그 달에 윤달이 있을 때
+    "그해 그 달에 윤달이 있을 때만 켤 수 있어요."],                            // 음력이고 윤달이 없을 때
+  yearHolder: "연",                                         // 연도 고르기 메뉴의 자리 글자(원본 「연」)
+  minDate: [1940, 1, 1],                                    // 고를 수 있는 가장 이른 양력 생일
+  untilToday: true,                                         // true면 오늘까지(미래 날짜 막음), false면 2027년 음력 섣달까지
+  emptyError: "태어난 해, 달, 날을 모두 골라 주세요.",
+  rangeError: "1940년 1월 1일부터 오늘까지의 생일만 볼 수 있어요.",
+  /* 고지 — 기본은 원본 index.html 처럼 두루마리 아래 재미 고지 한 줄과 생일·나이 줄뿐이다. 아래 둘은 요청문이 적었을 때만 켠다 */
+  sourceNotice: false,                                      // true 면 원문 안내 줄(#sourceNotice)과 카드의 원문 안내 줄을 보인다 — 요청문이 표현 조건(질병·사고 예언 금지 등)을 걸었거나 원문 안내를 바랄 때
+  aiNotice: "",                                             // 결과 화면 그림 고지 한 줄. 요청문이 바라면 「그림은 생성형 AI로 만든 이미지예요.」처럼 적는다. 빈 글자면 감춘다
+  cardFoot: "재미로 보는 풀이 · 그림: 생성형 AI",               // 카드 맨 아래 줄
+  sharedTitle: "받은 두루마리",
+  sharedNote: "보낸 분의 생일은 링크에 담기지 않아요. 내 괘는 내 생일로 찾아요.",
+  sharedGo: "내 생일로 보기",                                  // 받은 두루마리로 열었을 때 시작 단추(폼형). 대화형은 CHAT_LINES goShared
+  /* 대화형 화면·단추 스위치 — 기본(false)은 원본 index.html 흐름: 첫 화면 → 생일 → 생시 → 확인 → 윷 → 풀이·두루마리.
+     요청문에 그 항목이 적혀 있을 때만 true 로 바꾼다. 요청문에 없는 화면·단추는 넣지 않는다 */
+  story: false,                                             // 시작 대화(이름 묻기·새침데기·최판서 댁 장면) — 첫 화면과 생일 사이
+  gwaesa: false,                                            // 올해의 괘사 화면(족자 펼침) — 윷과 풀이 사이
+  monthly: false,                                           // 달마다 한 장 화면(1~12 점·다음 달·한 번에 보기) — 풀이 앞
+  sound: false,                                             // 윷 소리 켜기·끄기 단추와 던질 때 15ms 진동
+  yutHint: false,                                           // 윷 화면의 「윷가락을 꾹 눌렀다 놓으면 던져져요.」 안내 줄
+  quickAll: false,                                          // 빠른 답 셋을 함께 보이기(false 면 원본처럼 하나씩 차례로)
+  yutHold: false,                                           // 윷 누르고-흔들기·떼고-던지기(꾹 누르면 손에 쥔 윷이 0.6초까지 커지며 흔들리고 15ms 진동, 떼면 180ms 사라졌다 패가 톡 놓임, 짧게 눌러도 던짐). 켜면 단추 대신 윷 칸을 누르고, 안내 줄 「윷을 꾹 눌렀다가 놓으면 던져요」가 윷 칸 아래에 나온다
+  yutRedo: false,                                           // 세 번 다 던진 뒤 「풀이 듣기」 옆에 「다시 던지기」(던진 횟수·칸·윷 그림만 처음으로, 생일 입력은 그대로). yutHold 와 같이 쓴다
+  yutNote: true,                                            // 윷 화면의 「윷은 생일로 이미 정해진 숫자를 보여 주는 연출이에요…」 안내 글. 요청문이 쓰지 말라고 하면 false
+  figure: true,                                             // 윷 화면 왼쪽 토정 전신 인물 칸(없으면 키아트 윗부분). 요청문이 전신 그림을 쓰지 않는다·삭제하라 하면 false(윷 바닥이 칸 전체)
+  yutTile: true,                                            // IMAGES yutMat 이 있을 때 윷 칸에 4:3 바닥으로 깐다(false 면 그림을 안 쓴다)
+  faceSlots: true,                                          // IMAGES faceDo·faceGae·faceGeol 이 있을 때 상·중·하괘 칸을 신장 얼굴로 채운다(false 면 숫자 칸)
+  scrollHead: true,                                         // IMAGES a3Green 이 있을 때 두루마리 머리 띠에 그 그림을 가로로 깐다
+  scrollBig: false,                                         // 두루마리 괘사 한자 여덟 글자를 네 글자씩 두 줄로 크게(40px, 인주색), 괘 번호는 작게(15px). 요청문이 그렇게 적었을 때만 true
+  quickMonths: false,                                       // 풀이 뒤 빠른 답을 「운이 좋은 달 / 조심해야 할 달 / 열두 달 운 볼래요」 셋으로(기준: 월별 길 2·평 1·주의 0점, 최고=좋은 달·최저=조심할 달, 동점이면 이른 달, 조심할 달은 좋은 달과 다른 달). 열두 달 단추는 곧바로 두루마리
+  shareLabel: "링크 보내기",                                // 두루마리의 공유 단추 글(동작은 같다: 생일 없이 #g=괘&y=2027). 요청문이 글자를 주면(예: 「카카오톡으로 공유」) 그 글자. 카카오 SDK 는 쓰지 않는다
+  nameHolder: "",                                           // 이름 칸 안내 글(placeholder). 기본은 없음. 요청문이 「placeholder 10자까지」처럼 글자를 주면 그 글자(「예: 수현」 같은 예시는 쓰지 않는다)
+  verseAll: false,                                          // 두루마리 맨 아래 「총운 원문 모두 보기」 펼침. 원본 두루마리는 「괘가 어떻게 나왔나요」에서 끝나 기본은 감춘다
+};
+let DATA = null;                                            // 파일 끝 #tojeong-data 를 처음 쓸 때 읽는다
+function loadData(){
+  if(DATA) return DATA;
+  try { DATA = JSON.parse(document.getElementById("tojeong-data").textContent); } catch(e){ return {gwae: "x"}; }   // 못 읽으면 기억하지 않는다
+  return DATA;
+}
+/* 풀이 자료가 합쳐졌는지 — 144괘가 다 있어야 한다. 아니면 결과로 넘어가지 않고 이유를 보인다 */
+const dataReady = () => Array.isArray(loadData().gwae) && DATA.gwae.length === 144;
+function gwaeData(code){
+  if(!dataReady()) return null;
+  return DATA.gwae.find(g => g.code === code) || null;
+}
+const TODAY = new Date();
+const TODAY_YMD = [TODAY.getFullYear(), TODAY.getMonth() + 1, TODAY.getDate()];
+const YEAR_FROM = CFG["minDate"][0], YEAR_TO = CFG["untilToday"] ? Math.min(TODAY_YMD[0], 2027) : 2027;
+const MONTH_NAMES = ["정월","이월","삼월","사월","오월","유월","칠월","팔월","구월","시월","동짓달","섣달"];
+
+/* 검사 사례 — references/tojeong/토정비결-계산.md 검사 사례 표. expect는 결과 화면에 보여야 하는 글자(공백 무시) */
+const SELF_CASES = [
+  {input:{cal:"solar", year:"1990", month:"5", day:"15"}, expect:{괘:"163괘", 음력:"음력 1990년 4월 21일", 나이:"세는 나이 38세"}},
+  {input:{cal:"solar", year:"1990", month:"12", day:"15"}, expect:{괘:"153괘", 음력:"음력 1990년 10월 29일"}},
+  {input:{cal:"solar", year:"1995", month:"4", day:"12"}, expect:{괘:"412괘", 음력:"음력 1995년 3월 13일"}},
+  {input:{cal:"solar", year:"1998", month:"6", day:"25"}, expect:{괘:"132괘", 음력:"음력 1998년 윤5월 2일", 윤달:"윤달생이라 평달 5월로"}},
+  {input:{cal:"solar", year:"2001", month:"11", day:"3"}, expect:{괘:"661괘", 음력:"음력 2001년 9월 18일"}},
+  {input:{cal:"lunar", year:"1987", month:"1", day:"30", leap:false}, expect:{괘:"463괘", 일진:"일진은 29일"}},
+  {input:{cal:"lunar", year:"1998", month:"5", day:"2", leap:true, name:"토정"}, expect:{괘:"132괘", 이름:"토정님"}},
+  {input:{cal:"solar", year:"", month:"", day:""}, expect:{error:true}},
+  {input:{cal:"solar", year:"2023", month:"2", day:"30"}, expect:{error:true}},
+  {input:{cal:"lunar", year:"1990", month:"4", day:"1", leap:true}, expect:{error:true}},
+  {input:{cal:"lunar", year:"1990", month:"1", day:"30", leap:false}, expect:{error:true}},
+  {input:{cal:"lunar", year:"2027", month:"12", day:"30", leap:false, name:"이름이열글자를넘는긴이름"}, expect:{error:true}},
+];
+
+/* ===================== 계산 — 음력 변환과 작괘 (references/tojeong/토정비결-계산.md) ===================== */
+const TARGET_YEAR = 2027;                                   // 보려는 해: 정미년
+const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const STEMS_KO = ["갑","을","병","정","무","기","경","신","임","계"];
+const BRANCHES_KO = ["자","축","인","묘","진","사","오","미","신","유","술","해"];
+// 수표: 천간·지지마다 선천수와 중천수
+const STEM_SEON  = [9, 8, 7, 6, 5, 9, 8, 7, 6, 5];
+const STEM_JUNG  = [11, 10, 9, 8, 7, 11, 10, 9, 8, 7];
+const BRANCH_SEON = [9, 8, 7, 6, 5, 4, 9, 8, 7, 6, 5, 4];
+const BRANCH_JUNG = [9, 11, 8, 8, 11, 7, 7, 11, 10, 10, 11, 9];
+const MONTH_LETTERS = "abcdefghijkl";                       // 음력 표 labels: 소문자 평달, 대문자 윤달
+
+// 양력 날짜 ↔ 날 번호(율리우스 적일). 날짜 차이를 정수 날 수로 셈하려고 쓴다
+function dayNumberOf(y, m, d){
+  const a = Math.floor((14 - m) / 12);
+  const yy = y + 4800 - a;
+  const mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+function solarOfDayNumber(n){
+  const a = n + 32044;
+  const b = Math.floor((4 * a + 3) / 146097);
+  const c = a - Math.floor(146097 * b / 4);
+  const d = Math.floor((4 * c + 3) / 1461);
+  const e = c - Math.floor(1461 * d / 4);
+  const m = Math.floor((5 * e + 2) / 153);
+  return {y: 100 * b + d - 4800 + Math.floor(m / 10), m: m + 3 - 12 * Math.floor(m / 10), d: e - Math.floor((153 * m + 2) / 5) + 1};
+}
+function isRealSolarDate(y, m, d){
+  const back = solarOfDayNumber(dayNumberOf(y, m, d));
+  return back.y === y && back.m === m && back.d === d;
+}
+
+// 음력 표를 한 번 훑어 달 목록을 만든다: {y, m, leap, len, start(날 번호)}
+let lunarMonths = null;
+function lunarMonthList(){
+  if(lunarMonths) return lunarMonths;
+  if(typeof LUNAR !== "object") return [];      // 합치기 전 골격: 음력표가 아직 없다
+  const first = LUNAR.start.split("-").map(Number);
+  let start = dayNumberOf(first[0], first[1], first[2]);
+  let year = LUNAR.y;
+  const count = Math.min(LUNAR.lens.length, LUNAR.labels.length);
+  lunarMonths = [];
+  for(let i = 0; i < count; i++){
+    const label = LUNAR.labels[i];
+    const lower = label.toLowerCase();
+    const month = MONTH_LETTERS.indexOf(lower) + 1;
+    const leap = label !== lower;
+    if(!leap && month === 1 && i > 0) year += 1;        // 평달 정월에서 해가 바뀐다
+    const len = LUNAR.lens[i] === "1" ? 30 : 29;
+    lunarMonths.push({y: year, m: month, leap: leap, len: len, start: start});
+    start += len;
+  }
+  return lunarMonths;
+}
+function findLunarMonth(y, m, leap){
+  return lunarMonthList().find(e => e.y === y && e.m === m && e.leap === !!leap) || null;
+}
+function hasLeapMonth(y, m){ return !!findLunarMonth(y, m, true); }
+function solarToLunar(y, m, d){
+  const n = dayNumberOf(y, m, d);
+  const e = lunarMonthList().find(x => n >= x.start && n < x.start + x.len);
+  return e ? {y: e.y, m: e.m, d: n - e.start + 1, leap: e.leap} : null;
+}
+function lunarToSolar(y, m, d, leap){
+  const e = findLunarMonth(y, m, leap);
+  if(!e || d < 1 || d > e.len) return null;
+  return solarOfDayNumber(e.start + d - 1);
+}
+
+// 간지: 천간 번호(0~9)·지지 번호(0~11)
+function positive(x, n){ return ((x % n) + n) % n; }
+function ganji(stem, branch){
+  return {stem: stem, branch: branch, hanja: STEMS[stem] + BRANCHES[branch], ko: STEMS_KO[stem] + BRANCHES_KO[branch]};
+}
+function yearGanji(y){ return ganji(positive(y - 4, 10), positive(y - 4, 12)); }
+function monthGanji(y, m){                               // 정월이 寅월. 월 천간은 그해 천간에서 정한다
+  return ganji(positive(yearGanji(y).stem * 2 + 2 + (m - 1), 10), positive(m + 1, 12));
+}
+function dayGanji(dayNumber){
+  const i = positive(dayNumber + 49, 60);
+  return ganji(i % 10, i % 12);
+}
+function remainderOrMax(x, n){ const r = x % n; return r === 0 ? n : r; }
+
+/* 작괘. birth = 음력 생일 {y, m, d, leap}. 윤달생은 평달로 본다.
+   생월 날수·월건·일진은 보려는 해(2027)의 같은 음력 월·일로 본다.
+   그해 그 달이 29일까지인데 30일생이면 일진만 29일로 보고 생일수는 30 그대로 둔다 */
+function makeGwae(birth, target){
+  const age = target - birth.y + 1;                      // 세는 나이
+  const month = findLunarMonth(target, birth.m, false);
+  if(!month) return null;
+  const usedDay = Math.min(birth.d, month.len);
+  const yg = yearGanji(target);
+  const mg = monthGanji(target, birth.m);
+  const dg = dayGanji(month.start + usedDay - 1);
+  const tae = STEM_JUNG[yg.stem] + BRANCH_JUNG[yg.branch];   // 태세수: 그해 간지의 중천수 합
+  const wol = STEM_SEON[mg.stem] + BRANCH_SEON[mg.branch];   // 월건수: 그 달 간지의 선천수 합
+  const il = STEM_SEON[dg.stem] + BRANCH_JUNG[dg.branch];    // 일진수: 그날 천간 선천수 + 지지 중천수
+  const upper = remainderOrMax(age + tae, 8);
+  const middle = remainderOrMax(month.len + wol, 6);
+  const lower = remainderOrMax(birth.d + il, 3);
+  return {
+    code: String(upper) + String(middle) + String(lower),
+    upper: upper, middle: middle, lower: lower,
+    age: age, monthLen: month.len, usedDay: usedDay, dayNumber: birth.d,
+    clamped: usedDay !== birth.d, leapBirth: !!birth.leap,
+    yearGanji: yg, monthGanji: mg, dayGanji: dg, tae: tae, wol: wol, il: il
+  };
+}
+
+/* ===================== 입력 읽기·검증 ===================== */
+const $ = id => document.getElementById(id);
+const intro = $("intro");
+const field = name => intro.querySelector(`[name="${name}"]`);
+
+function fillSelect(sel, from, to, label, down, holder){    // down: 큰 수부터(연도는 원본처럼 올해부터 내려간다). holder: 자리 글자(없으면 단위)
+  sel.replaceChildren(new Option(holder || label, ""));
+  for(let i = 0; i <= to - from; i++){ const v = down ? to - i : from + i; sel.append(new Option(String(v) + label, String(v))); }   // 원본처럼 「1990년」·「5월」·「15일」
+}
+function radioValue(name){ const el = intro.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ""; }
+function readInput(){
+  return {name: field("name").value.trim(), cal: radioValue("cal"), year: field("year").value, month: field("month").value,
+          day: field("day").value, leap: field("leap").checked};
+}
+function updateLeapBox(){                                   // 음력이고 그해 그 달에 윤달이 있을 때만 켠다. 칸은 원본처럼 양력일 때도 흐리게 보인다
+  const box = field("leap"), y = Number(field("year").value), m = Number(field("month").value);
+  const lunar = radioValue("cal") === "lunar", can = lunar && y > 0 && m > 0 && hasLeapMonth(y, m);
+  box.disabled = !can;
+  if(!can) box.checked = false;
+  const hints = CFG["leapHints"];                            // 원본의 안내 세 가지: 양력 · 윤달이 있는 달 · 그 밖
+  $("leapHint").textContent = String(hints[lunar ? (can ? 1 : 2) : 0]).replace("{연}", y).replace("{월}", m);
+}
+/* 막을 입력을 모두 여기서 막는다. 통과하면 {birth, solar, error:""} */
+function validate(inp){
+  const fail = msg => ({error: msg});
+  if(typeof LUNAR !== "object" || !dataReady()) return fail("음력표와 괘 풀이 자료가 아직 합쳐지지 않았어요. 합친 완성 파일로 열어 주세요.");
+  if(inp.name.length > 10) return fail("이름은 10자까지 넣어 주세요.");
+  if(!inp.year || !inp.month || !inp.day) return fail(CFG["emptyError"]);
+  if(inp.cal !== "solar" && inp.cal !== "lunar") return fail("양력인지 음력인지 골라 주세요.");
+  const y = Number(inp.year), m = Number(inp.month), d = Number(inp.day);
+  if(y < YEAR_FROM || y > YEAR_TO) return fail(`${YEAR_FROM}년부터 ${YEAR_TO}년 사이로 골라 주세요.`);
+  let birth, solar;
+  if(inp.cal === "solar"){
+    if(!isRealSolarDate(y, m, d)) return fail(`양력 ${y}년 ${m}월에는 ${d}일이 없어요.`);
+    birth = solarToLunar(y, m, d);
+    solar = {y: y, m: m, d: d};
+  } else {
+    const month = findLunarMonth(y, m, inp.leap);
+    if(!month) return fail(inp.leap ? `음력 ${y}년에는 윤${m}월이 없어요.` : `음력 ${y}년 ${m}월을 찾지 못했어요.`);
+    if(d > month.len) return fail(`음력 ${y}년 ${inp.leap ? "윤" : ""}${m}월은 ${month.len}일까지예요.`);
+    birth = {y: y, m: m, d: d, leap: !!inp.leap};
+    solar = lunarToSolar(y, m, d, inp.leap);
+  }
+  if(!birth || !solar) return fail("음력표 범위 밖의 날짜예요.");
+  const sn = dayNumberOf(solar.y, solar.m, solar.d);          // 양력 기준 1940-01-01부터 오늘까지(CFG)
+  if(sn < dayNumberOf(...CFG["minDate"]) || (CFG["untilToday"] && sn > dayNumberOf(...TODAY_YMD))) return fail(CFG["rangeError"]);
+  if(birth.y > TARGET_YEAR) return fail("2027년 음력 섣달까지 태어난 분만 볼 수 있어요.");
+  return {error: "", birth: birth, solar: solar};
+}
+
+/* ===================== 결과 객체 ===================== */
+/* 나이 표기 — 괘는 세는 나이(2027 − 음력 생년 + 1)로 셈하고, 화면에는 만 나이를 함께 보인다.
+   만 나이는 보는 날에 따라 바뀌지 않게 2027년 1월 1일 기준이다: 2027 − 양력 생년 − 1, 생일이 1월 1일이면 2027 − 양력 생년.
+   양력 생일을 모르면(또는 2027년 1월 2일 뒤에 태어났으면) 세는 나이만 적는다 */
+function manAge(solar){
+  if(!solar) return null;
+  const n = TARGET_YEAR - solar.y - (solar.m === 1 && solar.d === 1 ? 0 : 1);
+  return n >= 0 ? n : null;
+}
+function ageText(age, solar){
+  const man = manAge(solar);
+  return `세는 나이 ${age}세` + (man === null ? "" : ` · 만 ${man}세`);
+}
+/* 만 나이 사례 — [달력, 연, 월, 일, 윤달, 기대 글자]. window["__fortuneTest"]["age"]() 가 빈 배열이어야 한다 */
+const AGE_CASES = [
+  ["solar", 1999, 1, 1, false, "세는 나이 30세 · 만 28세"],     // 1월 1일생(음력 1998년 11월 14일)
+  ["solar", 1999, 1, 2, false, "세는 나이 30세 · 만 27세"],     // 1월 2일생 — 음력 생년(1998)과 양력 생년(1999)이 다르다
+  ["lunar", 1998, 11, 15, false, "세는 나이 30세 · 만 27세"],   // 같은 사람을 음력으로 넣었을 때
+  ["solar", 1990, 12, 15, false, "세는 나이 38세 · 만 36세"],   // 12월생
+  ["solar", 1990, 5, 15, false, "세는 나이 38세 · 만 36세"],
+  ["solar", 2000, 1, 1, false, "세는 나이 29세 · 만 27세"],     // 1월 1일생(음력 1999년 11월 25일)
+];
+function ageSelfTest(){
+  return AGE_CASES.map(c => {
+    const v = validate({name: "", cal: c[0], year: String(c[1]), month: String(c[2]), day: String(c[3]), leap: c[4]});
+    const got = v.error ? v.error : ageText(makeGwae(v.birth, TARGET_YEAR).age, v.solar);
+    return got === c[5] ? "" : `${c[0]} ${c[1]}-${c[2]}-${c[3]} → ${got} (기대 ${c[5]})`;
+  }).filter(Boolean);
+}
+function compute(inp, checked){
+  const r = makeGwae(checked.birth, TARGET_YEAR);
+  if(!r) throw new Error("괘를 셈하지 못했어요.");
+  if(!dataReady()) throw new Error("괘 풀이 자료가 아직 합쳐지지 않았어요. 합친 완성 파일로 열어 주세요.");
+  const g = gwaeData(r.code);
+  if(!g) throw new Error(`${r.code}괘 풀이 자료를 찾지 못했어요.`);
+  const b = checked.birth, s = checked.solar;
+  return {
+    id: r.code, calc: r, gwae: g, name: inp.name, birth: b, solar: s, ageText: ageText(r.age, s),
+    lunarText: `음력 ${b.y}년 ${b.leap ? "윤" : ""}${b.m}월 ${b.d}일`,
+    solarText: `양력 ${s.y}년 ${s.m}월 ${s.d}일`,
+    shareText: `${CFG["title"]} ${r.code}괘 ${g.title}(${g.titleReading}) · ${g.keyword} — ${g.core}`
+  };
+}
+
+/* ===================== 그리기 — 글은 textContent로만 넣는다 ===================== */
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function paragraphs(box, text){ for(const t of String(text).split("\n")) if(t.trim()) box.append(el("p", "", t)); }
+
+/* ===================== 조사 헬퍼 — 낱말 뒤 조사는 josa(낱말, "이")로 붙인다. 이/가를 손으로 박지 않는다 =====================
+   받침은 마지막 한글 음절을 NFD로 풀어 자모가 셋이면 있다고 본다(둘이면 없음). 끝에 괄호 덧말이 붙으면 괄호 앞 한글 음으로 고른다.
+   숫자는 읽는 소리로 본다(1·7·8은 ㄹ, 0·3·6은 받침 있음). 영문 등 그 밖은 받침 없음으로 본다. */
+const RIEUL = "ᆯ";
+function josaBase(word){
+  let s = String(word).trim();
+  while(s.endsWith(")") && s.includes("(")) s = s.slice(0, s.lastIndexOf("(")).trim();
+  return s;
+}
+function finalSound(word){                       // "" = 받침 없음, "ㄹ", "있음"
+  const ch = Array.from(josaBase(word)).pop() || "";
+  const parts = Array.from(ch.normalize("NFD"));
+  if(parts.length > 1 && /[가-힣]/.test(ch)) return parts.length >= 3 ? (parts[2] === RIEUL ? "ㄹ" : "있음") : "";
+  if(/[178]/.test(ch)) return "ㄹ";
+  if(/[036]/.test(ch)) return "있음";
+  return "";
+}
+// josa(낱말, "은") → 낱말 + 은/는. 쌍: 은/는 · 이/가 · 을/를 · 과/와 · 으로/로 · 이오/요 · 이에요/예요 · 이라오/라오
+const JOSA = {"은": ["은", "는"], "는": ["은", "는"], "이": ["이", "가"], "가": ["이", "가"], "을": ["을", "를"], "를": ["을", "를"],
+  "과": ["과", "와"], "와": ["과", "와"], "으로": ["으로", "로"], "로": ["으로", "로"], "이오": ["이오", "요"], "이에요": ["이에요", "예요"],
+  "이라오": ["이라오", "라오"], "라오": ["이라오", "라오"]};
+function josa(word, kind){
+  const pair = JOSA[kind] || [kind, kind], f = finalSound(word);
+  if(pair[0] === "으로") return word + (f === "있음" ? "으로" : "로");
+  return word + (f ? pair[0] : pair[1]);
+}
+const JOSA_CASES = [
+  ["도", "이", "도가"], ["개", "이", "개가"], ["걸", "이", "걸이"], ["윷", "이", "윷이"], ["모", "이", "모가"],
+  ["아씨", "이", "아씨가"], ["새침데기", "은", "새침데기는"], ["토정님", "이", "토정님이"], ["정월", "은", "정월은"],
+  ["동짓달", "은", "동짓달은"], ["163괘", "으로", "163괘로"], ["3", "이", "3이"], ["1", "으로", "1로"], ["30", "으로", "30으로"], ["두루마리", "을", "두루마리를"],
+  ["입출무익지의(入出無益之意)", "이라오", "입출무익지의(入出無益之意)라오"], ["상괘", "은", "상괘는"],
+];
+function josaSelfTest(){ return JOSA_CASES.filter(c => josa(c[0], c[1]) !== c[2]).map(c => c[0] + "+" + c[1] + " → " + josa(c[0], c[1])); }
+/* 오늘이 2027년 음력 안이면 그 달(「이번 달」), 정월 전이면 정월(「첫 달」). 그 밖이면 null */
+function nowMonth(){
+  const first = findLunarMonth(2027, 1, false);
+  if(!first) return null;
+  if(dayNumberOf(...TODAY_YMD) < first["start"]) return [0, "첫 달"];
+  const l = solarToLunar(...TODAY_YMD);
+  return l && l["y"] === 2027 ? [l["m"] - 1, "이번 달"] : null;
+}
+function render(res){
+  const r = res.calc, g = res.gwae;
+  const greet = $("greet"); greet.replaceChildren();
+  greet.append(el("p", "", `${res.name ? res.name + "님의" : "그대의"} 정미년 괘는 ${r.code}괘요.`));
+  greet.append(el("p", "", g.desc));
+
+  const card = $("gwaeCard"); card.replaceChildren();
+  const grade = el("span", "grade", g.grade), gt = el("div", "gwae-title", `「${g.titleReading}(${g.title})」 `), first = g.verses[0] || ["", ""];
+  gt.append(grade);
+  card.append(el("h2", "", (res.name ? res.name + "님의 " : "") + CFG["title"]), el("div", "code-big", r.code), gt,
+    el("p", "gwae-desc", g.desc), el("div", "hanja", first[0]), el("div", "reading", first[1]));
+  if(CFG["scrollBig"] === true){                              // 괘사 한자 여덟 글자를 네 글자씩 두 줄로(글자는 그대로)
+    const hj = card.querySelector(".hanja"), parts = hj.textContent.trim().split(/\s+/);
+    if(parts.length > 1){ hj.replaceChildren(...parts.map(t => el("span", "", t))); }
+  }
+
+  const care = $("careNote"); care.replaceChildren();
+  const notes = [];
+  if(r.leapBirth) notes.push(`윤달생이라 평달 ${res.birth.m}월로 셈했소.`);
+  if(r.clamped) notes.push(`2027년 음력 ${josa(res.birth.m === 1 ? "정월" : (res.birth.m === 11 ? "동짓달" : (res.birth.m === 12 ? "섣달" : res.birth.m + "월")), "은")} ${r.monthLen}일까지라, 일진은 ${r.usedDay}일로 보고 생일수는 ${r.dayNumber} 그대로 두었소.`);
+  if(notes.length){
+    const b = el("div", "bubble care-note"), face = el("span", "face"), say = el("div", "say");
+    face.dataset.face = "cautious"; face.setAttribute("aria-hidden", "true"); setFace(face);
+    for(const n of notes) say.append(el("p", "", n));
+    b.append(face, say); care.append(b);
+  }
+
+  const verses = $("verses"); verses.replaceChildren();
+  for(const [h, rd] of g.verses){ const li = el("li"); li.append(el("span", "h", h), el("span", "r", rd)); verses.append(li); }
+
+  $("kw").textContent = g.keyword;
+  const table = $("yearTable"); table.replaceChildren(el("caption", "", "한 해 총운"));
+  for(const [label, text] of [["핵심 기운", g.core], ["유리한 요소", g.favor], ["유의할 점", g.caution]]){
+    const tr = el("tr"); tr.append(el("th", "", label), el("td", "", text)); table.append(tr);
+  }
+
+  const months = $("months"), now = nowMonth(), cols = el("div", "mcols");
+  cols.append(el("span", "", "음력 월"), el("span", "", "핵심 원문"), el("span", "", "월별 풀이 및 조언"));
+  months.replaceChildren(cols);
+  g.months.forEach((m, i) => {
+    const row = el("div", "month"), head = el("div", "mhead"), verse = el("div", "mverse"), body = el("div", "body");
+    const tone = el("span", "stamp", m.tone), isNow = now && now[0] === i;
+    tone.dataset.tone = m.tone;
+    if(isNow) row.dataset.now = "1";
+    head.append(tone, el("span", "mname", MONTH_NAMES[i]), el("small", "", `${i + 1}월${isNow ? " · " + now[1] : ""}`));
+    verse.append(el("span", "mh", m.hanja), el("small", "", m.reading));
+    paragraphs(body, m.text);
+    row.append(head, verse, body);
+    months.append(row);
+  });
+
+  $("advice").replaceChildren(el("p", "", g.advice));
+  $("whoNote").textContent = `${r.code}괘 · ${res.lunarText}생 · ${res.solarText} · 2027년 ${res.ageText}`;
+
+  const why = $("why"); why.replaceChildren();
+  why.append(el("summary", "", "괘가 어떻게 나왔나요"));
+  const t = el("table");
+  [
+    [`상괘 ${r.upper}`, `(세는 나이 ${r.age} + 태세수 ${r.tae} [${r.yearGanji.hanja}]) ÷ 8의 나머지`],
+    [`중괘 ${r.middle}`, `(올해 ${res.birth.m}월 날수 ${r.monthLen} + 월건수 ${r.wol} [${r.monthGanji.hanja}]) ÷ 6의 나머지`],
+    [`하괘 ${r.lower}`, `(생일수 ${r.dayNumber} + 일진수 ${r.il} [${r.dayGanji.hanja}]) ÷ 3의 나머지`]
+  ].forEach(([a, b]) => { const tr = el("tr"), td = el("td"); td.append(el("b", "", a)); tr.append(td, el("td", "", b)); t.append(tr); });
+  why.append(t, el("p", "", "나머지가 0이면 8·6·3으로 봐요. 간지는 2027년의 같은 음력 월·일 기준이에요."));
+}
+
+/* ===================== 배선 — 계약 이름은 그대로 둔다 ===================== */
+let screen = "intro", current = null, lastError = "";
+/* 화면 넘기기 자리 — 대화형(assets/토정-대화.js)이 이 둘을 바꿔 끼운다. 폼형이면 그대로 결과로 넘어간다 */
+const FLOW = {
+  toResult(res){ show("result"); },              // start()가 결과를 그린 뒤
+  afterReset(){},                                 // reset()이 입력·결과를 비운 뒤
+  toFamily(){ reset(); field("year").focus(); },  // 가족 운세 보기: 입력을 비우고 생일 입력으로
+};
+function show(name){
+  screen = name;
+  document.body.dataset.screen = name;
+  for(const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === name);
+  scrollTo(0, 0);
+}
+function setFace(node){ const src = IMAGES[node.dataset.face]; if(src) node.style.backgroundImage = `url("${src}")`; }
+function start(){
+  const inp = readInput();
+  const checked = validate(inp);
+  lastError = checked.error;
+  if(!lastError){
+    try { current = compute(inp, checked); }
+    catch(e){ lastError = e.message || "셈하지 못했어요."; }
+  }
+  $("formError").textContent = lastError;
+  if(lastError){ current = null; return; }
+  render(current);
+  FLOW["toResult"](current);
+}
+function reset(){
+  current = null; lastError = "";
+  field("name").value = "";
+  intro.querySelector('input[name="cal"][value="solar"]').checked = true;
+  for(const n of ["year", "month", "day"]) field(n).value = "";
+  field("leap").checked = false;
+  updateLeapBox();
+  $("formError").textContent = "";
+  for(const id of ["greet", "gwaeCard", "careNote", "verses", "yearTable", "months", "advice", "why"]) $(id).replaceChildren();
+  show("intro");
+  FLOW["afterReset"]();
+}
+
+/* 캡처 카드 — Canvas로 직접 그린다. 원본 index.html 처럼 9:16(1080x1920): 위는 세로 키아트, 아래 한지 패널에
+   제목 · ○○님의 괘 · 큰 괘 번호 · 키워드 · 한 줄 총운 · 원문 안내 줄 · CFG 의 cardFoot */
+const CARD_SOURCE = "전해지는 원문 풀이 · 의료·투자 조언 아님";   // 원문 안내 줄 — 지우지 않는다. CFG sourceNotice 가 true 일 때만 카드에 그린다
+function wrap(ctx, text, maxW){
+  const lines = []; let line = "";
+  for(const word of String(text).split(" ")){
+    const next = line ? line + " " + word : word;
+    if(ctx.measureText(next).width > maxW && line){ lines.push(line); line = word; } else line = next;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function drawCard(res, art){
+  const W = 1080, H = 1920, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), css = getComputedStyle(document.documentElement);
+  const v = name => css.getPropertyValue(name).trim();
+  const serif = v("--font") || "serif", sans = v("--font-ui") || "sans-serif";
+  ctx.fillStyle = v("--night") || "#0a2238"; ctx.fillRect(0, 0, W, H);
+  if(art && art.complete && art.naturalWidth){               // 세로 키아트를 위에서부터 화면 가득(넘치는 쪽은 잘라 낸다)
+    const k = Math.max(W / art.naturalWidth, H / art.naturalHeight), dw = art.naturalWidth * k;
+    ctx.drawImage(art, (W - dw) / 2, 0, dw, art.naturalHeight * k);
+  }
+  const px = 70, py = 1060, pw = W - 140, ph = 790;
+  ctx.fillStyle = v("--hanji") || "#f5efe2";
+  ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(px, py, pw, ph, 28); else ctx.rect(px, py, pw, ph); ctx.fill();
+  const g = res.gwae;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#765a10"; ctx.font = `700 40px ${serif}`; ctx.fillText(CFG["title"], W / 2, py + 80);
+  ctx.fillStyle = v("--ink") || "#1d2628"; ctx.font = `36px ${serif}`; ctx.fillText(res.name ? res.name + "님의 괘" : "나의 괘", W / 2, py + 140);
+  ctx.fillStyle = v("--seal") || "#b3322a"; ctx.font = `700 170px ${serif}`; ctx.fillText(res.id, W / 2, py + 320);
+  ctx.fillStyle = v("--ink") || "#1d2628"; ctx.font = `700 44px ${serif}`; ctx.fillText(g.keyword, W / 2, py + 410);
+  ctx.font = `36px ${serif}`;
+  let y = py + 480;
+  for(const l of wrap(ctx, String(g.core).split(/(?<=[.!?。])\s/)[0], pw - 120).slice(0, 3)){ ctx.fillText(l, W / 2, y); y += 54; }
+  ctx.fillStyle = v("--ink-soft") || "#55605f";
+  if(CFG["sourceNotice"] === true){ ctx.font = `26px ${sans}`; ctx.fillText(CARD_SOURCE, W / 2, py + ph - 92); }
+  ctx.font = `28px ${sans}`; ctx.fillText(CFG["cardFoot"], W / 2, py + ph - 50);
+  return c;
+}
+
+/* 시트(카드 미리보기·링크 상자) */
+let sheetFrom = null;
+function openSheet(title, nodes){
+  sheetFrom = document.activeElement;
+  $("sheetTitle").textContent = title;
+  $("sheetBody").replaceChildren(...nodes);
+  $("sheet").dataset.open = "1";
+  $("sheetClose").focus();
+}
+function closeSheet(){ $("sheet").dataset.open = ""; if(sheetFrom && sheetFrom.focus) sheetFrom.focus(); }
+
+/* 공유 링크 — 생일 없이 괘 번호와 해만 담는다(#g=163&y=2027). 주소는 new URL(String(location)) 으로 만든다.
+   https·http 면 공유 창(nav["share"]) → 안 되면 시트의 링크 상자(복사 단추: 클립보드 → 막히면 상자 글을 골라 둔다).
+   file:// 로 연 파일도 원본처럼 그 파일 주소에 #g=…를 붙인 링크를 만든다(file 은 공유 창을 건너뛴다).
+   주소를 만들 수 없는 곳(about:srcdoc 등)이면 결과 문구를 상자에 넣어 복사하게 한다 */
+function shareLink(code){
+  try {
+    const u = new URL(String(location));
+    if(!/^(https?|file):$/.test(u["protocol"])) return "";
+    u["hash"] = `g=${code}&y=${TARGET_YEAR}`;
+    return String(u);
+  } catch(e){ return ""; }
+}
+function readShared(){                                       // 받은 두루마리: #g=괘&y=2027 (괘 번호는 상1~8·중1~6·하1~3, 144괘)
+  try {
+    const p = new URLSearchParams(new URL(String(location))["hash"].replace(/^#/, ""));
+    const code = p.get("g") || "";
+    return p.get("y") === String(TARGET_YEAR) && /^[1-8][1-6][1-3]$/.test(code) ? code : "";
+  } catch(e){ return ""; }
+}
+async function copyText(text){
+  const nav = navigator, clip = nav["clipboard"];
+  try {
+    if(!clip || window["origin"] === "null") return false;   // file:// 등 불투명 출처는 클립보드가 막혀 있다
+    await clip["writeText"](text);
+    return true;
+  } catch(e){ return false; }
+}
+function copyBox(textField, msgText){                           // 상자 + 복사 단추 + 알림 줄
+  const box = el("div", "link-box"), copy = el("button", "btn", "복사"), msg = el("p", "muted");
+  copy.type = "button"; copy.setAttribute("id", "linkCopy"); msg.setAttribute("role", "status");
+  copy.addEventListener("click", async () => {
+    if(await copyText(textField.value)){ msg.textContent = msgText; return; }
+    textField.focus(); textField.select();
+    msg.textContent = "자동 복사가 막혀 있어요. 선택된 글을 직접 복사해 주세요.";
+  });
+  box.append(textField, copy);
+  return [box, msg];
+}
+async function sendLink(){
+  if(!current) return;
+  const link = shareLink(current.id), nav = navigator;
+  if(!link){
+    const t = el("textarea"); t.readOnly = true; t.value = current.shareText; t.setAttribute("aria-label", "결과 문구");
+    openSheet(CFG["shareLabel"], [el("p", "", `이 화면에서는 링크 주소를 만들 수 없어요. 결과 문구를 복사해 보내거나 괘 번호 ${josa(current.id, "을")} 알려 주세요.`),
+      ...copyBox(t, "결과 문구를 복사했어요.")]);
+    return;
+  }
+  if(/^https?:/.test(link) && typeof nav["share"] === "function"){
+    try { await nav["share"]({title: CFG["title"], text: `${current.id}괘 · ${current.gwae.keyword}`, url: link}); return; }
+    catch(e){ if(e && e["name"] === "AbortError") return; }
+  }
+  const inp = el("input"); inp.type = "text"; inp.readOnly = true; inp.value = link;
+  inp.setAttribute("id", "linkIn"); inp.setAttribute("aria-label", "공유 링크");
+  openSheet(CFG["shareLabel"], [el("p", "", "링크에는 생일 없이 괘 번호만 담겨요. 받은 사람은 이 두루마리 요약을 보고, 자기 생일로 다시 볼 수 있어요."),
+    ...copyBox(inp, "복사했어요.")]);
+}
+function openCard(){
+  if(!current) return;
+  const url = drawCard(current, keyartImage).toDataURL("image/png");
+  const img = el("img", "preview"); img.alt = "공유용 운세 카드 미리보기"; img.src = url;
+  const a = el("a", "btn", "이미지 저장"); a.href = url; a.download = `토정비결-${current.id}.png`; a.setAttribute("id", "cardSave");
+  openSheet("운세 카드", [img, a, el("p", "muted", "저장이 안 되면 카드 그림을 길게 눌러 저장해 주세요.")]);
+}
+function applyCfg(){                                         // CFG 문구를 문서 제목·첫 화면·윤달 칸·그림 고지에 넣는다
+  $("introEyebrow").textContent = CFG["eyebrow"]; $("introHan").textContent = CFG["han"]; $("introTitle").textContent = CFG["title"];
+  $("introLine").textContent = CFG["introLine"]; $("introFace").dataset.face = CFG["introFace"];
+  $("leapLabel").textContent = CFG["leapLabel"];
+  $("sourceNotice").hidden = CFG["sourceNotice"] !== true;
+  $("aiNotice").textContent = CFG["aiNotice"]; $("aiNotice").hidden = !CFG["aiNotice"];
+  $("verseBox").hidden = CFG["verseAll"] !== true;
+  document.title = CFG["title"];
+  if(CFG["nameHolder"]) field("name").placeholder = CFG["nameHolder"];
+  $("shareBtn").textContent = CFG["shareLabel"];
+  $("scrollCard").toggleAttribute("data-big", CFG["scrollBig"] === true);
+  if(IMAGES.a3Green && CFG["scrollHead"] !== false){ $("scrollHead").dataset.art = "1"; document.documentElement.style.setProperty("--tj-head", `url("${IMAGES.a3Green}")`); }
+}
+const SHARED = readShared();                                 // 받은 두루마리 괘 번호("" = 없음). 대화형도 이 값을 본다
+function showShared(){                                      // 풀이 자료(파일 끝)를 다 읽은 뒤에 부른다
+  const g = SHARED ? gwaeData(SHARED) : null, box = $("sharedBox");
+  if(!g) return;
+  box.replaceChildren(el("h2", "", CFG["sharedTitle"]), el("div", "code-mini", SHARED + "괘"), el("p", "", g.keyword), el("p", "muted", CFG["sharedNote"]));
+  box.hidden = false;
+  $("startBtn").textContent = CFG["sharedGo"];
+}
+
+applyCfg();
+fillSelect(field("year"), YEAR_FROM, YEAR_TO, "년", true, CFG["yearHolder"]);
+fillSelect(field("month"), 1, 12, "월");
+fillSelect(field("day"), 1, 31, "일");
+const rootStyle = document.documentElement.style;
+if(IMAGES.keyart) rootStyle.setProperty("--keyart", `url("${IMAGES.keyart}")`);
+if(IMAGES.keyartWide){ rootStyle.setProperty("--keyart-wide", `url("${IMAGES.keyartWide}")`); document.body.classList.add("wide-key"); }
+if(IMAGES.sceneWide){ rootStyle.setProperty("--scene-wide", `url("${IMAGES.sceneWide}")`); document.body.classList.add("wide-scene"); }
+// 좁은 화면 둘째 화면부터의 배경: 풍경 그림(scene)이 없으면 원본처럼 같은 키아트를 고정 배경으로 깔고 어두운 덮개를 씌운다
+const sceneArt = IMAGES.scene || IMAGES.keyart;
+if(sceneArt){ rootStyle.setProperty("--scene", `url("${sceneArt}")`); document.body.classList.add("has-scene"); }
+const keyartImage = new Image();
+if(IMAGES.keyart){ keyartImage.src = IMAGES.keyart; $("keyartLayerImg").src = IMAGES.keyart; }
+for(const f of document.querySelectorAll(".face[data-face]")) setFace(f);
+for(const n of ["cal", "year", "month"]) for(const e of intro.querySelectorAll(`[name="${n}"]`)) e.addEventListener("change", updateLeapBox);
+updateLeapBox();
+$("startBtn").addEventListener("click", start);
+intro.addEventListener("keydown", ev => {
+  if(ev.key === "Enter" && ev.target.matches("input, select")){ ev.preventDefault(); start(); }
+});
+$("restartBtn").addEventListener("click", reset);
+$("saveBtn").addEventListener("click", openCard);
+$("shareBtn").addEventListener("click", sendLink);
+$("familyBtn").addEventListener("click", () => FLOW["toFamily"]());
+$("sheetClose").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", ev => { if(ev.target === $("sheet")) closeSheet(); });
+document.addEventListener("keydown", ev => { if(ev.key === "Escape" && $("sheet").dataset.open === "1") closeSheet(); });
+document.addEventListener("DOMContentLoaded", showShared);
+
+/* ★ 검증 계약 — 지우거나 이름을 바꾸지 않는다 */
+window.__fortuneTest = {
+  kind: "입력",
+  get screen(){ return screen; },
+  get resultId(){ return current ? current.id : null; },
+  get error(){ return lastError; },
+  cases: SELF_CASES,
+  reset: () => reset(),
+  josa: () => josaSelfTest(),                       // 빈 배열이어야 한다
+  age: () => ageSelfTest(),                         // 만 나이 사례 — 빈 배열이어야 한다
+};
+</script>
+<!-- 대화형(생시·확인·윷·대화형 결과. 시작 대화·최판서 장면·괘사·달마다 한 장은 CFG 스위치를 켰을 때만). 합칠 때 assets/토정-대화.js 내용이 들어간다. 폼형이면 이 script 줄을 지운다 -->
+<script id="chatInit">"@@assets/토정-대화.js@@";</script>
+<!-- 풀이 자료 — 144괘. 원문 한자·독음과 자체 작성 풀이. 고치지 않고, 이 밖의 풀이 문장을 지어 넣지 않는다 -->
+<!-- 풀이 자료는 이 데이터 블록 한 곳에만 둔다(합치기·검사가 이 블록을 원문과 대조한다). type 을 바꾸지 않는다 -->
+<script id="tojeong-data" type="application/x-tojeong-data">
+{"gwae":"@@references/tojeong/괘@@","intro":"@@user-json:intro@@"}
+</script>
+</body>
+</html>
