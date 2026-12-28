@@ -303,7 +303,7 @@
     --px-ff:"Galmuri9",var(--font);--px-ff-b:"Galmuri11",var(--font);--px-ff-t:"Galmuri14",var(--font);}
   html.px-on body{font-size:var(--px-fs);font-family:var(--px-ff);line-height:1.3;}
   /* 대화창 — 승인본 실측(.host): 안쪽 여백 위 3·오른쪽 6·아래 4·왼쪽 3칸, 얼굴 칸 40칸 · 사이 5칸, 대사 10칸 글자 · 줄 높이 13칸 · 최소 32칸(얼굴 높이), 한 쪽 3줄.
-     390 에서 대사 세 줄 대화창은 104px(고지 줄 빼고). 고지는 대사 아래 5칸 글자(Galmuri9 1배) 두 줄(시험 15회차: 얼굴 칸이 작고 대사 네 줄·고지 세 줄로 205px — 흐름 시험 「대화창 높이」) */
+     390 에서 대사 세 줄 대화창은 104px. 대화창에는 고지 줄을 두지 않는다 — 고지는 결론 패널 맨 아래(PX_NOTE, 승인본)(시험 15회차: 205px · 16회차: 고지 줄로 135px, 360 폭에서 세 줄 — 흐름 시험 「대화창 모양」) */
   html.px-on .talk{width:min(100%,var(--talk-w))!important;max-width:100%;margin:calc(var(--u) * 20) auto 0;padding:calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 3);
     grid-template-columns:calc(var(--u) * 40) minmax(0,1fr);gap:var(--u) calc(var(--u) * 5);align-items:center;font-size:var(--px-fs);font-family:var(--px-ff);}
   html.px-on .talk-name{position:absolute;left:calc(var(--u) * 4);bottom:calc(100% - var(--u));margin:0;padding:var(--u) calc(var(--u) * 4) calc(var(--u) * 2);
@@ -412,6 +412,18 @@
     text-shadow:0 var(--u) var(--px-ink),var(--u) var(--u) var(--px-plum);}
   html.px-on .px-end-text p{margin:0;} html.px-on .px-end-text p + p{margin-top:calc(var(--u) * 2);}
   html.px-on .px-end-text .px-end-answer{color:var(--px-pink);}
+  /* 분야 카드(pxKinds) — 승인본 .topic: 폭 80칸 카드 2열, 위 아이콘 26칸 · 사이 4칸 · 이름 Galmuri11 12칸, 고르면 왼쪽 위 ▶ */
+  html.px-on .px-kinds{display:flex;flex-flow:row wrap;justify-content:center;gap:calc(var(--u) * 4);}
+  html.px-on .px-kinds .px-kind{flex:none;width:calc(var(--u) * 86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u) * 3);
+    padding:calc(var(--u) * 7) var(--u) calc(var(--u) * 5);text-align:center;white-space:nowrap;
+    background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);}
+  html.px-on .px-kinds .px-kind:hover,html.px-on .px-kinds .px-kind:focus-visible{background:#2b1a78;color:var(--px-gold);border-color:#f7a8c8;}
+  html.px-on .px-kinds .px-kind::before{content:"";left:calc(var(--u) * 3);top:calc(var(--u) * 2);}   /* 승인본: 커서는 고른 카드에만 */
+  html.px-on .px-kinds .px-kind:hover::before,html.px-on .px-kinds .px-kind:focus-visible::before{content:"▶";content:"▶" / "";color:var(--px-gold);}
+  html.px-on .px-kinds .px-kind-icon{width:calc(var(--u) * 26) !important;height:calc(var(--u) * 26) !important;object-fit:contain;image-rendering:pixelated;}
+  html.px-on .px-kinds .px-kind b{font-weight:400;font-family:var(--px-ff-b);font-size:var(--px-fs-b);line-height:1.15;}
+  html.px-on .px-kinds .px-kind-n{font-family:var(--px-ff-b);font-size:var(--px-fs-b);line-height:1.2;opacity:.9;}
+  html.px-on .px-end-note{margin:calc(var(--u) * 4) 0 0;padding-top:calc(var(--u) * 3);border-top:var(--u) dotted var(--px-gold);font-family:var(--px-ff-b);font-size:var(--px-fs-s);line-height:1.5;color:var(--px-cream);}   /* 고지 — 결론 패널 맨 아래(승인본 결과 화면 아래 고지) */
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
   .px-vn-top{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u) * 3);}
   .px-vn-top .px-btn{width:auto;}
@@ -1160,9 +1172,32 @@ function showConclusion(el, r){
   el.replaceChildren(...r.reading.conclusion.sentences.map(line => Object.assign(document.createElement("p"), {textContent: line})));
   return el;
 }
+/* 분야 고르기 — 승인본: 아이콘 카드 2열(카드마다 위 아이콘 26칸 · 아래 이름 12칸), 홀수면 마지막 카드는 가운데. 방향키 ←→↑↓ 로 고른다.
+     pxKinds(sc.body, TOPICS, {icon: t => IMAGES[t.key], go: t => nav.go(질문, t)}) → 메뉴(div.px-menu.px-kinds). count: true 면 이름 아래 장수 줄(「7장」)을 더한다.
+     단추 접근성 이름은 「재회 타로 · 7장」 꼴이라 FLOWS 에 예전 단추 이름을 적어도 누를 수 있다.
+   세로 목록 단추(「재회 타로 · 7장」)로 짓지 않는다(시험 16회차 — 흐름 시험 「분야 카드」) */
+function pxKinds(box, topics, o = {}){
+  const menu = Object.assign(document.createElement("div"), {className: "px-menu px-kinds"});
+  for(const t of topics){
+    const b = Object.assign(document.createElement("button"), {type: "button", className: "px-btn px-kind"});
+    b.dataset.topic = t.key;
+    b.setAttribute("aria-label", t.name + (t.positions ? " · " + t.positions.length + "장" : ""));
+    const src = o.icon ? o.icon(t) : (typeof IMAGES !== "undefined" && IMAGES[t.key]) || "";
+    if(src) b.append(Object.assign(document.createElement("img"), {src, alt: "", className: "px px-kind-icon"}));
+    b.append(Object.assign(document.createElement("b"), {textContent: t.name}));
+    if(o.count === true && t.positions) b.append(Object.assign(document.createElement("span"), {className: "px-kind-n", textContent: t.positions.length + "장"}));
+    b.addEventListener("click", () => { if(o.go) o.go(t); });
+    menu.append(b);
+  }
+  if(box) box.append(menu);
+  return menu;
+}
 /* 결론 패널 — 승인본 결론 화면: 도트 패널 하나에 머리(토끼 얼굴 + 금색 「결론」)와 결론 2~3문장. 첫 문장(토끼의 답)은 분홍(.px-end-answer).
    sc.body.append(pxConclusion(r, {face}), 단추 줄) — face 는 대화창 얼굴(pxFace 결과 src, 없으면 IMAGES.face). 글은 showConclusion 칸 그대로라 결론 검사도 그대로 통과한다.
    .px-box 에 showConclusion 만 넣으면 얼굴·분홍 강조가 빠진다(시험 12회차 — 흐름 시험 「결론 패널」) */
+/* 고지 자리 — 승인본은 대화창에 고지 줄이 없고, 리딩을 마친 결과 화면 맨 아래에만 고지가 있다. 도트 앱에서 pxScreen({note})·makeTalk(상자, {note}) 의 note 는
+   대화창에 넣지 않고 여기 모아 두었다가 결론 패널(pxConclusion) 맨 아래 작은 줄(.px-end-note)로 둔다(시험 16회차: 대화창 고지 줄이 360 폭에서 세 줄 — 흐름 시험 「대화창 모양」) */
+const PX_NOTE = {text: ""};
 function pxConclusion(r, o = {}){
   const panel = Object.assign(document.createElement("section"), {className: "px-end"});
   const head = Object.assign(document.createElement("div"), {className: "px-end-head"});
@@ -1172,6 +1207,8 @@ function pxConclusion(r, o = {}){
   const text = showConclusion(Object.assign(document.createElement("div"), {className: "px-end-text"}), r);
   if(text.firstElementChild) text.firstElementChild.classList.add("px-end-answer");
   panel.append(head, text);
+  const note = o.note || PX_NOTE.text;
+  if(note) panel.append(Object.assign(document.createElement("p"), {className: "px-end-note", textContent: note}));
   return panel;
 }
 /* 한 장씩 뒤집기 — 카드를 눌러 하나씩 열고, 열 때마다 그 카드 한 줄(flipLine)을 말한다. 모두 열기도 카드마다 한 줄씩 말한다.
@@ -1618,14 +1655,16 @@ async function pxReveal(img, o = {}){
 }
 // .px-menu 안 .px-btn — 위·아래 화살표로 커서(▶)를 옮긴다. Enter·Space 는 단추 기본 동작
 document.addEventListener("keydown", ev => {
-  if(ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+  if(!/^Arrow(Down|Up|Left|Right)$/.test(ev.key)) return;
   const menu = ev.target.closest && ev.target.closest(".px-menu");
   if(!menu) return;
   const btns = [...menu.querySelectorAll(".px-btn")].filter(b => b.offsetParent && !b.disabled);
   const i = btns.indexOf(ev.target);
   if(i < 0) return;
+  const grid = menu.classList.contains("px-kinds"), step = grid && /Up|Down/.test(ev.key) ? 2 : 1;   // 분야 카드 2열: ←→ 한 칸, ↑↓ 한 줄
+  if(!grid && /Left|Right/.test(ev.key)) return;
   ev.preventDefault();
-  btns[(i + (ev.key === "ArrowDown" ? 1 : btns.length - 1)) % btns.length].focus();
+  btns[(i + (/Down|Right/.test(ev.key) ? step : btns.length * 2 - step)) % btns.length].focus();
 });
 
 /* ===================== 화면 틀 — 승인본 단계 화면·리딩 장면을 같은 틀로 짓는다 (PIXEL.on 일 때) =====================
@@ -1832,7 +1871,8 @@ function makeTalk(box, opt = {}){
   const face = Object.assign(document.createElement("img"), {className: "talk-face px", alt: ""});   // 도트 얼굴 — 화면 배율 그대로(작게 줄이지 않는다)
   const text = Object.assign(document.createElement("p"), {className: "talk-text"});
   const more = Object.assign(document.createElement("span"), {className: "talk-more", textContent: "▼", ariaHidden: "true"});
-  const note = opt.note ? Object.assign(document.createElement("p"), {className: "talk-note", textContent: opt.note}) : null;
+  if(opt.note) PX_NOTE.text = opt.note;                     // 도트 앱은 고지를 결론 패널 맨 아래로(PX_NOTE) — 대화창에는 고지 줄이 없다(승인본)
+  const note = opt.note && !PIXEL.on ? Object.assign(document.createElement("p"), {className: "talk-note", textContent: opt.note}) : null;
   box.replaceChildren(...[face, name, text, note, more].filter(Boolean));
   let queue = [], page = "", shown = 0, timer = 0, done = null;
   const api = {busy: false};
