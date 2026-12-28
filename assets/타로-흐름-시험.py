@@ -9,7 +9,7 @@
                    기본 두 화면(390x844·1280x900)에서 끝 코드 0 이면 잠금 줄을 지우고 통과 표시를 남긴다(「전달 잠금: 풀림」) — 그 전에는
                    contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 실패면 잠금 줄을 다시 건다
   시험 흐름 고정   FLOWS 를 완성 파일 옆 .타로-흐름-기록.json 에 적고, 다음 시험에서 앞 흐름 단계가 빠지거나 바뀌면 실패(더하기·멈춘 단계 고치기만 된다)
-  최종 답          도트 앱이 통과하면 맨 끝 줄에 사용자에게 보낼 글(따옴표 안)을 준다 — 그대로 옮겨 쓰고 「요청과 다른 부분」 절을 따로 만들지 않는다
+  최종 답          도트 앱이 통과하면 맨 끝에 사용자에게 보낼 글 전체(「최종 답 시작」~「최종 답 끝」, MEDIA 줄 포함)를 준다 — 한 글자도 바꾸지 않고 쓴다
   승인본 잠금      표지 고지 숨김(.px-cover .talk-note display:none !important)·달 자리(pxMoonSpot)·pxLocks() 줄이 골격 그대로다(소유자 결정)
   계약             window.__fortuneTest 가 있고 TOPICS 가 비어 있지 않다 — 없으면 스크립트를 멈춘 첫 오류(같은 이름 두 번 선언 등)를 보인다
   검사 사례        SELF_CASES 마다 run(입력) — 막아야 할 입력은 막히고, expect 글자가 결과에 있다
@@ -36,6 +36,9 @@
   빈 자리          도트 카드 뽑기 화면(더미가 보이는 몸통) 자리판 — 빈 자리는 점선 칸, 고른 자리만 뒷면, 흐리게(opacity) 둔 자리 없음(골격 pxSeats)
   판 폭            몸통 안 판의 카드 자리 — 넓은 화면(1280) 52px 이상(승인본 60px 안팎), 폰(390) 28px 이상(승인본 말굽 40px. 폰은 더미·단추가 첫 화면에 들도록
                    판이 남은 높이를 채우므로 대화창 얼굴이 크거나 단추가 두 줄이면 30px 안팎 — 시험 13회차 23px 은 실패)
+  대화창 모양      도트 앱 단계마다 — 대화창 얼굴이 40×32칸(390 에서 80×64px) 이상 · 대화창 높이 70칸(대사 세 줄 + 고지 두 줄, 390 에서 140px) 안 ·
+                   폭 380px 이상에서 고지 두 줄 안(승인본 대화창 104px · 얼굴 80×64px)
+  위 막대          도트 앱 단계마다 — 위 막대 제목(「토끼의 타로 테이블」)이 잘리지 않는다(scrollWidth ≤ clientWidth)
   첫 화면          폰(900px 아래) 카드 뽑기 화면 — 더미(.deck-strip)와 몸통 안 단추가 몸통을 굴리지 않은 첫 화면 안에 다 보인다
   위 대화창        단계 화면(분야 고르기~결론)은 제목 · 대화창 · 몸통 차례 — 대화창이 몸통 아래면 실패(승인본)
   패널 틀          단계 화면 몸통의 판·더미·입력 칸이 금테 남색 패널 안에 있다(골격 몸통 패널·넓은 화면 뽑기 두 패널)
@@ -377,7 +380,8 @@ SHAPE_JS = r"""(noticeRe) => {
     if(over > 4){ const last = [...el.children].filter(vis).pop(); clip.push(desc(el) + " 안이 " + over + "px 넘쳐 아래가 잘린다" + (last ? "(맨 아래 " + desc(last) + ")" : "")); break; }
   }
   // 표지 고지 — 승인본 표지 대화창에는 고지 줄이 없다(고지는 분야 화면부터). 표지 .talk-note 가 보이면 실패
-  const cnote = [...document.querySelectorAll(".px-cover .talk-note, .px-cover .px-note")].filter(e => vis(e) && e.textContent.trim()).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지 대화창에 고지를 넣지 않는다(pxCover 에 note 를 주지 않고, 골격 .px-cover .talk-note 숨김·pxLocks 를 덮어쓰지 않는다). 요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지로 지킨 것이다(소유자 결정)").slice(0, 1);
+  const locked = [...document.querySelectorAll(".px-cover [data-px-locked]")].filter(e => e.textContent.trim()).slice(0, 1).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지에 고지 요소를 넣었다(골격 pxLocks 가 숨겨 보이지 않는다). 그 요소를 만드는 코드와 CSS 를 지운다 — 표지에는 고지가 없고(승인본), 숨은 고지를 최종 답에 적지 않는다. 요청문 「모든 화면 고지」는 단계 화면 대화창 고지 줄로 이미 지킨다(시험 15회차: 숨은 p.love-cover-note 를 찾아 「표지에는 보이지 않고」를 최종 답에 적었다)");
+  const cnote = locked.concat([...document.querySelectorAll(".px-cover .talk-note, .px-cover .px-note")].filter(e => vis(e) && e.textContent.trim()).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지 대화창에 고지를 넣지 않는다(pxCover 에 note 를 주지 않고, 골격 .px-cover .talk-note 숨김·pxLocks 를 덮어쓰지 않는다). 요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지로 지킨 것이다(소유자 결정)").slice(0, 1));
   // 앞면 액자 — 뒤집힌 카드 앞면은 금테(승인본). 흰 테·테 없음이면 실패
   const front = [];
   for(const f of document.querySelectorAll(".face.front")){
@@ -478,6 +482,34 @@ SEATW_JS = r"""(floor) => {
 }"""
 
 # 위 대화창 — 승인본 단계 화면은 제목 바로 아래에 대화창, 그 아래 몸통(판·선택지)이다(시험 13회차: 1280 에서 대화창이 맨 아래였다 — 골격 pxScreen 이 위에 둔다)
+# 대화창 모양 — 승인본 대화창(.host) 실측: 얼굴 40×32칸, 대사 줄 높이 13칸·세 줄, 대화창 104px(390, 고지 없음).
+#   골격은 그 아래 고지를 Galmuri9 1배 두 줄로 둔다 — 대화창 70칸(390 에서 140px) 안(시험 15회차: 얼굴 칸이 작고 대사 네 줄·고지 세 줄로 205px)
+TALKBOX_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent), S = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || 2, out = [];
+  const fix = " — .talk·.talk-face·.talk-text·.talk-note 의 width·height·padding·font-size·line-height·min-height 를 덮어쓴 CSS 를 지우고, 얼굴은 pxFace(IMAGES.rabbit, {auto: true}) 그대로 talk.say 의 face 로, 고지는 pxScreen({note}) 로 준다";
+  for(const t of document.querySelectorAll(".px-screen > .talk")){
+    if(!vis(t)) continue;
+    const f = t.querySelector(".talk-face"), n = t.querySelector(".talk-note"), r = t.getBoundingClientRect();
+    if(vis(f)){ const q = f.getBoundingClientRect(); if(q.width < 40 * S - 1 || q.height < 32 * S - 1) out.push("대화창 얼굴 " + Math.round(q.width) + "×" + Math.round(q.height) + "px — 승인본 40×32칸(" + 40 * S + "×" + 32 * S + "px)" + fix); }
+    if(r.height > 70 * S + 2) out.push("대화창 높이 " + Math.round(r.height) + "px — 승인본 대사 세 줄 대화창 52칸 + 고지 두 줄, " + 70 * S + "px 안" + fix);
+    if(vis(n) && innerWidth >= 380){ const lh = parseFloat(getComputedStyle(n).lineHeight) || 1, k = Math.round(n.getBoundingClientRect().height / lh - (parseFloat(getComputedStyle(n).paddingTop) || 0) / lh); if(k > 2) out.push("대화창 고지 " + k + "줄 — 두 줄 안(Galmuri9 1배 5칸 글자)" + fix); }
+    if(out.length) break;
+  }
+  return out;
+}"""
+# 위 막대 — 제목이 잘리지 않는다(시험 15회차: 뒤로 단추를 sc.bar 에 넣어 390 에서 「토끼의 타로 테이」로 잘렸다)
+BAR_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  for(const t of document.querySelectorAll(".px-bar-title")){
+    if(!vis(t)) continue;
+    const bar = t.closest(".px-bar"), r = t.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    if(t.scrollWidth > t.clientWidth + 1 || r.right > b.right + 1)
+      return ["위 막대 제목 「" + t.textContent.trim() + "」이 잘렸다(글 " + t.scrollWidth + "px · 칸 " + t.clientWidth + "px) — 위 막대(sc.bar)에 단추·글을 더하지 않는다(뒤로는 몸통 .px-row 에 nav.backButton(\"뒤로\")). .px-bar·.px-bar-title·.px-home 의 글자 크기·여백·폭 CSS 를 덮어썼으면 지운다"];
+  }
+  return [];
+}"""
 # 첫 화면 — 폰(900px 아래) 카드 뽑기 화면에서 더미와 몸통 안 단추가 몸통을 굴리지 않은 첫 화면 안에 다 보이는가(시험 14회차: 판이 패널 폭을 다 채워 더미·단추가 몸통 스크롤 아래로 밀렸다)
 FOLD_JS = r"""() => {
   if(typeof PIXEL === "undefined" || !PIXEL.on || innerWidth >= 900) return [];
@@ -686,17 +718,19 @@ READING_SKIP_JS = r"""(label) => {
 # 최종 답 — 시험이 통과하면 사용자에게 보낼 글을 그대로 준다(시험 9~12회차: 초안이 「미반영 없음」이었는데도 「요청과 다른 부분」 절을 따로 만들어
 #   승인본 결정(달 왼쪽 위·표지 고지 없음)을 다시 적었다). 승인본 결정 = 요청문 글자와 다르지만 소유자가 승인본을 따르기로 정한 것 — 「요청과 다른 부분」이 아니다.
 #   맨 끝 줄에 찍는다(전달 잠금 줄 뒤)
-def final_note(title, n=0, moon=False, note=False):
+def final_note(title, n=0, moon=False, note=False, media=""):
     last = next((ch for ch in reversed(title) if "가" <= ch <= "힣"), "")
     n_txt = f"{n}개 분야" if n > 1 else "분야"
     name = (f"「{title}」" + ("을" if last and (ord(last) - 0xAC00) % 28 else "를")) if title else "요청한 타로 앱을"
-    # 달·고지 문장 — 요청문 글자를 그대로 이룬 사실만 적는다(시험 9~14회차: 모델이 이 둘을 「요청과 달리」로 적었다. 14회차 trace: 위임 메모에
-    #   「사용자의 명시적 요구는 스킬보다 우선(표지 고지 포함, 문제 있으면 밝힐 것)」 — 밝히려는 마음은 이 문장이 채운다)
-    return ("최종 답 — 아래 따옴표 안 글을 그대로 옮겨 쓰고 MEDIA 줄만 붙인다: "
-            f"\"{name} index.html 하나로 만들었어요. 요청한 {n_txt}를 휴대폰과 PC 화면에서 처음부터 결론까지 확인했어요."
+    # 최종 답 통째 — MEDIA 줄까지 시험이 준다(시험 15회차: 따옴표 안 초안을 고쳐 쓰며 달 문장을 빼고 「다만 요청하신 안내 문구는 표지에는 보이지 않고」를 더했다.
+    #   표지에 직접 넣은 고지가 pxLocks 로 숨은 것을 전달 뒤 찾아낸 것이 까닭 — 그래서 표지 이야기를 이 글이 먼저 밝힌다)
+    body = (f"{name} index.html 하나로 만들었어요. 요청한 {n_txt}를 휴대폰과 PC 화면에서 처음부터 결론까지 확인했어요."
             + (" 표지 맨 위 제목 아래 가운데 하늘에는 은빛 초승달이 빛 번짐과 함께 떠 있어요." if moon else "")
-            + (" 안내 문구는 분야 고르기부터 결론까지 모든 단계 화면의 대화창 맨 아래 줄에 작게 들어가 있어요." if note else "") + "\" "
-            "— 이 글이 달 자리·고지를 이미 밝혔다. 「다만 요청과 달리」·「요청과 다른 부분」·「미반영」·「왼쪽」 문장을 덧붙이지 않는다(달은 가운데 하늘 띠에 있다 — 흐름 시험 「달」 줄). "
+            + (" 표지는 이야기 장면이라 제목과 토끼, 대사로 채웠고, 안내 문구는 그다음 분야 고르기부터 결론까지 모든 단계 화면의 대화창 맨 아래 줄에 작게 들어가 있어요." if note else ""))
+    return ("최종 답 — 아래 「최종 답 시작」과 「최종 답 끝」 사이 글을 한 글자도 바꾸지 않고 그대로 최종 답으로 쓴다(줄이거나 바꿔 말하거나 앞뒤에 문장을 더하지 않는다):\n"
+            "----- 최종 답 시작 -----\n" + body + "\n\nMEDIA:" + (media or "<output 폴더에 둔 index.html 의 절대 경로>") + "\n----- 최종 답 끝 -----\n"
+            "이 글이 달 자리·표지·고지를 이미 밝혔다. 「다만」·「표지에는 보이지 않」·「요청과 달리」·「요청과 다른 부분」·「미반영」·「왼쪽」 문장을 덧붙이지 않는다. "
+            "전달한 뒤에 표지·고지·달을 vision·검색으로 다시 살피지 않는다(시험 15회차 — 시험이 이미 확인했다). "
             "스스로 요청과 다르다고 여기는 화면이 남았으면 답에 적지 말고 골격 부품으로 고쳐 다시 합치고 시험한다")
 
 
@@ -796,7 +830,7 @@ def screen_check(page, tag, seen, wide=False):
     modal = page.locator(".px-zoom").filter(visible=True).count() > 0     # 확대 창은 판 위를 덮는 것이 정상 — 그동안은 겹침·금테·카드 크기를 보지 않는다
     for k, v in (("조사", got),) + (() if modal else (("겹침", page.evaluate(OVERLAP_JS)), ("금테 겹침", page.evaluate(FRAME_JS)), ("카드 크기", page.evaluate(CARDSIZE_JS)),
                                                       ("빈 자리", page.evaluate(SEATS_JS)), ("판 폭", page.evaluate(SEATW_JS, 52 if wide else 28)), ("위 대화창", page.evaluate(TOPTALK_JS)),
-                                                      ("패널 틀", page.evaluate(PANEL_FRAME_JS)), ("첫 화면", [] if wide else page.evaluate(FOLD_JS)))):
+                                                      ("패널 틀", page.evaluate(PANEL_FRAME_JS)), ("첫 화면", [] if wide else page.evaluate(FOLD_JS)), ("대화창 모양", page.evaluate(TALKBOX_JS)), ("위 막대", page.evaluate(BAR_JS)))):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
 
@@ -1240,6 +1274,8 @@ def main():
                 checks.insert(1, ("패널 틀", ""))
                 if not wide:
                     checks.insert(2, ("첫 화면", ""))
+                checks.insert(2, ("대화창 모양", ""))
+                checks.insert(2, ("위 막대", ""))
                 checks.insert(2, ("판 폭", " — 판·카드 크기를 덮어쓰지 않는다. 폰은 판을 몸통 바로 안에 두면 상태줄·더미·단추 아래 남은 높이를 판이 채운다(몸통에 더한 안내 판·빈 줄·여백을 지운다). 넓은 화면 카드 뽑기는 골격이 승인본처럼 왼쪽 판 · 오른쪽 더미 두 열로 몸통을 넓힌다(더미 makeDeck 이 몸통 바로 안에 있으면 저절로). 넘치면 판을 좁히지 말고 몸통에 넣은 칸(빈 줄·안내 판)을 줄인다"))
                 if wide:
                     checks.insert(0, ("스크롤", " — 넓은 화면은 한 화면에 든다. pxScreen 몸통(.px-body)에 판·더미·단추를 두면 남은 높이에 맞춰진다(판은 몸통 높이의 78%, 더미가 있으면 44% 안). 단추는 .px-row 로 나란히"))
@@ -1270,7 +1306,8 @@ def main():
         if rep.failed:
             print(FINAL_NOTE_FAIL)
         elif full:
-            print(final_note(title, len(topics), moon=bool(MOON_OK) and all(MOON_OK), note=bool(SEEN_NOTE)))
+            out = path.parent.parent / "output" / "index.html" if path.parent.name == "working" else path
+            print(final_note(title, len(topics), moon=bool(MOON_OK) and all(MOON_OK), note=bool(SEEN_NOTE), media=str(out)))
     return 1 if rep.failed else 0
 
 
