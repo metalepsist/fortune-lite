@@ -61,6 +61,26 @@ def lock_problems(text):
     return [why for line, why in LOCKS if line not in text]
 
 
+DECL_RE = re.compile(r"^(let|const|class|var|function\*?|async\s+function\*?)\s+([A-Za-z_$][\w$]*)", re.M)
+SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.S | re.I)
+UNFORGEABLE = {"top", "window", "document", "location"}
+
+
+def decl_clashes(text):
+    """맨 바깥(줄 맨 앞) 선언 이름이 겹치는가 — let·const·class 와 같은 이름을 또 선언하면 「Identifier '…' has already been declared」로 스크립트 전체가 멈춰
+    검증 계약(window.__fortuneTest)도 생기지 않는다(시험 13회차: 골격 let screen 과 모델 function screen). 돌려주는 것: 설명 목록."""
+    kinds = {}
+    for body in SCRIPT_RE.findall(text):
+        for kind, name in DECL_RE.findall(body):
+            kinds.setdefault(name, []).append(kind.split()[-1].rstrip("*"))
+    out = []
+    for name, ks in kinds.items():
+        lexical = [k for k in ks if k in ("let", "const", "class")]
+        if (len(ks) > 1 and lexical) or (lexical and name in UNFORGEABLE):
+            out.append(f"{name}({' · '.join(ks)})")
+    return out
+
+
 def add_gate(text):
     """전달 잠금 줄을 <body> 바로 뒤에 (다시) 넣고, 시험 통과 표시를 지운다 — 다시 합친 파일은 다시 시험해야 건넬 수 있다."""
     text = PASS_RE.sub("", GATE_RE.sub("", text))
@@ -129,6 +149,10 @@ def main(argv=None):
             notes.append(f"글꼴: {' · '.join(FONT_SET.get(font, [font]))} ({size // 1024}KB, OFL-1.1) — :root --font 에 \"{font}\" 를 앞에 둔다. 도트 화면 대화는 Galmuri9, 제목은 Galmuri14 를 골격이 쓴다")
     if josa_block(text) != josa_block((ROOT / "assets" / "josa.js").read_text("utf-8")):
         notes.append("주의: 조사 블록이 assets/josa.js 와 다르다 — 조사 블록은 고치지 않고 낱말은 JOSA_EXTRA 에 더한다")
+    clash = decl_clashes(text)
+    if clash:
+        bad.append("같은 이름을 두 번 선언했다: " + ", ".join(clash[:5]) + " — 브라우저가 「Identifier '…' has already been declared」로 스크립트 전체를 멈춘다(시험 13회차: function screen). "
+                   "골격 전역 이름은 그대로 두고 내 함수·변수 이름을 바꾼다")
     for why in lock_problems(text):
         bad.append("승인본 잠금을 고쳤다: " + why + " — 골격의 그 줄로 되돌린다(소유자 결정, 요청문보다 앞선다. 최종 답에 미반영으로도 적지 않는다)")
     text = add_gate(text)

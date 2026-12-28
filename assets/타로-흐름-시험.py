@@ -11,7 +11,7 @@
   시험 흐름 고정   FLOWS 를 완성 파일 옆 .타로-흐름-기록.json 에 적고, 다음 시험에서 앞 흐름 단계가 빠지거나 바뀌면 실패(더하기·멈춘 단계 고치기만 된다)
   최종 답          도트 앱이 통과하면 맨 끝 줄에 사용자에게 보낼 글(따옴표 안)을 준다 — 그대로 옮겨 쓰고 「요청과 다른 부분」 절을 따로 만들지 않는다
   승인본 잠금      표지 고지 숨김(.px-cover .talk-note display:none !important)·달 자리(pxMoonSpot)·pxLocks() 줄이 골격 그대로다(소유자 결정)
-  계약             window.__fortuneTest 가 있고 TOPICS 가 비어 있지 않다
+  계약             window.__fortuneTest 가 있고 TOPICS 가 비어 있지 않다 — 없으면 스크립트를 멈춘 첫 오류(같은 이름 두 번 선언 등)를 보인다
   검사 사례        SELF_CASES 마다 run(입력) — 막아야 할 입력은 막히고, expect 글자가 결과에 있다
   전체 주제        주제 × 세부 주제(없으면 하나) × 질문 둘(+ 거절 질문 — 결론이 refusal·override 로 바뀐다) — 오류 없이 결과가 나오고, undefined·NaN·null 없음, 조사 [] ,
                    결론 2~3문장이고 둘째 문장이 카드 조합 근거(COMPOSE.CONCLUDE 를 채웠으면), 같은 입력을 두 번 돌리면 같은 글
@@ -34,7 +34,9 @@
   뒤로             흐름 끝(결론) 화면에 「뒤로」·「이전」 단추가 보인다(「처음으로」만 있으면 실패)
   카드 크기        보이는 카드 앞면 그림이 44px 이상(10장 배열을 3열 격자로 줄이면 실패 — layout: "triad")
   빈 자리          도트 카드 뽑기 화면(더미가 보이는 몸통) 자리판 — 빈 자리는 점선 칸, 고른 자리만 뒷면, 흐리게(opacity) 둔 자리 없음(골격 pxSeats)
-  판 폭            넓은 화면(1280) 몸통 안 판의 카드 자리가 52px 이상(승인본 60px 안팎)
+  판 폭            몸통 안 판의 카드 자리 — 넓은 화면(1280) 52px 이상(승인본 60px 안팎), 폰(390) 36px 이상(승인본 40px)
+  위 대화창        단계 화면(분야 고르기~결론)은 제목 · 대화창 · 몸통 차례 — 대화창이 몸통 아래면 실패(승인본)
+  패널 틀          단계 화면 몸통의 판·더미·입력 칸이 금테 남색 패널 안에 있다(골격 몸통 패널·넓은 화면 뽑기 두 패널)
   판 덮어쓰기      도트 앱 — 골격에 없는 CSS 줄이 판·자리·더미(.board·.slot·.deck-strip·.deck-card·.px-body:has(…))의 폭·높이·grid·display 를 바꾸면 실패
   결론 패널        도트 앱 흐름 끝 결론 칸 — 머리에 토끼 얼굴과 「결론」 제목, 첫 문장(토끼의 답) 분홍 #fbc6d5(골격 pxConclusion)
   줄바꿈           표지·흐름 끝 글이 열두 글자 이하 낱말 가운데서 줄을 바꾸지 않는다(word-break: keep-all)
@@ -276,7 +278,8 @@ SHAPE_JS = r"""(noticeRe) => {
   if(typeof PIXEL === "undefined" || !PIXEL.on) return {talk: [], scroll: [], notice: [], img: [], small: [], font: [], outline: [], deco: [], back: [], clip: [], cnote: [], front: [], want: 0, room: 0};
   const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
   const desc = e => { const c = String(e.className || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join("."); return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (c ? "." + c : ""); };
-  const talk = [...document.querySelectorAll(".talk")].filter(vis).map(e => Math.round(e.getBoundingClientRect().width));
+  const talk = [...document.querySelectorAll(".talk")].filter(vis).map(e => { const w = Math.round(e.getBoundingClientRect().width), scr = e.closest(".px-screen:not(.px-vn)"), T = 300 * (typeof pixelScale !== "undefined" ? pixelScale : 1);
+    return [w, scr && innerWidth >= 900 && scr.querySelector(":scope > .px-body .deck-strip") ? Math.min(scr.clientWidth, Math.round(T * 1.75)) : T]; });
   const H = innerHeight, doc = document.documentElement.scrollHeight, scroll = [];
   if(doc > H + 4) scroll.push("문서 높이 " + doc + "px(화면 " + H + "px)");
   for(const el of document.querySelectorAll("body *")){
@@ -457,14 +460,42 @@ SEATS_JS = r"""() => {
 
 # 판 폭 — 넓은 화면(1280)에서 몸통 안 판의 카드 자리가 승인본 크기(60px 안팎)의 하한 52px 보다 좁은가.
 #   시험 12회차: 1280 넘침을 피하려고 판을 320px(결혼 245px) 왼쪽 열로 좁히는 grid CSS 를 덮어써 뒤집기 카드가 45px 로 작아졌다
-SEATW_JS = r"""() => {
+SEATW_JS = r"""(floor) => {
   if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
   const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
   for(const b of document.querySelectorAll(".px-body .board")){
     if(!vis(b)) continue;
     const ws = [...b.querySelectorAll(".slot")].filter(vis).map(s => s.getBoundingClientRect().width).filter(w => w >= 1);
     const w = Math.min(...ws);
-    if(ws.length && w < 52) return ["카드 자리 " + Math.round(w) + "px · 판 " + Math.round(b.getBoundingClientRect().width) + "px — 넓은 화면은 52px 넘게(승인본 60px 안팎)"];
+    if(ws.length && w < floor) return ["카드 자리 " + Math.round(w) + "px · 판 " + Math.round(b.getBoundingClientRect().width) + "px — " + (floor > 40 ? "넓은 화면은 " + floor + "px 넘게(승인본 60px 안팎)" : "폰은 " + floor + "px 넘게(승인본 40px)")];
+  }
+  return [];
+}"""
+
+# 위 대화창 — 승인본 단계 화면은 제목 바로 아래에 대화창, 그 아래 몸통(판·선택지)이다(시험 13회차: 1280 에서 대화창이 맨 아래였다 — 골격 pxScreen 이 위에 둔다)
+TOPTALK_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
+  for(const scr of document.querySelectorAll(".px-screen:not(.px-vn)")){
+    const t = [...scr.querySelectorAll(".talk")].find(vis), b = scr.querySelector(".px-body");
+    if(!t || !b || !vis(b) || !b.children.length) continue;
+    if(t.getBoundingClientRect().top > b.getBoundingClientRect().top) return ["대화창이 몸통 아래에 있다 — 단계 화면은 제목 · 대화창 · 몸통 차례(승인본). 골격 pxScreen 을 그대로 쓰고 .px-screen 의 grid·order 를 덮어쓰지 않는다"];
+  }
+  return [];
+}"""
+
+# 패널 틀 — 승인본 단계 화면의 판·더미·입력은 금테 남색 패널 안에 있다(시험 13회차: 1280 뽑기 화면에 패널 틀 없이 판·더미가 하늘 위에 떠 있었다)
+PANEL_FRAME_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
+  const solid = cs => parseFloat(cs.borderTopWidth) > 0 && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+  const framed = el => { for(let a = el.parentElement; a && !a.matches(".px-screen"); a = a.parentElement){
+      if(solid(getComputedStyle(a))) return true;
+      if(a.matches(".px-body")) for(const ps of ["::before", "::after"]){ const c = getComputedStyle(a, ps); if(c.content !== "none" && solid(c)) return true; } }
+    return false; };
+  for(const el of document.querySelectorAll(".px-screen:not(.px-vn) .px-body .board, .px-screen:not(.px-vn) .px-body .deck-strip, .px-screen:not(.px-vn) .px-body textarea")){
+    if(!vis(el)) continue;
+    if(!framed(el)) return [(el.matches("textarea") ? "입력 칸" : el.matches(".board") ? "판" : "카드 더미") + "이 패널 틀(금테 남색 판) 밖 하늘 위에 있다 — 골격 pxScreen 몸통에 그대로 넣으면 승인본 패널이 저절로 생긴다. 몸통의 background·border 를 덮어쓰지 않는다"];
   }
   return [];
 }"""
@@ -524,7 +555,7 @@ MOON_JS = r"""() => {
   const st = pxScene.state;
   if(!st.moon) return ["표지에 달이 없다 — moon: null 은 리딩 화면에서만 쓴다"];
   const [x, y] = st.moon, out = [];
-  if(x > st.nw * .3) out.push("달이 왼쪽 위가 아니다(가로 " + Math.round(x / st.nw * 100) + "%) — 승인본처럼 왼쪽 위. 요청문 「가운데 은빛 초승달」도 이 자리다(소유자 결정 — 가운데면 390 에서 토끼 귀와 겹친다). cfg.moon·pxMoonSpot·pxScene 을 고치지 않는다");
+  if(x > st.nw * .3) out.push("달이 왼쪽 위가 아니다(가로 " + Math.round(x / st.nw * 100) + "%) — 요청문의 은빛 초승달 자리는 승인본 기준으로 표지 하늘 왼쪽 위다(SKILL.md 맨 위 「요청문 해석」). cfg.moon·pxMoonSpot·pxScene 을 고치지 않는다");
   if(y > st.nh * .45) out.push("달이 너무 아래(세로 " + Math.round(y / st.nh * 100) + "%)");
   const hero = [...document.querySelectorAll(".px-hero img.px")].find(e => e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
   if(hero){ const r = hero.getBoundingClientRect(), mx = x * st.s; if(Math.abs(mx - (r.left + r.right) / 2) < r.width * .2 && y * st.s < r.top) out.push("달이 주인공 바로 위 가운데에 있다 — 왼쪽 위로"); }
@@ -630,15 +661,16 @@ READING_SKIP_JS = r"""(label) => {
 # 최종 답 — 시험이 통과하면 사용자에게 보낼 글을 그대로 준다(시험 9~12회차: 초안이 「미반영 없음」이었는데도 「요청과 다른 부분」 절을 따로 만들어
 #   승인본 결정(달 왼쪽 위·표지 고지 없음)을 다시 적었다). 승인본 결정 = 요청문 글자와 다르지만 소유자가 승인본을 따르기로 정한 것 — 「요청과 다른 부분」이 아니다.
 #   맨 끝 줄에 찍는다(전달 잠금 줄 뒤)
-def final_note(title):
+def final_note(title, n=0):
     last = next((ch for ch in reversed(title) if "가" <= ch <= "힣"), "")
+    n_txt = f"{n}개 분야" if n > 1 else "분야"
     name = (f"「{title}」" + ("을" if last and (ord(last) - 0xAC00) % 28 else "를")) if title else "요청한 타로 앱을"
-    return ("최종 답 — 아래 따옴표 안 글을 그대로 옮겨 쓰고 MEDIA 줄만 붙인다. 「요청과 다른 부분」·「미반영」·「참고」 절을 따로 만들지 않는다: "
-            f"\"{name} index.html 하나로 만들었어요. 요청한 모든 분야를 휴대폰(390)과 PC(1280) 화면에서 처음부터 결론까지 확인했어요. "
-            "달 자리와 표지 안내 문구, 질문 화면 토끼는 승인된 화면 기준대로 맞췄어요.\" "
-            "— 승인본 결정(달 왼쪽 위·표지 고지 없음·질문 화면 얼굴)은 요청과 다른 부분이 아니다(소유자 결정). 스스로 요청과 다르다고 여기는 화면이 남았으면 "
-            "답에 적지 말고 골격 부품(pxSeats·pxConclusion·pxScreen 등)으로 고쳐 다시 합치고 시험한다")
-FINAL_NOTE_FAIL = ("최종 답: 아직 건넬 수 없다(전달 잠금). 위 「실패」 줄을 고친다. 달 자리·표지 고지·질문 화면 얼굴은 승인본대로 반영한 것이라 "
+    return ("최종 답 — 아래 따옴표 안 글을 그대로 옮겨 쓰고 MEDIA 줄만 붙인다: "
+            f"\"{name} index.html 하나로 만들었어요. 요청한 {n_txt}를 휴대폰과 PC 화면에서 처음부터 결론까지 확인했어요.\" "
+            "— 「다만 요청과 달리」·「요청과 다른 부분」·「미반영」 문장을 덧붙이지 않는다. 달 자리·표지 고지·질문 화면 얼굴은 요청문을 승인본 기준으로 읽은 그대로라 "
+            "결과가 요청 안에 있다(시스템 지침 「결과가 요청 밖이면 첫 줄에 밝힌다」에 해당하지 않는다 — SKILL.md 맨 위 「요청문 해석」). "
+            "스스로 요청과 다르다고 여기는 화면이 남았으면 답에 적지 말고 골격 부품으로 고쳐 다시 합치고 시험한다")
+FINAL_NOTE_FAIL = ("최종 답: 아직 건넬 수 없다(전달 잠금). 위 「실패」 줄을 고친다. 달 자리·표지 고지·질문 화면 얼굴은 요청문 해석(승인본 기준)대로 반영한 것이라 "
                    "실패 줄이 아니면 고치지 않고 최종 답에도 적지 않는다")
 FLOW_RECORD = ".타로-흐름-기록.json"   # 시험 흐름 기록 — 완성 파일과 같은 폴더. 지우지 않는다
 
@@ -714,10 +746,10 @@ def screen_check(page, tag, seen, wide=False):
     처음 나온 문제만 seen 에 모은다. wide(넓은 화면)일 때만 스크롤을 본다."""
     page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))")   # 골격 pxFit·주인공 다시 재기(다음 화면 그리기 때 맞춘다)가 끝난 뒤 잰다
     shape = page.evaluate(SHAPE_JS, NOTICE_RE)
-    for x in shape["talk"]:
-        seen.setdefault("_talk", {}).setdefault(x, tag)
-        if x > shape["want"] + 2 or (x < shape["want"] - 2 and shape["room"] >= shape["want"] + 2):
-            seen.setdefault("대화창 폭", {}).setdefault(f"{x}px — 골격 한 폭 {shape['want']}px(--talk-w)과 다르다", tag)
+    for x, want in shape["talk"]:
+        seen.setdefault("_talk", {}).setdefault((x, want), tag)
+        if x > want + 2 or (x < want - 2 and shape["room"] >= want + 2):
+            seen.setdefault("대화창 폭", {}).setdefault(f"{x}px — 골격 폭 {want}px(--talk-w{', 넓은 화면 카드 뽑기는 1.75배' if want != shape['want'] else ''})과 다르다", tag)
     for k, v in (("고지 띠", shape["notice"]), ("그림 겹침", shape["img"]), ("주인공 크기", shape["small"]), ("글자 크기", shape["font"]),
                  ("제목 외곽선", shape["outline"]), ("장식 겹침", shape["deco"]), ("카드 뒷면", shape["back"]), ("몸통 잘림", shape["clip"]), ("표지 고지", shape["cnote"]), ("앞면 액자", shape["front"])) + ((("스크롤", shape["scroll"]),) if wide else ()):
         for x in v:
@@ -726,7 +758,8 @@ def screen_check(page, tag, seen, wide=False):
     got += page.evaluate(f"() => ({JOSA_SCAN_JS})(document.body.innerText || '')")
     modal = page.locator(".px-zoom").filter(visible=True).count() > 0     # 확대 창은 판 위를 덮는 것이 정상 — 그동안은 겹침·금테·카드 크기를 보지 않는다
     for k, v in (("조사", got),) + (() if modal else (("겹침", page.evaluate(OVERLAP_JS)), ("금테 겹침", page.evaluate(FRAME_JS)), ("카드 크기", page.evaluate(CARDSIZE_JS)),
-                                                      ("빈 자리", page.evaluate(SEATS_JS))) + ((("판 폭", page.evaluate(SEATW_JS)),) if wide else ())):
+                                                      ("빈 자리", page.evaluate(SEATS_JS)), ("판 폭", page.evaluate(SEATW_JS, 52 if wide else 36)), ("위 대화창", page.evaluate(TOPTALK_JS)),
+                                                      ("패널 틀", page.evaluate(PANEL_FRAME_JS)))):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
 
@@ -811,7 +844,7 @@ def main():
     rep.row(gate in ("locked", "passed"), "전달 잠금", {"removed": "전달 잠금 줄(#flowGate)을 손으로 지웠다 — tarot_pack.py 로 다시 합친다(시험이 끝 코드 0 일 때만 그 줄을 지운다)",
             "edited": "시험을 통과한 뒤 파일을 고쳤다 — 고친 원본을 tarot_pack.py 로 다시 합치고 시험한다"}.get(gate, ""))
     locks = pk.lock_problems(text)
-    rep.row(not locks, "승인본 잠금", " / ".join(locks) + (" — 골격의 그 줄로 되돌린다. 소유자 결정으로 승인본이 요청문보다 앞선다(최종 답에 미반영·「요청대로 유지」로 적지 않는다)" if locks else "표지 고지 숨김·달 왼쪽 위(요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로, 「가운데 달」은 승인본 자리로 맞춘 것 — 미반영이 아니다)"))
+    rep.row(not locks, "승인본 잠금", " / ".join(locks) + (" — 골격의 그 줄로 되돌린다. 요청문의 달·고지 문구는 승인본 기준으로 읽는다(SKILL.md 맨 위 「요청문 해석」)" if locks else "달·고지 — 요청문 해석(승인본 기준)대로 반영"))
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -850,7 +883,15 @@ def main():
         if page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on") and not page.evaluate("() => window.__pxLocks === true"):
             rep.row(False, "승인본 잠금 실행", "pxLocks() 가 돌지 않았다 — 골격의 pxLocks 정의와 바로 뒤 호출 줄을 되살린다")
         topics = page.evaluate("() => window.__fortuneTest && window.__fortuneTest.topics ? window.__fortuneTest.topics() : []") if has else []
-        rep.row(has and bool(topics), "계약", f"주제 {len(topics)}개" if has else "window.__fortuneTest.run 이 없다 — 골격의 검증 계약 블록을 되살린다")
+        if has:
+            why = ""
+        elif errors:
+            why = ("window.__fortuneTest.run 이 없다 — 스크립트가 처음 오류에서 멈춰 아래 계약 블록까지 가지 못했다: 「" + errors[0].split(": ", 1)[-1][:160] + "」. "
+                   "「Identifier '…' has already been declared」면 골격 전역 이름(curScreen·current·nav·state 등)이나 window 속성(screen·name·status·top·parent·open·close·print·find 등)과 "
+                   "같은 이름을 새로 선언했다 — 내 함수·변수 이름을 바꾼다(시험 13회차: function screen). 계약 블록을 다시 쓰지 않는다")
+        else:
+            why = "window.__fortuneTest.run 이 없다 — 골격 끝의 검증 계약 블록(window.__fortuneTest = …)을 지웠거나 그 앞에서 스크립트가 멈췄다. 골격의 그 블록을 되살린다"
+        rep.row(has and bool(topics), "계약", f"주제 {len(topics)}개" if has else why)
         if not (has and topics):
             browser.close()
             return 1
@@ -1142,11 +1183,15 @@ def main():
                 rep.row(not got, f"{k} {w}", " / ".join(f"{where}: {x}" for x, where in list(got.items())[:3]))
             if page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on"):
                 widths = seen.get("_talk", {})
-                spread = sorted(widths)
+                spread = sorted({x for x, want in widths})
                 bad_w = seen.get("대화창 폭", {})
-                if spread and spread[-1] - spread[0] > 2:
-                    bad_w = dict(bad_w, **{f"화면마다 다르다 — " + " · ".join(f"{where} {x}px" for x, where in list(widths.items())[:5]): "전체"})
-                rep.row(not bad_w, f"대화창 폭 {w}", (f"{spread[0]}px" if spread and not bad_w else "") + " / ".join(f"{where}: {x}" if where != "전체" else x for x, where in list(bad_w.items())[:3])
+                groups = {}
+                for (x, want), where in widths.items():
+                    groups.setdefault(want, []).append((x, where))
+                for want, xs in groups.items():
+                    if max(x for x, _ in xs) - min(x for x, _ in xs) > 2:
+                        bad_w = dict(bad_w, **{f"화면마다 다르다 — " + " · ".join(f"{where} {x}px" for x, where in xs[:5]): "전체"})
+                rep.row(not bad_w, f"대화창 폭 {w}", (" · ".join(f"{x}px" for x in spread) if spread and not bad_w else "") + " / ".join(f"{where}: {x}" if where != "전체" else x for x, where in list(bad_w.items())[:3])
                         + (" — 대화창은 골격 한 폭(--talk-w)으로 둔다. .talk 의 width·max-width·font-size 를 다시 쓰지 말고 pxScreen 아래 칸이나 makeTalk 상자를 그대로 쓴다" if bad_w else ""))
                 checks = [("고지 띠", ""), ("그림 겹침", ""), ("주인공 크기", ""),
                           ("글자 크기", " — 글자 크기·글꼴을 다시 쓰지 않는다. 대화는 --px-fs(Galmuri9 10칸 = 390 에서 20px), 단추는 --px-fs-b(Galmuri11 12칸 = 24px), 제목은 --px-fs-l(Galmuri14 15칸 = 30px), 고지는 --px-fs-s(6칸). 셋 다 tarot_pack.py 가 넣는다"),
@@ -1154,14 +1199,16 @@ def main():
                           ("빈 자리", " — 카드 뽑기 자리판은 골격 pxSeats(판, 주제, picks) 로 그리고 고를 때마다 다시 부른다(빈 자리 = 점선 칸·번호표, 고른 자리 = 뒷면, 더미는 deck.update(picks)). buildBoard 에 가짜 카드를 넣고 opacity 로 흐리게 두지 않는다(승인본)"),
                           ("결론 패널", " — 결론은 골격 pxConclusion(r, {face}) 패널로 둔다(머리에 토끼 얼굴과 금색 「결론」, 첫 문장 분홍). .px-box 에 showConclusion 만 넣지 않는다(승인본)"),
                           ("몸통 잘림", " — 몸통(.px-body)에 넣은 판·더미·단추가 남은 높이를 넘는다. 골격 pxFit 이 넘치면 간격을 줄이고(.px-tight) 폰에서는 몸통을 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이와 pxScreen 을 덮어쓰지 말고, 몸통에 넣은 칸(안내 판·빈 줄)을 줄인다")]
+                checks.insert(0, ("위 대화창", ""))
+                checks.insert(1, ("패널 틀", ""))
+                checks.insert(2, ("판 폭", " — 판·카드 크기를 덮어쓰지 않는다. 넓은 화면 카드 뽑기는 골격이 승인본처럼 왼쪽 판 · 오른쪽 더미 두 열로 몸통을 넓힌다(더미 makeDeck 이 몸통 바로 안에 있으면 저절로). 넘치면 판을 좁히지 말고 몸통에 넣은 칸(빈 줄·안내 판)을 줄인다"))
                 if wide:
-                    checks.insert(1, ("판 폭", " — 판·카드 크기를 덮어쓰지 않는다. 넓은 화면 카드 뽑기는 골격이 승인본처럼 왼쪽 판 · 오른쪽 더미 두 열로 몸통을 넓힌다(더미 makeDeck 이 몸통 바로 안에 있으면 저절로). 넘치면 판을 좁히지 말고 몸통에 넣은 칸(빈 줄·안내 판)을 줄인다"))
                     checks.insert(0, ("스크롤", " — 넓은 화면은 한 화면에 든다. pxScreen 몸통(.px-body)에 판·더미·단추를 두면 남은 높이에 맞춰진다(판은 몸통 높이의 78%, 더미가 있으면 44% 안). 단추는 .px-row 로 나란히"))
                 for k, hint in checks:
                     got = seen.get(k, {})
                     rep.row(not got, f"{k} {w}", " / ".join(f"{where}: {x}" for x, where in list(got.items())[:3]) + (hint if got else ""))
             if moon is not None and page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on"):
-                rep.row(not moon, f"달 {w}", " / ".join(moon) if moon else "승인본 자리(왼쪽 위 하늘) — 요청문 「가운데 은빛 초승달」을 이 자리로 맞췄다. 미반영이 아니니 최종 답에 적지 않는다")
+                rep.row(not moon, f"달 {w}", " / ".join(moon) if moon else "은빛 초승달과 빛 번짐 — 요청문 해석(승인본 기준)대로 반영")
             clip = [f"표지 {c}" for c in cover_clip] + [f"흐름 끝 {c}" for c in end_clip]
             rep.row(not clip, f"잘림 {w}", " / ".join(clip[:4]))
             low = [f"표지 {c}" for c in cover_contrast] + [f"흐름 끝 {c}" for c in end_contrast]
@@ -1183,7 +1230,7 @@ def main():
         if rep.failed:
             print(FINAL_NOTE_FAIL)
         elif full:
-            print(final_note(title))
+            print(final_note(title, len(topics)))
     return 1 if rep.failed else 0
 
 

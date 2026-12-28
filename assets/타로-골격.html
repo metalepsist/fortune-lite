@@ -297,7 +297,7 @@
      이름표    .talk-name 은 대화창 왼쪽 위 테에 걸친 탭(승인본). 대화창 위에 20칸을 비워 둔다
      단추      .px-btn 분홍(고르면 밝은 분홍·▶), .px-btn.sub 보라(종류·시기 다시 고르기·처음으로·뒤로). 표지 선택지는 대화창 안 글자 단추
      위 막대   .px-bar — 왼쪽 달 아이콘·「토끼의 타로 테이블」, 오른쪽 「처음으로」(분야 고르기부터). 제목 .px-heading 은 판 없이 잉크 외곽선 글씨(제목 액자·테두리 상자 아님)
-     화면 틀   .px-screen = 위 막대 / 제목 / 몸통(.px-body, 남은 높이 — 판·더미·선택지) / 대화창. 화면 높이 안에 들어간다(1280×900 에서 스크롤 없음).
+     화면 틀   .px-screen = 위 막대 / 제목 / 대화창 / 몸통(.px-body, 남은 높이 — 판·더미·선택지. 판·입력이 있으면 금테 남색 패널 틀). 넓은 화면은 한 화면에 든다(1280×900 에서 스크롤 없음).
                리딩 장면은 .px-vn = 위(라벨 · 건너뛰기) / 무대(.px-vn-stage, 큰 토끼 정수배 또는 금테 카드) / 넓은 대화창 */
   html.px-on{--talk-w:calc(var(--u) * 300);--px-fs:calc(var(--u) * 10);--px-fs-b:calc(var(--u) * 12);--px-fs-l:calc(var(--u) * 15);--px-fs-s:calc(var(--u) * 6);
     --px-ff:"Galmuri9",var(--font);--px-ff-b:"Galmuri11",var(--font);--px-ff-t:"Galmuri14",var(--font);}
@@ -343,6 +343,11 @@
     width:min(100%,calc(var(--u) * 560));height:calc(100svh - 2 * var(--px-inset));margin:0 auto;}
   html.px-on .px-screen > .px-heading,html.px-on .px-screen > .px-body,html.px-on .px-screen > .talk{width:min(100%,var(--talk-w))!important;margin-inline:auto;}
   html.px-on .px-screen > .talk{margin-top:calc(var(--u) * 16);}
+  /* 단계 화면(분야 고르기~결론) — 승인본: 위 막대 / 제목 / 대화창 / 몸통. 몸통에 판·입력이 있으면 금테 남색 패널 틀 안에 든다(시험 13회차: 1280 에서 대화창이 맨 아래, 판·더미가 틀 없이 하늘 위) */
+  .px-screen:not(.px-vn){grid-template-rows:auto auto auto minmax(0,1fr);}
+  html.px-on .px-screen:not(.px-vn) > .talk{margin-top:calc(var(--u) * 14);}
+  html.px-on .px-screen:not(.px-vn) > .px-body:has(textarea, .board){background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);
+    box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);padding:calc(var(--u) * 5) calc(var(--u) * 6);}
   .px-body{min-height:0;container-type:size;display:flex;flex-direction:column;gap:calc(var(--u) * 3);overflow:hidden;}
   .px-body > *{flex:none;}
   /* pxFit — 넘치면 간격·단추 높이를 줄이고(.px-tight), 폰에서 그래도 넘치면 몸통 안을 굴린다(.px-scroll) */
@@ -373,12 +378,22 @@
   /* 넓은 화면 카드 뽑기 — 승인본처럼 두 열: 왼쪽 자리판, 오른쪽 상태줄·더미·단추. 몸통은 대화창 한 폭의 1.75배까지 넓어지고
      판은 몸통 높이의 92% 안에서 열 폭을 채운다(시험 12회차: 한 열 600px 몸통에서 판이 44% 높이라 1280 카드가 27px — 모델이 판을 320px 왼쪽 열로 좁혀 덮어썼다) */
   @media (min-width: 900px){
-    html.px-on .px-screen > .px-body:has(.deck-strip),html.px-on .px-screen:has(> .px-body .deck-strip) > .px-heading{width:min(100%, calc(var(--talk-w) * 1.75))!important;}
-    html.px-on .px-body:has(.deck-strip){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(8, min-content) minmax(0,1fr);
-      column-gap:calc(var(--u) * 8);align-content:start;}
-    html.px-on .px-body:has(.deck-strip) > *{grid-column:2;min-width:0;}
-    html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board){grid-column:1;grid-row:1 / -1;align-self:start;}
+    html.px-on .px-screen > .px-body:has(.deck-strip),html.px-on .px-screen:has(> .px-body .deck-strip) > .px-heading,
+    html.px-on .px-screen:has(> .px-body .deck-strip) > .talk{width:min(100%, calc(var(--talk-w) * 1.75))!important;}
+    html.px-on .px-screen:not(.px-vn) > .px-body:has(.deck-strip){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(8, min-content) minmax(0,1fr);
+      column-gap:calc(var(--u) * 20);align-content:start;position:relative;isolation:isolate;background:none;border:0;box-shadow:none;padding:calc(var(--u) * 5) 0;}
+    /* 두 패널 틀(승인본) — 왼쪽 판, 오른쪽 상태줄·더미·단추. 몸통 뒤에 그린다(칸 배치에 끼지 않는다) */
+    html.px-on .px-screen:not(.px-vn) > .px-body:has(.deck-strip)::before,html.px-on .px-screen:not(.px-vn) > .px-body:has(.deck-strip)::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;
+      background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);}
+    html.px-on .px-screen:not(.px-vn) > .px-body:has(.deck-strip)::before{left:0;right:calc(50% + var(--u) * 4);}
+    html.px-on .px-screen:not(.px-vn) > .px-body:has(.deck-strip)::after{left:calc(50% + var(--u) * 4);right:0;}
+    html.px-on .px-body:has(.deck-strip) > *{grid-column:2;min-width:0;margin-inline:0 calc(var(--u) * 6);}
+    html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board){grid-column:1;grid-row:1 / -1;align-self:start;margin-inline:calc(var(--u) * 6) 0;}
     html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board) > .board{--board-cq:92cqh;width:100%;}
+  }
+  /* 폰 카드 뽑기 — 자리판은 패널 폭을 채우고(승인본 자리 40px 안팎) 몸통이 넘치면 pxFit 이 몸통을 굴린다(시험 13회차: 몸통 높이의 34% 판에 자리가 23px) */
+  @media (max-width: 899px){
+    html.px-on .px-body:has(.deck-strip) .board:not(.line){max-width:100%!important;width:100%;}
   }
   /* 결론 패널(pxConclusion) — 승인본: 도트 패널 하나, 머리에 토끼 얼굴과 금색 「결론」, 첫 문장(토끼의 답)은 분홍 */
   html.px-on .px-end{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:0 0 0 var(--u) var(--px-ink);
@@ -1645,10 +1660,11 @@ function pxScreen(o = {}){
     api.heading = mk("h2", "px-heading", o.title || "");
     api.heading.hidden = !o.title;
     api.body = mk("div", "px-body");
-    el.append(api.heading, api.body);
+    el.append(api.heading);
   }
   const box = mk("div", "");
-  el.append(box);
+  el.append(box);                                            // 단계 화면은 제목 바로 아래 대화창, 그 아래 몸통(승인본). 리딩 장면은 무대 아래 대화창
+  if(api.body) el.append(api.body);
   api.talk = makeTalk(box, {note: o.note});
   box.hidden = true;                                         // 첫 say() 때 보인다
   (o.host || pxRoot()).replaceChildren(el);
@@ -1815,11 +1831,12 @@ const FLOWS = [];
 
 /* ===================== 배선 — 계약 이름은 그대로 둔다 ===================== */
 const $ = id => document.getElementById(id);
-let screen = "intro", current = null, lastError = "", revealTimer = 0;
+// 지금 화면 이름 — 전역 이름을 screen 으로 두지 않는다(시험 13회차: 모델이 function screen 을 선언해 「Identifier 'screen' has already been declared」로 스크립트 전체가 멈췄다)
+let curScreen = "intro", current = null, lastError = "", revealTimer = 0;
 const todayKst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 칸의 기본값으로만 쓴다
 
 function show(name){
-  screen = name;
+  curScreen = name;
   if(name === "result") fixJosa($("result"));
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("on", el.id === name);
   scrollTo(0, 0);
@@ -1965,7 +1982,7 @@ function render(r){
 }
 
 /* 연출 — 고른 카드를 자리 순서대로 뒤집고 결과로 넘어간다. 3초 안(10장이면 약 2초)에 끝나고, 움직임 줄이기 설정이면 바로 끝난다.
-   screen 을 'result' 로 바꾸는 일과 #result 를 보이는 일은 finish() 한 곳에서 함께 한다 */
+   curScreen 을 'result' 로 바꾸는 일과 #result 를 보이는 일은 finish() 한 곳에서 함께 한다 */
 const HOLD_MS = 300;
 const stepMs = n => Math.min(260, Math.floor(1600 / Math.max(1, n)));
 function playReveal(r, finish){
@@ -1984,7 +2001,7 @@ function playReveal(r, finish){
 
 function submit(ev){
   if(ev) ev.preventDefault();
-  if(screen !== "intro") return;
+  if(curScreen !== "intro") return;
   const inp = readInput();
   lastError = validate(inp);
   $("formError").textContent = lastError;
@@ -2091,7 +2108,7 @@ $("shareBtn").addEventListener("click", () => {
 /* ★ 검증 계약 — 지우거나 이름을 바꾸지 않는다 */
 window.__fortuneTest = {
   kind: "입력",
-  get screen(){ return screen; },
+  get screen(){ return curScreen; },
   get resultId(){ return current ? current.id : null; },
   get error(){ return lastError; },
   cases: SELF_CASES,
