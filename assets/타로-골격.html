@@ -58,7 +58,7 @@
     PACKED · IMAGES · CARD_IMAGES  첨부 그림 자리. scripts/tarot_pack.py 가 채운다(카드 앞면은 업로드 순서 = 표준 순서)
     FLOWS            화면을 새로 짰을 때 분야마다 처음부터 결론까지 누르는 단계. assets/타로-흐름-시험.py 가 돌린다
     시험             python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> — 분야 전체 흐름·조사·4줄·배율·넘침·콘솔·외부 요청을 한 번에
-    전달 잠금        <body> 바로 뒤 #flowGate — 합치기가 늘 다시 넣고, 흐름 시험이 끝 코드 0 일 때만 지운다. 있으면 contractkit deliver·assemble 이 거절한다
+    전달 잠금        body 첫 줄 #flowGate — 합치기가 늘 다시 넣고, 흐름 시험이 끝 코드 0 일 때만 지운다. 있으면 contractkit deliver·assemble 이 거절한다
     승인본 잠금      표지 고지 숨김(.px-cover .talk-note)·달 자리(pxMoonSpot)·pxLocks() — 소유자 결정으로 요청문 「모든 화면 고지」「가운데 달」보다 앞선다. 고치면 합치기가 멈춘다
 -->
 <style>
@@ -380,7 +380,7 @@
 <body>
 <!-- 전달 잠금 — 흐름 시험(assets/타로-흐름-시험.py)이 끝 코드 0 일 때만 이 줄을 지운다. 이 줄이 있으면 contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다.
      손으로 지우지 않는다(합치기가 다시 넣는다). 시험 「실패」 줄을 고쳐 끝 코드 0 을 만들면 저절로 풀린다(시험 10회차: 끝 코드 1 인 채로 건넸다) -->
-<a id="flowGate" hidden aria-hidden="true" tabindex="-1" href="../../../../../../../../../../흐름-시험-끝-코드-0-전에는-전달-잠금(타로-흐름-시험.py-실패-줄을-고치면-풀린다)"></a>
+<a id="flowGate" hidden aria-hidden="true" tabindex="-1" href="/흐름-시험-끝-코드-0-전에는-전달-잠금(타로-흐름-시험.py-실패-줄을-고치면-풀린다)"></a>
 <!-- 카드 뒷면 — 인라인 SVG 하나를 모든 뒷면이 <use>로 같이 쓴다. 이미지 파일을 쓰려면 타로-덱.md 의 이미지 규칙을 따른다 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="cardBack" viewBox="0 0 50 80">

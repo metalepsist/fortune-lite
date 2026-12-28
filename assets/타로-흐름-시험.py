@@ -513,7 +513,8 @@ FULL_SIZES = {(390, 844), (1280, 900)}   # 전달 잠금은 두 화면을 다 �
 
 def gate_state(text, pk):
     """전달 잠금 상태 — "locked"(잠금 줄 있음) · "passed"(시험이 풀고 통과 표시를 남김) · "removed"(잠금 줄도 표시도 없음 = 손으로 지움)."""
-    if pk.GATE_RE.search(text):
+    spans = pk.comment_spans(text)
+    if any(not any(a <= m.start() < b for a, b in spans) for m in pk.GATE_RE.finditer(text)):   # 주석 속 잠금 줄은 잠금이 아니다
         return "locked"
     m = pk.PASS_RE.search(text)
     if m and hashlib.sha256(pk.PASS_RE.sub("", text).encode("utf-8")).hexdigest()[:12] in m.group(0):

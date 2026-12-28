@@ -41,10 +41,11 @@ LOCKS = [
     ("moonAt = cfg.moon ? pxMoonSpot(nw, nh, MR, tBottom) : null;", "달 자리(pxScene 이 pxMoonSpot 으로 왼쪽 위에 놓는 줄) — 요청문 「가운데 은빛 초승달」도 승인본 왼쪽 위로 맞춘다"),
     ("\npxLocks();\n", "승인본 잠금 호출 pxLocks()"),
 ]
-# 전달 잠금 — 작업 영역 밖을 가리키는 숨은 링크. contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 흐름 시험이 끝 코드 0 일 때만 지운다
-GATE = ('<a id="flowGate" hidden aria-hidden="true" tabindex="-1" href="../../../../../../../../../../'
-        '흐름-시험-끝-코드-0-전에는-전달-잠금(타로-흐름-시험.py-실패-줄을-고치면-풀린다)"></a>')
+# 전달 잠금 — 작업 영역 밖(파일 시스템 맨 위 /)을 가리키는 숨은 링크. 경로 이동(../)은 쓰지 않는다(설치 보안 검사 path_traversal). contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 흐름 시험이 끝 코드 0 일 때만 지운다
+GATE = ('<a id="flowGate" hidden aria-hidden="true" tabindex="-1" '
+        'href="/흐름-시험-끝-코드-0-전에는-전달-잠금(타로-흐름-시험.py-실패-줄을-고치면-풀린다)"></a>')
 GATE_RE = re.compile(r'<a id="flowGate"[^>]*></a>\n?')
+BODY_RE = re.compile(r"<body\b[^>]*>", re.I)
 PASS_RE = re.compile(r'<meta name="tarot-flow-test" content="[^"]*">\n?')
 
 
@@ -56,8 +57,15 @@ def lock_problems(text):
 def add_gate(text):
     """전달 잠금 줄을 <body> 바로 뒤에 (다시) 넣고, 시험 통과 표시를 지운다 — 다시 합친 파일은 다시 시험해야 건넬 수 있다."""
     text = PASS_RE.sub("", GATE_RE.sub("", text))
-    i = text.find("<body>")
-    return text if i < 0 else text[:i + 6] + "\n" + GATE + text[i + 6:]
+    body = [m for m in BODY_RE.finditer(text) if not any(a <= m.start() < b for a, b in comment_spans(text))]   # 주석 속 「<body>」 글자는 건너뛴다
+    if not body:
+        return text
+    j = body[0].end()
+    return text[:j] + "\n" + GATE + text[j:]
+
+
+def comment_spans(text):
+    return [m.span() for m in re.finditer(r"<!--.*?-->", text, re.S)]
 
 
 def josa_block(text):

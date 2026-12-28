@@ -69,11 +69,15 @@ if args:
         if p['sido'] != '북한' and p['addr'] not in official:
             errors.append('법정동 자료에 없는 주소: %s — %s' % (p['name'], p['addr']))
 if '--url' in sys.argv:
-    import concurrent.futures, subprocess
-    def status(url):
-        r = subprocess.run(['curl', '-sL', '-m', '30', '-o', os.devnull, '-A', 'Mozilla/5.0', '-w', '%{http_code}', url],
-                           capture_output=True, text=True)
-        return url, r.stdout
+    import concurrent.futures, urllib.error, urllib.request
+    def status(url):   # 표준 라이브러리로 연다(바깥 명령을 부르지 않는다) — 넘겨주기를 따라가 마지막 응답 코드
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30) as r:
+                return url, str(r.status)
+        except urllib.error.HTTPError as e:
+            return url, str(e.code)
+        except Exception as e:
+            return url, type(e).__name__
     urls = sorted({s['url'] for p in places for s in p['sources']})
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         result = list(pool.map(status, urls))
