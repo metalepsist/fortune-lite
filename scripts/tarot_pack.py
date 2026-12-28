@@ -14,6 +14,8 @@
   @font-face 로 골격의 <style id="packedFont"> 에 넣는다. 글꼴을 내려받지 않는다. :root --font 에 "Galmuri11" 이 있으면 --font 를 안 줘도 넣는다.
 PACKED 의 두 자리(tarot:images·tarot:cards)는 따옴표까지 바뀐다. 빈 자리를 남기지 않는다.
 쓰기 전에 게시 규칙(window 뒤 .__test 글자 0건, 가짜 data 주소 0건 — tojeong_merge.py 와 같은 검사)과 조사 블록이 assets/josa.js 와 같은지 본다.
+승인본 잠금 줄(LOCKS — 표지 고지 숨김·달 자리·pxLocks)을 고쳤으면 멈춘다(끝 코드 2). 완성 파일에는 전달 잠금 줄(#flowGate)을 늘 다시 넣는다 —
+흐름 시험이 끝 코드 0 일 때만 그 줄을 지우므로, 시험을 통과하기 전에는 contractkit deliver·assemble 이 거절한다.
 게시 규칙이 어긋나면 「확인 실패 — 납품 금지」, 끝 코드 2. 이어서 python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> 로 시험한다.
 """
 import argparse
@@ -32,6 +34,30 @@ FONTS = {"Galmuri11": ROOT / "assets" / "글꼴" / "Galmuri11.woff2"}
 FONT_SET = {"Galmuri11": ["Galmuri9", "Galmuri11", "Galmuri14"]}
 JOSA_START, JOSA_END = "/* ===================== 조사 — assets/josa.js", "/* ===================== 조사 끝 ===================== */"
 CARDS = 78
+# 승인본 잠금 — 소유자 결정(승인본이 요청문보다 앞선다). 고친 골격에 이 줄이 글자 그대로 없으면 합치기를 멈춘다(끝 코드 2). 흐름 시험 「승인본 잠금」도 같은 표를 본다.
+#   요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지(pxScreen note)로, 「가운데 은빛 초승달」은 승인본 자리(왼쪽 위)로 이미 맞춘 것이다(시험 10회차: 둘을 고쳐 표지 고지·달이 실패한 채 건넸다)
+LOCKS = [
+    (".px-cover .talk-note{display:none !important;}", "표지 대화창 고지 숨김(CSS) — 표지에는 고지가 없다. 요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로 지킨다"),
+    ("moonAt = cfg.moon ? pxMoonSpot(nw, nh, MR, tBottom) : null;", "달 자리(pxScene 이 pxMoonSpot 으로 왼쪽 위에 놓는 줄) — 요청문 「가운데 은빛 초승달」도 승인본 왼쪽 위로 맞춘다"),
+    ("\npxLocks();\n", "승인본 잠금 호출 pxLocks()"),
+]
+# 전달 잠금 — 작업 영역 밖을 가리키는 숨은 링크. contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 흐름 시험이 끝 코드 0 일 때만 지운다
+GATE = ('<a id="flowGate" hidden aria-hidden="true" tabindex="-1" href="../../../../../../../../../../'
+        '흐름-시험-끝-코드-0-전에는-전달-잠금(타로-흐름-시험.py-실패-줄을-고치면-풀린다)"></a>')
+GATE_RE = re.compile(r'<a id="flowGate"[^>]*></a>\n?')
+PASS_RE = re.compile(r'<meta name="tarot-flow-test" content="[^"]*">\n?')
+
+
+def lock_problems(text):
+    """승인본 잠금 줄 가운데 빠진(고친) 것의 설명 목록."""
+    return [why for line, why in LOCKS if line not in text]
+
+
+def add_gate(text):
+    """전달 잠금 줄을 <body> 바로 뒤에 (다시) 넣고, 시험 통과 표시를 지운다 — 다시 합친 파일은 다시 시험해야 건넬 수 있다."""
+    text = PASS_RE.sub("", GATE_RE.sub("", text))
+    i = text.find("<body>")
+    return text if i < 0 else text[:i + 6] + "\n" + GATE + text[i + 6:]
 
 
 def josa_block(text):
@@ -88,6 +114,9 @@ def main(argv=None):
             notes.append(f"글꼴: {' · '.join(FONT_SET.get(font, [font]))} ({size // 1024}KB, OFL-1.1) — :root --font 에 \"{font}\" 를 앞에 둔다. 도트 화면 대화는 Galmuri9, 제목은 Galmuri14 를 골격이 쓴다")
     if josa_block(text) != josa_block((ROOT / "assets" / "josa.js").read_text("utf-8")):
         notes.append("주의: 조사 블록이 assets/josa.js 와 다르다 — 조사 블록은 고치지 않고 낱말은 JOSA_EXTRA 에 더한다")
+    for why in lock_problems(text):
+        bad.append("승인본 잠금을 고쳤다: " + why + " — 골격의 그 줄로 되돌린다(소유자 결정, 요청문보다 앞선다. 최종 답에 미반영으로도 적지 않는다)")
+    text = add_gate(text)
     ok, how = tm.publish_rules(text)
     if not ok:
         bad.append("게시 규칙: " + how)
@@ -104,6 +133,7 @@ def main(argv=None):
     for n in notes:
         print(n)
     print(f"게시 규칙: {how}")
+    print("전달 잠금: 걸림 — 흐름 시험이 끝 코드 0 이면 풀린다. 그 전에는 contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다(잠금 줄을 손으로 지우지 않는다)")
     print(f"만듦: {out} ({size / 1048576:.2f}MiB)" + (" — 4MiB 를 넘는다. --card-side 280 --card-quality 60 으로 다시 만든다" if size > tm.LIMIT else ""))
     return 0
 

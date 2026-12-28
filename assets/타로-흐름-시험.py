@@ -5,6 +5,10 @@
 
 보는 것(항목마다 「통과 …」/「실패 …」 한 줄):
   게시 규칙        완성 파일에 window 뒤 .__test 글자·가짜 data 주소가 0건(scripts/tojeong_merge.py 와 같은 검사)
+  전달 잠금        완성 파일에 합치기가 넣은 잠금 줄(#flowGate)이 있거나 이 시험이 남긴 통과 표시가 있다(손으로 지우면 실패).
+                   기본 두 화면(390x844·1280x900)에서 끝 코드 0 이면 잠금 줄을 지우고 통과 표시를 남긴다(「전달 잠금: 풀림」) — 그 전에는
+                   contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 실패면 잠금 줄을 다시 건다
+  승인본 잠금      표지 고지 숨김(.px-cover .talk-note display:none !important)·달 자리(pxMoonSpot)·pxLocks() 줄이 골격 그대로다(소유자 결정)
   계약             window.__fortuneTest 가 있고 TOPICS 가 비어 있지 않다
   검사 사례        SELF_CASES 마다 run(입력) — 막아야 할 입력은 막히고, expect 글자가 결과에 있다
   전체 주제        주제 × 세부 주제(없으면 하나) × 질문 둘(+ 거절 질문 — 결론이 refusal·override 로 바뀐다) — 오류 없이 결과가 나오고, undefined·NaN·null 없음, 조사 [] ,
@@ -42,6 +46,7 @@
 문구를 고칠 때는 고칠 곳을 모두 모아 한 번에 고치고, 이 시험은 끝에 한 번 다시 돌린다(한 줄 고치고 돌리기를 되풀이하지 않는다).
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import sys
@@ -55,7 +60,7 @@ KIND_QS = ["상대 마음이 궁금해", "언제 다시 만날 수 있을까", "
 CORE_FUNCS = ["storyLines", "makeDeck", "copulaFix", "sizePixelImg", "makeTalk",
               "validate", "compute", "conclude", "conclusionRules", "conclusionShown", "questionKind", "fill", "josa", "fixJosaText",
               "josaProblems", "flipLine", "makeFlipBoard", "showConclusion", "readingOf", "textFor", "pxScreen", "pxZoom", "pxRoot",
-              "basisFor", "messageCheck", "backSvg", "pxFit", "pxFace", "pxReveal", "deckRW78", "sameFrame"]
+              "basisFor", "messageCheck", "backSvg", "pxFit", "pxFace", "pxReveal", "deckRW78", "sameFrame", "pxMoonSpot", "pxLocks"]
 SKEL_VARS = ["--talk-w", "--px-fs", "--px-fs-b", "--px-fs-l", "--px-fs-s"]          # 골격 대조 — 도트 화면의 대화창 한 폭·글자 크기(html.px-on). 값을 덮어쓰지 않는다
 NOTICE_RE = r"도구입니다|확정하지 않|재미로 보는|참고용|판단하는 근거가 아닙"   # 고지 문구 — 대화창(.talk) 밖 띠로 두면 실패
 SKIP_WORDS = ("건너뛰기", "건너뛰", "skip", "Skip", "SKIP", "넘기기")
@@ -358,7 +363,7 @@ SHAPE_JS = r"""(noticeRe) => {
     if(over > 4){ const last = [...el.children].filter(vis).pop(); clip.push(desc(el) + " 안이 " + over + "px 넘쳐 아래가 잘린다" + (last ? "(맨 아래 " + desc(last) + ")" : "")); break; }
   }
   // 표지 고지 — 승인본 표지 대화창에는 고지 줄이 없다(고지는 분야 화면부터). 표지 .talk-note 가 보이면 실패
-  const cnote = [...document.querySelectorAll(".px-cover .talk-note, .px-cover .px-note")].filter(e => vis(e) && e.textContent.trim()).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지 대화창에 고지를 넣지 않는다(pxCover 에 note 를 주지 않고, 골격 .px-cover .talk-note 숨김을 덮어쓰지 않는다)").slice(0, 1);
+  const cnote = [...document.querySelectorAll(".px-cover .talk-note, .px-cover .px-note")].filter(e => vis(e) && e.textContent.trim()).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지 대화창에 고지를 넣지 않는다(pxCover 에 note 를 주지 않고, 골격 .px-cover .talk-note 숨김·pxLocks 를 덮어쓰지 않는다). 요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지로 지킨 것이다(소유자 결정)").slice(0, 1);
   // 앞면 액자 — 뒤집힌 카드 앞면은 금테(승인본). 흰 테·테 없음이면 실패
   const front = [];
   for(const f of document.querySelectorAll(".face.front")){
@@ -461,7 +466,7 @@ MOON_JS = r"""() => {
   const st = pxScene.state;
   if(!st.moon) return ["표지에 달이 없다 — moon: null 은 리딩 화면에서만 쓴다"];
   const [x, y] = st.moon, out = [];
-  if(x > st.nw * .3) out.push("달이 왼쪽 위가 아니다(가로 " + Math.round(x / st.nw * 100) + "%) — 승인본처럼 왼쪽 위");
+  if(x > st.nw * .3) out.push("달이 왼쪽 위가 아니다(가로 " + Math.round(x / st.nw * 100) + "%) — 승인본처럼 왼쪽 위. 요청문 「가운데 은빛 초승달」도 이 자리다(소유자 결정 — 가운데면 390 에서 토끼 귀와 겹친다). cfg.moon·pxMoonSpot·pxScene 을 고치지 않는다");
   if(y > st.nh * .45) out.push("달이 너무 아래(세로 " + Math.round(y / st.nh * 100) + "%)");
   const hero = [...document.querySelectorAll(".px-hero img.px")].find(e => e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
   if(hero){ const r = hero.getBoundingClientRect(), mx = x * st.s; if(Math.abs(mx - (r.left + r.right) / 2) < r.width * .2 && y * st.s < r.top) out.push("달이 주인공 바로 위 가운데에 있다 — 왼쪽 위로"); }
@@ -494,6 +499,42 @@ def publish_check(text):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.publish_rules(text)
+
+
+def pack_module():
+    spec = importlib.util.spec_from_file_location("tarot_pack", HERE.parent / "scripts" / "tarot_pack.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+FULL_SIZES = {(390, 844), (1280, 900)}   # 전달 잠금은 두 화면을 다 돈 시험만 푼다(--size 로 줄인 시험은 풀지 않는다)
+
+
+def gate_state(text, pk):
+    """전달 잠금 상태 — "locked"(잠금 줄 있음) · "passed"(시험이 풀고 통과 표시를 남김) · "removed"(잠금 줄도 표시도 없음 = 손으로 지움)."""
+    if pk.GATE_RE.search(text):
+        return "locked"
+    m = pk.PASS_RE.search(text)
+    if m and hashlib.sha256(pk.PASS_RE.sub("", text).encode("utf-8")).hexdigest()[:12] in m.group(0):
+        return "passed"
+    return "removed"
+
+
+def set_gate(path, pk, unlock, how):
+    """끝 코드 0(또는 3)이면 잠금 줄을 지우고 통과 표시를 남긴다. 실패면 잠금 줄을 (다시) 건다. 파일을 그 자리에서 고쳐 쓴다."""
+    text = path.read_text("utf-8")
+    if unlock:
+        body = pk.PASS_RE.sub("", pk.GATE_RE.sub("", text))
+        mark = '<meta name="tarot-flow-test" content="' + how + " " + hashlib.sha256(body.encode("utf-8")).hexdigest()[:12] + '">\n'
+        i = body.find("</head>")
+        path.write_text(body[:i] + mark + body[i:] if i >= 0 else body, "utf-8")
+        print("전달 잠금: 풀림 — 이 파일을 그대로 output/ 에 두고 contractkit deliver 로 건넨다(고쳐 다시 합치면 다시 잠긴다)")
+    else:
+        if gate_state(text, pk) != "locked":
+            path.write_text(pk.add_gate(text), "utf-8")
+        print("전달 잠금: 걸림 — 위 「실패」 줄을 모두 고쳐 끝 코드 0 이 될 때까지 contractkit deliver·assemble 은 「작업 영역 밖 경로」로 거절한다. "
+              "잠금 줄을 지우거나 시험을 줄여 돌리지 말고, 실패 줄이 가리키는 곳을 고친다(검사가 요청문과 다르다고 여겨도 승인본·골격이 앞선다)")
 
 
 class Report:
@@ -647,12 +688,19 @@ def main():
     rep = Report()
     ok_pub, how_pub = publish_check(text)
     rep.row(ok_pub, "게시 규칙", how_pub)
+    pk = pack_module()
+    gate = gate_state(text, pk)
+    rep.row(gate != "removed", "전달 잠금", "" if gate != "removed" else "전달 잠금 줄(#flowGate)을 손으로 지웠다 — tarot_pack.py 로 다시 합친다(시험이 끝 코드 0 일 때만 그 줄을 지운다)")
+    locks = pk.lock_problems(text)
+    rep.row(not locks, "승인본 잠금", " / ".join(locks) + (" — 골격의 그 줄로 되돌린다. 소유자 결정으로 승인본이 요청문보다 앞선다(최종 답에 미반영·「요청대로 유지」로 적지 않는다)" if locks else "표지 고지 숨김·달 왼쪽 위(요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로, 「가운데 달」은 승인본 자리로 맞춘 것 — 미반영이 아니다)"))
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
         print("검사하지 못함: playwright 가 없다 — 최종 답 「확인 못 한 것」에 적는다")
+        set_gate(path, pk, not rep.failed, "untested")
         return 3
     sizes = [tuple(map(int, s.split("x"))) for s in a.size.split(",")]
+    full = FULL_SIZES <= set(sizes)
     with sync_playwright() as pw:
         try:
             browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
@@ -661,6 +709,7 @@ def main():
                 browser = pw.chromium.launch(headless=True, channel="chrome", args=["--no-sandbox"])
             except Exception as e:
                 print(f"검사하지 못함: 브라우저를 열지 못했다 ({str(e).splitlines()[0][:120]})")
+                set_gate(path, pk, not rep.failed, "untested")
                 return 3
         external, errors = [], []
 
@@ -678,6 +727,8 @@ def main():
 
         ctx, page = open_page(*sizes[0])
         has = page.evaluate("() => !!(window.__fortuneTest && window.__fortuneTest.run)")
+        if page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on") and not page.evaluate("() => window.__pxLocks === true"):
+            rep.row(False, "승인본 잠금 실행", "pxLocks() 가 돌지 않았다 — 골격의 pxLocks 정의와 바로 뒤 호출 줄을 되살린다")
         topics = page.evaluate("() => window.__fortuneTest && window.__fortuneTest.topics ? window.__fortuneTest.topics() : []") if has else []
         rep.row(has and bool(topics), "계약", f"주제 {len(topics)}개" if has else "window.__fortuneTest.run 이 없다 — 골격의 검증 계약 블록을 되살린다")
         if not (has and topics):
@@ -726,6 +777,7 @@ def main():
                 if(wantC && a.conclusion[0] && q !== refusalQ) (firsts[t.key] = firsts[t.key] || {name: t.name, set: new Set()}).set.add(topicless(tmpl(a.conclusion[0], a.lead)));
                 if(wantC && a.basis && a.conclusion[1] && q !== refusalQ) (seconds[t.key] = seconds[t.key] || {name: t.name, set: new Set()}).set.add(topicless(cardless(a.conclusion[1])));
                 lines.push(...(a.story || []), ...(a.flips || []), (a.conclusion || []).join(" "));
+                for(const f of (a.story || [])) if(/(어|요|지|야|네|다|까)[를을] (골랐|선택했|택했)/.test(f)){ out.push(tag + " 이야기 「" + f.slice(0, 40) + "」 — 말투 글 선택지 뒤에 을/를(「됐어를 골랐지」). STORY.intro 를 골격 기본값 「{choice:이라고} 했지」로 둔다"); break; }
                 if(!a.story) out.push(tag + " run() 이 리딩 이야기(story)를 돌려주지 않는다 — 골격의 storyLines·검증 계약을 되살린다");
                 else flips.push(...a.story.map(f => tag + " 이야기 「" + f + "」"));
                 flips.push(tag + " 결과 " + a.text);
@@ -967,6 +1019,10 @@ def main():
     rep.row(not external, "외부 요청", f"{len(external)}건" + (" — " + ", ".join(external[:3]) if external else ""))
     if a.shot:
         print(f"캡처: {a.shot}/cover-<폭>.png · flow-<폭>.png — 눈으로 여는 캡처는 이것뿐이다")
+    if not full and not rep.failed:
+        print("전달 잠금: 그대로 — --size 로 화면을 줄인 시험은 잠금을 풀지 않는다(390x844·1280x900 두 화면 기본값으로 다시 돌린다)")
+    else:
+        set_gate(path, pk, not rep.failed, "pass")
     return 1 if rep.failed else 0
 
 
