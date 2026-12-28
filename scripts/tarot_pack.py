@@ -14,7 +14,7 @@
   @font-face 로 골격의 <style id="packedFont"> 에 넣는다. 글꼴을 내려받지 않는다. :root --font 에 "Galmuri11" 이 있으면 --font 를 안 줘도 넣는다.
 PACKED 의 두 자리(tarot:images·tarot:cards)는 따옴표까지 바뀐다. 빈 자리를 남기지 않는다.
 쓰기 전에 게시 규칙(window 뒤 .__test 글자 0건, 가짜 data 주소 0건 — tojeong_merge.py 와 같은 검사)과 조사 블록이 assets/josa.js 와 같은지 본다.
-승인본 잠금 줄(LOCKS — 표지 고지 숨김·달 자리·pxLocks)을 고쳤으면 멈춘다(끝 코드 2). 완성 파일에는 전달 잠금 줄(#flowGate)을 늘 다시 넣는다 —
+승인본 잠금 줄(LOCKS — 달 자리·pxLocks)을 고쳤으면 멈춘다(끝 코드 2). 완성 파일에는 전달 잠금 줄(#flowGate)을 늘 다시 넣는다 —
 흐름 시험이 끝 코드 0 일 때만 그 줄을 지우므로, 시험을 통과하기 전에는 contractkit deliver·assemble 이 거절한다.
 게시 규칙이 어긋나면 「확인 실패 — 납품 금지」, 끝 코드 2. 이어서 python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> 로 시험한다.
 """
@@ -35,11 +35,10 @@ FONTS = {"Galmuri11": ROOT / "assets" / "글꼴" / "Galmuri11.woff2"}
 FONT_SET = {"Galmuri11": ["Galmuri9", "Galmuri11", "Galmuri14"]}
 JOSA_START, JOSA_END = "/* ===================== 조사 — assets/josa.js", "/* ===================== 조사 끝 ===================== */"
 CARDS = 78
-# 승인본 잠금 — 소유자 결정(승인본이 요청문보다 앞선다). 고친 골격에 이 줄이 글자 그대로 없으면 합치기를 멈춘다(끝 코드 2). 흐름 시험 「승인본 잠금」도 같은 표를 본다.
-#   요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지(pxScreen note)로, 「가운데 은빛 초승달」은 표지 가운데 하늘 띠(제목 아래·대화창 위)의 승인본 자리로 이미 맞춘 것이다(시험 10회차: 둘을 고쳐 표지 고지·달이 실패한 채 건넸다)
+# 승인본 잠금 — 고친 골격에 이 줄이 글자 그대로 없으면 합치기를 멈춘다(끝 코드 2). 흐름 시험 「승인본 잠금」도 같은 표를 본다.
+#   달은 요청문·승인본 모두 「제목 아래 하늘 왼쪽」이다(시험 10회차: 달 x 를 .5 로 고쳐 390 에서 토끼 귀와 겹쳤다)
 LOCKS = [
-    (".px-cover .talk-note{display:none !important;}", "표지 대화창 고지 숨김(CSS) — 표지에는 고지가 없다. 요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로 지킨다"),
-    ("moonAt = cfg.moon ? pxMoonSpot(nw, nh, MR, tBottom) : null;", "달 자리(pxScene 이 pxMoonSpot 으로 왼쪽 위에 놓는 줄) — 요청문 「가운데 은빛 초승달」도 승인본 왼쪽 위로 맞춘다"),
+    ("moonAt = cfg.moon ? pxMoonSpot(nw, nh, MR, tBottom) : null;", "달 자리(pxScene 이 pxMoonSpot 으로 제목 아래 하늘 왼쪽에 놓는 줄) — 요청문 「제목 아래 하늘 왼쪽에 은빛 초승달」 그대로"),
     ("\npxLocks();\n", "승인본 잠금 호출 pxLocks()"),
 ]
 # 전달 잠금 — 작업 영역 밖(파일 시스템 맨 위 /)을 가리키는 숨은 링크. 경로 이동(../)은 쓰지 않는다(설치 보안 검사 path_traversal). contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 흐름 시험이 끝 코드 0 일 때만 지운다
@@ -156,10 +155,10 @@ def main(argv=None):
     extra = text.count("px-cover") - (ROOT / "assets" / "타로-골격.html").read_text("utf-8").count("px-cover")
     if extra > 0:
         bad.append(f"표지를 직접 지었거나 표지 CSS 를 더했다(「px-cover」가 골격보다 {extra}곳 많다) — 직접 만든 표지 함수와 .px-cover 가 든 CSS·요소를 지우고 "
-                   "골격 pxCover({title, hero, dark, reveal, lines, choices}) 한 번으로 짓는다. 표지에는 고지를 두지 않는다(시험 14회차: 직접 지은 표지에 p.px-foot 고지와 "
+                   "골격 pxCover({title, hero, dark, reveal, lines, choices}) 한 번으로 짓는다(시험 14회차: 직접 지은 표지에 p.px-foot 고지와 "
                    ".px-cover .px-foot{display:block} 을 넣어 흐름 시험 「고지 띠」가 실패했다)")
     for why in lock_problems(text):
-        bad.append("승인본 잠금을 고쳤다: " + why + " — 골격의 그 줄로 되돌린다(소유자 결정, 요청문보다 앞선다. 최종 답에 미반영으로도 적지 않는다)")
+        bad.append("승인본 잠금을 고쳤다: " + why + " — 골격의 그 줄로 되돌린다(요청문·승인본 자리 그대로다)")
     text = add_gate(text)
     ok, how = tm.publish_rules(text)
     if not ok:

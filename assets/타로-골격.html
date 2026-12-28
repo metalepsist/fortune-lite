@@ -39,13 +39,13 @@
                      마지막 카드 조언·advice() 로 결론을 따로 짓지 않는다
     PIXEL · applyPixelScale()  도트 앱의 정수배 배율. PIXEL.on 을 켜고 도트 그림은 <img class="px">
     도트 무대        PIXEL.on 이면 #pxScene(승인본과 같은 하늘·배경·별·왼쪽 위 초승달·별똥별 캔버스) · .px-frame(5칸 금테·모서리 징) 가 켜진다. 표지는 pxCover({title, hero, dark, reveal, lines, choices}) 한 번으로 —
-                     .px-title(제목 액자) / .px-hero(주인공 — 잘리지 않게 정수배로 맞춤) / 대화창·.px-menu .px-btn 을 짓는다(표지를 직접 지으면 합치기가 멈춘다). 표지에는 고지를 두지 않는다 —
-                     고지는 결과 대화창 makeTalk(상자, {note}) 작은 줄(승인본). 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
+                     .px-title(제목 액자) / .px-hero(주인공 — 잘리지 않게 정수배로 맞춤) / 대화창·.px-menu .px-btn 을 짓는다(표지를 직접 지으면 합치기가 멈춘다). 도트 앱(토끼 타로)은 승인본·요청문대로
+                     어느 화면에도 고지를 두지 않는다. 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
                      배경 층을 새로 만들지 않고 body·#app 에 배경색을 칠하지 않는다(★ 쌓임 고정)
     makeTalk(상자)   RPG 대화창 — 한 글자씩, 4줄(도트 앱은 승인본처럼 3줄)을 넘으면 문장 단위로 쪽을 나눈다(paginate). 대사를 손으로 자르지 않는다.
                      도트 앱에서는 승인본 모양(한 폭 --talk-w 300칸 · 이름표 탭 · 대화 10칸 Galmuri9 = 390 에서 20px · 단추 12칸 Galmuri11 · 제목 15칸 Galmuri14)이고 화면마다 폭이 같다. 폭·글자 크기를 다시 쓰지 않는다
     pxScreen(옵션)   도트 앱의 단계 화면 틀 — 위 막대(달·「토끼의 타로 테이블」·처음으로) / 제목(.px-heading, 테두리 없는 외곽선 글씨) / 몸통(.px-body) /
-                     아래 대화창(note 고지 포함). {vn: true} 면 리딩 장면(라벨·건너뛰기 ▶▶·큰 토끼 정수배 또는 금테 카드). 1280×900 에서 한 화면에 든다.
+                     아래 대화창(도트 앱은 note 를 받아도 고지를 그리지 않는다). {vn: true} 면 리딩 장면(라벨·건너뛰기 ▶▶·큰 토끼 정수배 또는 금테 카드). 1280×900 에서 한 화면에 든다.
                      단추는 .px-btn(분홍)·.px-btn.sub(보라), 가로 줄은 .px-row. pxZoom(그림, 라벨) 카드 크게 보기(makeFlipBoard 가 연 카드에 저절로)
                      몸통이 넘치면 pxFit 이 간격을 줄이고(.px-tight) 폰에서는 몸통만 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이를 덮어쓰지 않는다
     storyLines(r)    리딩 대화 줄(COMPOSE.STORY 템플릿 + 조사). 카드 줄·마지막 줄을 + 로 이어 붙이지 않는다(「약속야」「관계이야」)
@@ -63,7 +63,7 @@
     FLOWS            화면을 새로 짰을 때 분야마다 처음부터 결론까지 누르는 단계. assets/타로-흐름-시험.py 가 돌린다
     시험             python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> — 분야 전체 흐름·조사·4줄·배율·넘침·콘솔·외부 요청을 한 번에
     전달 잠금        body 첫 줄 #flowGate — 합치기가 늘 다시 넣고, 흐름 시험이 끝 코드 0 일 때만 지운다. 있으면 contractkit deliver·assemble 이 거절한다
-    승인본 잠금      표지 고지 숨김(.px-cover .talk-note)·달 자리(pxMoonSpot)·pxLocks() — 소유자 결정으로 요청문 「모든 화면 고지」「가운데 달」보다 앞선다. 고치면 합치기가 멈춘다
+    승인본 잠금      달 자리(pxMoonSpot — 제목 아래 하늘 왼쪽, 요청문과 같다)·pxLocks()(위 막대 정리) — 고치면 합치기가 멈춘다
 -->
 <style>
   :root{
@@ -217,7 +217,7 @@
   .talk-text{grid-column:2;margin:0;line-height:1.6;min-height:calc(1.6em * 4);white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;}
   .talk-face[hidden]+.talk-name,.talk-face[hidden]~.talk-text{grid-column:1 / -1;}
   .talk-more{position:absolute;right:12px;bottom:4px;animation:talkBlink 1s steps(1) infinite;}
-  /* 고지 — makeTalk(상자, {note: "카드는 …"}) 가 대화창 맨 아래에 작게 넣는다(승인본처럼 결과 화면에만, 판 안 작은 글. 따로 띠를 두지 않는다) */
+  /* 고지 — 도트 아닌 화면에서만 makeTalk(상자, {note: "카드는 …"}) 가 대화창 맨 아래에 작게 넣는다(따로 띠를 두지 않는다). 도트 앱(토끼 타로)은 고지가 없다 */
   .talk-note{grid-column:1 / -1;margin:6px 0 0;padding-top:4px;border-top:1px dotted currentColor;font-size:.68em;line-height:1.45;}
   @keyframes talkBlink{50%{opacity:0;}}
   /* 도트 그림 — 정수배 배율(applyPixelScale)이 width·height 를 박는다. 흐림 없이 */
@@ -261,12 +261,9 @@
   .px-cover,.cover.px-cover{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:calc(var(--u) * 4);
     width:min(100%,calc(var(--u) * 320));max-width:none;min-height:0;height:calc(100svh - 2 * var(--px-inset));margin:0 auto;text-align:center;}
   .px-cover .talk,.px-cover .px-box{text-align:left;}
-  /* 승인본 배치 — 아래 묶음(대화창·선택지)은 가운데 폭 최대 300칸(2배면 600px), 표지 대화는 2줄 자리. 표지에는 고지를 두지 않는다(승인본).
-     고지는 결과 대화창 안 작은 줄(makeTalk 의 note)로 둔다. 주인공은 세로 화면이면 제목 아래 9칸, 가로 화면이면 남은 높이의 2/3 아래에 선다(구름도 발을 따라간다) */
+  /* 승인본 배치 — 아래 묶음(대화창·선택지)은 가운데 폭 최대 300칸(2배면 600px), 표지 대화는 2줄 자리. 주인공은 세로 화면이면 제목 아래 9칸, 가로 화면이면 남은 높이의 2/3 아래에 선다(구름도 발을 따라간다) */
   .px-cover > :last-child{width:min(100%,var(--talk-w));margin:0 auto;}
   .px-cover .talk-text{min-height:calc(1.6em * 2);}
-  .px-cover .talk-note{display:none !important;}   /* 잠금 — 표지 대화창에는 고지를 두지 않는다(승인본·소유자 결정). 고지는 분야 고르기부터 pxScreen({note}) 대화창 안 작은 줄.
-     요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지로 지킨다. 이 줄을 block 으로 바꾸면 합치기(tarot_pack.py)가 멈추고, 바꿔도 pxLocks() 가 다시 숨긴다(시험 10회차) */
   .px-hero{position:relative;min-height:0;}
   .px-hero img.px{position:absolute;top:0;}
   .px-box{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);
@@ -291,7 +288,7 @@
      --talk-w  대화창·선택지·판이 쓰는 한 폭(300칸, 2배면 600px). 표지·분야·질문·뽑기·뒤집기·리딩·결론 모두 같은 폭이다.
                덮어쓰거나 .talk 의 width 를 다시 쓰지 않는다(시험 7회차: 표지 403·리딩 720·분야 548·뒤집기 688px로 화면마다 달랐다 — 흐름 시험 「대화창 폭」·「골격 대조」)
      글자      승인본 실측 그대로 — 대화·입력·위 막대 제목 Galmuri9 10칸(--px-fs, 2배면 20px), 단추 Galmuri11 12칸(--px-fs-b, 24px),
-               제목 액자·화면 제목 Galmuri14 15칸(--px-fs-l, 30px), 고지 작은 줄 Galmuri11 6칸(--px-fs-s, 12px).
+               제목 액자·화면 제목 Galmuri14 15칸(--px-fs-l, 30px), 작은 딱지 Galmuri11 6칸(--px-fs-s, 12px).
                도트 글꼴은 자기 격자(Galmuri9 10px · Galmuri11 12px · Galmuri14 15px)의 정수배일 때만 또렷하다 — tarot_pack --font Galmuri11 이 세 글꼴을 함께 넣는다.
                글자 크기를 px·칸으로 다시 박거나 줄이지 않는다(시험 8회차: 단추 18px·질문 16px·대화 20px 로 줄여 승인본보다 작고 흐렸다 — 흐름 시험 「글자 크기」)
      이름표    .talk-name 은 대화창 왼쪽 위 테에 걸친 탭(승인본). 대화창 위에 20칸을 비워 둔다
@@ -303,7 +300,7 @@
     --px-ff:"Galmuri9",var(--font);--px-ff-b:"Galmuri11",var(--font);--px-ff-t:"Galmuri14",var(--font);}
   html.px-on body{font-size:var(--px-fs);font-family:var(--px-ff);line-height:1.3;}
   /* 대화창 — 승인본 실측(.host): 안쪽 여백 위 3·오른쪽 6·아래 4·왼쪽 3칸, 얼굴 칸 40칸 · 사이 5칸, 대사 10칸 글자 · 줄 높이 13칸 · 최소 32칸(얼굴 높이), 한 쪽 3줄.
-     390 에서 대사 세 줄 대화창은 104px. 대화창에는 고지 줄을 두지 않는다 — 고지는 결론 패널 맨 아래(PX_NOTE, 승인본)(시험 15회차: 205px · 16회차: 고지 줄로 135px, 360 폭에서 세 줄 — 흐름 시험 「대화창 모양」) */
+     390 에서 대사 세 줄 대화창은 104px. 대화창에는 대사 말고 다른 줄(고지 따위)을 두지 않는다 — 승인본·요청문에 고지가 없다(시험 15회차: 205px · 16회차: 고지 줄로 135px — 흐름 시험 「대화창 모양」) */
   html.px-on .talk{width:min(100%,var(--talk-w))!important;max-width:100%;margin:calc(var(--u) * 20) auto 0;padding:calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 4) calc(var(--u) * 3);
     grid-template-columns:calc(var(--u) * 40) minmax(0,1fr);gap:var(--u) calc(var(--u) * 5);align-items:center;font-size:var(--px-fs);font-family:var(--px-ff);}
   html.px-on .talk-name{position:absolute;left:calc(var(--u) * 4);bottom:calc(100% - var(--u));margin:0;padding:var(--u) calc(var(--u) * 4) calc(var(--u) * 2);
@@ -368,7 +365,6 @@
   .px-body{--board-cq:78cqh;} .px-body:has(.deck-strip){--board-cq:44cqh;}
   @container (max-height: 540px){ .deck-strip{--deck-rows:1 !important;} }
   .px-body:has(.deck-strip){container-name:pxbody;} @container pxbody (max-height: 540px){ .board{--board-cq:34cqh;} }   /* 낮은 몸통(폰)에서는 더미를 한 줄로 — 굴려서 78장을 다 본다 */
-  html.px-on .talk-note{font-size:calc(var(--u) * 5);font-family:var(--px-ff);line-height:calc(var(--u) * 6.5);margin:var(--u) 0 0;padding:calc(var(--u) * 2) calc(var(--u) * 6) 0 0;}   /* 고지 — Galmuri9 1배(10칸 격자의 절반 = 2배 화면 10px) 두 줄. 글자를 키우거나 줄 높이를 늘리지 않는다 */
   /* 골격 기본 화면의 rem 글자(.68rem = 10.88px 따위)도 도트 화면에서는 12px 격자로 — 작은 딱지·안내는 6칸, 제목·입력·단추는 12칸 */
   html.px-on .back-btn .order,html.px-on .deck-card .order,html.px-on .board .slot-name,html.px-on .slot-name,html.px-on .slot-no,html.px-on .face,html.px-on #spreadPreview li,html.px-on .hint,html.px-on #poolNote,html.px-on .basis,html.px-on .notice{font-size:var(--px-fs-s);font-family:var(--px-ff-b);}
   html.px-on h1:not(.px-title),html.px-on select,html.px-on textarea,html.px-on input,html.px-on #resultTopic,html.px-on .detail-body h2{font-size:var(--px-fs);font-family:var(--px-ff);}
@@ -378,6 +374,24 @@
   /* 카드 뽑기 자리판(pxSeats) — 승인본: 빈 자리는 보라 점선 칸, 칸 위 번호표, 다음 자리는 금빛 점선. 가짜 카드를 흐리게 두지 않는다 */
   html.px-on .board.seats .face.empty{border:var(--u) dashed #b07cff;border-radius:0;background:rgba(17,10,82,.72);}
   html.px-on .board.seats .slot.next .face.empty{border-color:var(--px-gold);box-shadow:none;}
+  /* 배열 자리 패널(pxSeats) — 금색 제목 · 판 · 자리 범례(금테 칸, 번호 금색). 폰에서는 판이 남은 높이를 채우고 제목·범례는 제 높이만 */
+  html.px-on .px-seat-panel{display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--u) * 2);min-height:0;}
+  html.px-on .px-seat-panel > .board{align-self:center;}
+  html.px-on .px-seat-head{flex:none;margin:0;font-family:var(--px-ff-b);font-size:var(--px-fs-b);line-height:1.2;color:var(--px-gold);text-align:left;}
+  html.px-on .px-seat-legend{flex:none;margin:0;display:flex;flex-wrap:wrap;gap:0 calc(var(--u) * 4);padding:calc(var(--u) * 1) calc(var(--u) * 3);
+    border:var(--u) solid var(--px-gold);font-family:var(--px-ff);font-size:var(--px-fs);line-height:1.3;color:var(--px-cream);text-align:left;}
+  html.px-on .px-seat-legend b{font-weight:normal;color:var(--px-gold);}
+  /* 폰은 제목을 대화 글자(Galmuri9 10칸, 줄 높이 10칸)로, 범례는 한 줄(옆으로 굴림)·칸 사이 없음 — 판이 남은 높이를 채워 더미·단추가 첫 화면에 든다(흐름 시험 「판 폭 390」·「첫 화면」) */
+  @media (max-width: 899px){
+    html.px-on .px-seat-panel{gap:0;}
+    html.px-on .px-seat-head{font-family:var(--px-ff);font-size:var(--px-fs);line-height:calc(var(--u) * 10);}
+    html.px-on .px-seat-legend{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--u) * 3);line-height:calc(var(--u) * 10);}
+  }
+  /* 넓은 화면은 패널이 왼쪽 칸 높이를 다 쓰고, 제목·범례를 뺀 남은 높이를 판이 채운다(판 높이 92% 고정이면 몸통이 넘친다) */
+  @media (min-width: 900px){
+    html.px-on .px-screen > .px-body:has(.deck-strip) > .px-seat-panel{align-self:stretch;min-height:0;}
+    html.px-on .px-screen > .px-body:has(.deck-strip) > .px-seat-panel > .board:not(.line){flex:1 1 0;min-height:0;height:auto;width:auto!important;max-width:100%!important;align-self:center;}
+  }
   /* 넓은 화면 카드 뽑기 — 승인본처럼 두 열: 왼쪽 자리판, 오른쪽 상태줄·더미·단추. 몸통은 대화창 한 폭의 1.75배까지 넓어지고
      판은 몸통 높이의 92% 안에서 열 폭을 채운다(시험 12회차: 한 열 600px 몸통에서 판이 44% 높이라 1280 카드가 27px — 모델이 판을 320px 왼쪽 열로 좁혀 덮어썼다) */
   @media (min-width: 900px){
@@ -423,7 +437,6 @@
   html.px-on .px-kinds .px-kind-icon{width:calc(var(--u) * 26) !important;height:calc(var(--u) * 26) !important;object-fit:contain;image-rendering:pixelated;}
   html.px-on .px-kinds .px-kind b{font-weight:400;font-family:var(--px-ff-b);font-size:var(--px-fs-b);line-height:1.15;}
   html.px-on .px-kinds .px-kind-n{font-family:var(--px-ff-b);font-size:var(--px-fs-b);line-height:1.2;opacity:.9;}
-  html.px-on .px-end-note{margin:calc(var(--u) * 4) 0 0;padding-top:calc(var(--u) * 3);border-top:var(--u) dotted var(--px-gold);font-family:var(--px-ff-b);font-size:var(--px-fs-s);line-height:1.5;color:var(--px-cream);}   /* 고지 — 결론 패널 맨 아래(승인본 결과 화면 아래 고지) */
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
   .px-vn-top{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u) * 3);}
   .px-vn-top .px-btn{width:auto;}
@@ -1195,9 +1208,6 @@ function pxKinds(box, topics, o = {}){
 /* 결론 패널 — 승인본 결론 화면: 도트 패널 하나에 머리(토끼 얼굴 + 금색 「결론」)와 결론 2~3문장. 첫 문장(토끼의 답)은 분홍(.px-end-answer).
    sc.body.append(pxConclusion(r, {face}), 단추 줄) — face 는 대화창 얼굴(pxFace 결과 src, 없으면 IMAGES.face). 글은 showConclusion 칸 그대로라 결론 검사도 그대로 통과한다.
    .px-box 에 showConclusion 만 넣으면 얼굴·분홍 강조가 빠진다(시험 12회차 — 흐름 시험 「결론 패널」) */
-/* 고지 자리 — 승인본은 대화창에 고지 줄이 없고, 리딩을 마친 결과 화면 맨 아래에만 고지가 있다. 도트 앱에서 pxScreen({note})·makeTalk(상자, {note}) 의 note 는
-   대화창에 넣지 않고 여기 모아 두었다가 결론 패널(pxConclusion) 맨 아래 작은 줄(.px-end-note)로 둔다(시험 16회차: 대화창 고지 줄이 360 폭에서 세 줄 — 흐름 시험 「대화창 모양」) */
-const PX_NOTE = {text: ""};
 function pxConclusion(r, o = {}){
   const panel = Object.assign(document.createElement("section"), {className: "px-end"});
   const head = Object.assign(document.createElement("div"), {className: "px-end-head"});
@@ -1206,9 +1216,7 @@ function pxConclusion(r, o = {}){
   head.append(Object.assign(document.createElement("h2"), {className: "px-end-title", textContent: o.title || "결론"}));
   const text = showConclusion(Object.assign(document.createElement("div"), {className: "px-end-text"}), r);
   if(text.firstElementChild) text.firstElementChild.classList.add("px-end-answer");
-  panel.append(head, text);
-  const note = o.note || PX_NOTE.text;
-  if(note) panel.append(Object.assign(document.createElement("p"), {className: "px-end-note", textContent: note}));
+  panel.append(head, text);   // 고지 줄은 없다(승인본·요청문)
   return panel;
 }
 /* 한 장씩 뒤집기 — 카드를 눌러 하나씩 열고, 열 때마다 그 카드 한 줄(flipLine)을 말한다. 모두 열기도 카드마다 한 줄씩 말한다.
@@ -1405,8 +1413,7 @@ document.addEventListener("load", ev => { if(PIXEL.on && ev.target.matches && ev
      별       하늘 칸(배경 그림의 어두운 칸 포함)에만 화면 넓이 ÷ density 개, 위로 갈수록 촘촘. 점·작은 십자·십자·큰 반짝이·대각 반짝이 다섯 모양,
               별마다 주기 두 개를 섞어 0.11초 단위로 깜박인다. 달 둘레는 비운다
      달       은빛 초승달(구덩이·빛 번짐). 자리는 승인본처럼 왼쪽 위(x 0.17) 제목 아래로 잠겨 있다(pxMoonSpot) — cfg.moon·set({moon}) 의 x·y 는 쓰지 않고 크기 r 과 끄기(null)만 받는다.
-              요청문 「(맨 위 제목,) 가운데에 은빛 초승달(과 별·유성, 아래쪽 대화창)」의 가운데는 표지의 가운데 하늘 띠(제목 아래·대화창 위)이고 달은 그 띠 안에 있다
-              (띠 안 가로 자리는 승인본 왼쪽 — 한가운데로 옮기면 390 에서 토끼 귀와 겹친다. 시험 10회차)
+              요청문·승인본 모두 「제목 아래 하늘 왼쪽」이다(한가운데로 옮기면 390 에서 토끼 귀와 겹친다. 시험 10회차)
      별똥별   5~14초마다 한 번(움직임 줄이기면 없음)
      금테     .px-frame 캔버스 — 잉크·금·금·주황·잉크 5칸 테와 네 모서리 징. 내용은 --px-inset 안쪽
    pxScene.set({...}) 로 바꾼다: bg · sky · density · colors · moon({r} 또는 null) · meteor · dim(true 면 하늘 칸만 남색 체크 디더로 한 번 더 어둡게 —
@@ -1416,15 +1423,10 @@ document.addEventListener("load", ev => { if(PIXEL.on && ev.target.matches && ev
 function pxMoonSpot(nw, nh, r, titleBottom){
   return [Math.max(r + 8, Math.round(nw * .17)), Math.max(r + 10, titleBottom ? titleBottom + r + 6 : Math.round(nh * .16))];
 }
-/* 승인본 잠금 — 표지 대화창 고지 숨김을 CSS 가 덮여도 런타임에 다시 건다(소유자 결정: 표지에는 고지 없음). 흐름 시험이 window.__pxLocks 를 본다 */
+/* 승인본 잠금 — 위 막대를 승인본대로 둔다(런타임). 흐름 시험이 window.__pxLocks 를 본다 */
 function pxLocks(){
   if(window.__pxLocks) return;
   window.__pxLocks = true;
-  const off = n => { if(n.style.getPropertyValue("display") !== "none" || n.style.getPropertyPriority("display") !== "important") n.style.setProperty("display", "none", "important"); };
-  const own = n => [...n.childNodes].some(t => t.nodeType === 3 && t.textContent.trim());
-  // 표지 안 고지·꼬리말 — 대화창 고지 줄(.talk-note)과, 제목·주인공·대화창·선택지 밖에 글을 가진 요소(직접 넣은 p.px-foot 따위)를 숨긴다. 어떤 CSS(display:block 등)로도 되살아나지 않는다(시험 14회차)
-  // 숨긴 요소에는 data-px-locked 를 단다 — 흐름 시험 「표지 고지」가 「표지에 넣은 고지 요소를 지운다」로 알린다(시험 15회차: 숨은 p.love-cover-note 를 찾아 최종 답에 「표지에는 보이지 않는다」고 적었다)
-  const lock = n => { off(n); if(!n.dataset.pxLocked) n.dataset.pxLocked = "cover-note"; };
   // 위 막대 잠금 — .px-bar 에는 달 아이콘·「토끼의 타로 테이블」·처음으로만 둔다. 다른 단추(뒤로 등)는 몸통 마지막 .px-row 로 옮긴다(시험 15회차: 뒤로를 위 막대에 넣어 390 에서 제목이 「토끼의 타로 테이」로 잘렸다)
   const bar = () => { for(const b of document.querySelectorAll(".px-bar")) for(const n of [...b.children]){
       if(n.matches("img, .px-bar-title, .px-home")) continue;
@@ -1432,11 +1434,8 @@ function pxLocks(){
       let row = [...body.children].filter(e => e.matches(".px-row")).pop();
       if(!row){ row = Object.assign(document.createElement("div"), {className: "px-row"}); body.append(row); }
       n.dataset.pxMoved = "bar"; row.append(n); } };
-  const hide = () => { for(const n of document.querySelectorAll(".px-cover .talk-note, .px-cover .px-foot, .px-cover .px-note")) lock(n);
-    for(const n of document.querySelectorAll(".px-cover *")) if(!n.closest(".px-title, .px-hero, .talk, .px-menu") && own(n)) lock(n);
-    bar(); };
-  hide();
-  new MutationObserver(hide).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"]});
+  bar();
+  new MutationObserver(bar).observe(document.documentElement, {childList: true, subtree: true});
 }
 pxLocks();
 const pxScene = (() => {
@@ -1671,7 +1670,7 @@ document.addEventListener("keydown", ev => {
    단계 화면(분야·질문·뽑기·뒤집기·결론):
      const sc = pxScreen({title: "어떤 연애가 궁금해?", home: () => 표지(), note: "카드는 …"})
        → sc.el 화면 칸 · sc.bar 위 막대(달 아이콘·「토끼의 타로 테이블」·처음으로) · sc.heading 제목 · sc.body 몸통(남은 높이 — 선택지·판·더미·단추)
-         · sc.talk 아래 대화창(makeTalk, 한 폭 --talk-w, 이름표 탭, note 는 대화창 안 작은 줄 — 고지 띠를 따로 두지 않는다)
+         · sc.talk 아래 대화창(makeTalk, 한 폭 --talk-w, 이름표 탭. 도트 앱은 고지를 두지 않는다 — note 를 주어도 그리지 않는다)
        옵션: bar(막대 글, 기본 "토끼의 타로 테이블") · icon(막대 아이콘, 기본 IMAGES.moon) · home(처음으로 눌렀을 때, 없으면 단추 없음) · host(넣을 곳, 기본 pxRoot())
    리딩 장면:
      const vn = pxScreen({vn: true, label: "들어가며", skip: () => 결론(), note})
@@ -1772,7 +1771,7 @@ function pxZoom(src, label){
 
 /* ===================== 대화창 — 한 글자씩 찍고, 4줄을 넘으면 문장 단위로 나눠 보인다 =====================
    makeTalk(상자) → {say(줄들, 끝나면), skip(), busy}. 줄 = {name:"이름표(없으면 서술)", text:"대사", face:"얼굴 그림 주소(선택)"}.
-   makeTalk(상자, {note: "고지 문구"}) 면 대화창 맨 아래에 고지를 작게 둔다 — 승인본처럼 결과(리딩) 대화창에만 두고, 표지·화면 아래에 따로 고지 띠를 만들지 않는다.
+   makeTalk(상자, {note: "고지 문구"}) 면 도트 아닌 화면에서 대화창 맨 아래에 고지를 작게 둔다(따로 고지 띠를 만들지 않는다). 도트 앱(토끼 타로)은 고지를 그리지 않는다(승인본·요청문).
    상자 안에 .talk-name · .talk-text · .talk-more(▼) 를 만든다. 쪽 나누기는 paginate() — 문장(. ! ? … 뒤)마다 이어 붙이다 TALK.maxLines 줄을 넘으면
    새 쪽으로 넘긴다. 한 문장이 혼자 넘으면 낱말 단위로 나눈다. 줄 수는 같은 폭·같은 글꼴의 숨은 칸에 넣어 높이 ÷ line-height 로 센다(글자 수로 어림하지 않는다).
    상자를 누르거나 Enter·Space: 찍는 중이면 그 쪽을 다 보이고, 다 보였으면 다음 쪽. 움직임 줄이기 설정이면 바로 다 보인다.
@@ -1830,7 +1829,7 @@ function paginate(text, el, maxLines = TALK.maxLines){
        lines: [{text: "달빛이 …"}, …, {name: "기묘한 토끼", face, text: "…"}],   // 장면 대사(이름표 없으면 서술)
        choices: [{label: "토끼에게 말을 건다", go: () => nav.go(분야)}, {label: "그냥 지나간다", say: [{text: "토끼가 쫄래쫄래 따라온다…"}]}]
      })  → {el, talk, hero, menu}
-   say 선택지는 대사를 찍은 뒤 ▼로 넘기면 선택지로 돌아온다. 표지에는 고지가 없다(승인본·소유자 결정) — note 를 받지 않고, 표지 안에 고지·꼬리말을 넣어도 pxLocks 가 숨긴다.
+   say 선택지는 대사를 찍은 뒤 ▼로 넘기면 선택지로 돌아온다. 표지에는 고지·꼬리말을 넣지 않는다(승인본·요청문 — 흐름 시험 「고지 띠」).
    처음으로 돌아갈 때도 이 함수를 다시 부른다(nav.reset·pxScene.reset 을 함께 한다) */
 function pxCover(o = {}){
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
@@ -1871,8 +1870,7 @@ function makeTalk(box, opt = {}){
   const face = Object.assign(document.createElement("img"), {className: "talk-face px", alt: ""});   // 도트 얼굴 — 화면 배율 그대로(작게 줄이지 않는다)
   const text = Object.assign(document.createElement("p"), {className: "talk-text"});
   const more = Object.assign(document.createElement("span"), {className: "talk-more", textContent: "▼", ariaHidden: "true"});
-  if(opt.note) PX_NOTE.text = opt.note;                     // 도트 앱은 고지를 결론 패널 맨 아래로(PX_NOTE) — 대화창에는 고지 줄이 없다(승인본)
-  const note = opt.note && !PIXEL.on ? Object.assign(document.createElement("p"), {className: "talk-note", textContent: opt.note}) : null;
+  const note = opt.note && !PIXEL.on ?   /* 도트 앱은 고지가 없다(승인본·요청문) */ Object.assign(document.createElement("p"), {className: "talk-note", textContent: opt.note}) : null;
   box.replaceChildren(...[face, name, text, note, more].filter(Boolean));
   let queue = [], page = "", shown = 0, timer = 0, done = null;
   const api = {busy: false};
@@ -1997,7 +1995,29 @@ function drawTableBoard(t, picks){
 /* 도트 카드 뽑기 자리판 — 고른 차례대로 자리가 찬다. 빈 자리는 점선 칸(칸 위 번호표), 고른 자리는 뒷면, 다음 자리는 금빛(승인본).
    const board = document.createElement("div"); pxSeats(board, 주제, picks) — 카드를 고르거나 취소할 때마다 다시 부른다. 뒤집기 화면은 makeFlipBoard.
    buildBoard 에 가짜 카드를 넣고 opacity 로 흐리게 두지 않는다(시험 12회차: 빈 자리가 점선 칸이 아니라 흐린 카드였다 — 흐름 시험 「빈 자리」) */
-function pxSeats(box, t, picks){ seatBoard(box, t, picks || [], "seats"); return box; }
+/* 배열 자리 패널 — 승인본·요청문: 금색 제목(「재회 타로 · 말굽 7장」), 빈 점선 칸 자리판, 그 아래 자리 범례(「1 배경 2 현재 3 가까운 흐름 …」, 금테 칸).
+   도트 앱에서 pxSeats 가 판을 .px-seat-panel 로 감싸 제목(.px-seat-head)·범례(.px-seat-legend)를 넣는다 — 제목·범례를 따로 짓지 않는다.
+   제목의 배열 이름은 topic.spread(예: "나·상대·관계") → 미리 둔 배열 이름(말굽·십자·길) 차례, 범례 낱말은 자리 short(없으면 name — 짧게 「배경」「신호」처럼 둔다).
+   카드 수는 이 제목에 나온다(분야 카드에는 아이콘과 이름만 — 요청문) */
+const LAYOUT_NAMES = {horseshoe: "말굽", cross: "십자", path: "길"};
+function pxSeats(box, t, picks){
+  seatBoard(box, t, picks || [], "seats");
+  if(typeof PIXEL !== "undefined" && PIXEL.on){ seatPanel(box, t); if(!box.parentElement) queueMicrotask(() => seatPanel(box, t)); }
+  return box;
+}
+function seatPanel(box, t){
+  const host = box.parentElement; if(!host) return;
+  let panel = host.matches(".px-seat-panel") ? host : null;
+  if(!panel){ panel = Object.assign(document.createElement("div"), {className: "px-seat-panel"}); host.insertBefore(panel, box); panel.append(box); }
+  const spread = t.spread || LAYOUT_NAMES[t.layout] || "";
+  let head = panel.querySelector(":scope > .px-seat-head");
+  if(!head){ head = Object.assign(document.createElement("p"), {className: "px-seat-head"}); panel.prepend(head); }
+  head.textContent = t.name + " · " + (spread ? spread + " " : "") + t.positions.length + "장";
+  let legend = panel.querySelector(":scope > .px-seat-legend");
+  if(!legend){ legend = Object.assign(document.createElement("p"), {className: "px-seat-legend"}); panel.append(legend); }
+  legend.replaceChildren(...t.positions.map((pos, i) => { const k = Object.assign(document.createElement("span"), {className: "px-seat-key"});
+    k.append(Object.assign(document.createElement("b"), {textContent: i + 1}), " " + (pos.short || pos.name)); return k; }));
+}
 function seatBoard(box, t, picks, kind){
   const lay = layoutOf(t.layout);
   const usePts = lay && Array.isArray(lay.pts) && lay.pts.length === t.positions.length;
