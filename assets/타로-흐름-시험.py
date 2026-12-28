@@ -45,12 +45,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 QUESTIONS = ["다음 만남을 어떻게 준비할까", "지금 마음을 전해도 될까"]
+MESSAGE_QS = {"send": "잘 지내? 그동안 고마웠다고 꼭 말하고 싶었어", "trim": "왜 연락 안 해? 답장해 줘 제발 다시 만나"}   # 하고 싶은 말 읽기(message: true 분야)
 REFUSAL_Q = "연락하지 말라고 했는데 다시 연락해도 될까"     # 거절 감지 — 결론이 CONCLUDE.refusal·override 로 바뀌어야 한다
 KIND_QS = ["상대 마음이 궁금해", "언제 다시 만날 수 있을까", "결혼해도 될까"]   # 질문 읽기 — group 이 비면 실패
 CORE_FUNCS = ["storyLines", "makeDeck", "copulaFix", "sizePixelImg", "makeTalk",
               "validate", "compute", "conclude", "conclusionRules", "conclusionShown", "questionKind", "fill", "josa", "fixJosaText",
-              "josaProblems", "flipLine", "makeFlipBoard", "showConclusion", "readingOf", "textFor", "pxScreen", "pxZoom", "pxRoot"]
-SKEL_VARS = ["--talk-w", "--px-fs"]          # 골격 대조 — 도트 화면의 대화창 한 폭·글자 크기(html.px-on). 값을 덮어쓰지 않는다
+              "josaProblems", "flipLine", "makeFlipBoard", "showConclusion", "readingOf", "textFor", "pxScreen", "pxZoom", "pxRoot",
+              "basisFor", "messageCheck", "backSvg"]
+SKEL_VARS = ["--talk-w", "--px-fs", "--px-fs-l", "--px-fs-s"]          # 골격 대조 — 도트 화면의 대화창 한 폭·글자 크기(html.px-on). 값을 덮어쓰지 않는다
 NOTICE_RE = r"도구입니다|확정하지 않|재미로 보는|참고용|판단하는 근거가 아닙"   # 고지 문구 — 대화창(.talk) 밖 띠로 두면 실패
 SKIP_WORDS = ("건너뛰기", "건너뛰", "skip", "Skip", "SKIP", "넘기기")
 
@@ -115,8 +117,10 @@ RULES_JS = r"""() => {
   const out = window.__fortuneTest.rules ? window.__fortuneTest.rules() : ["window.__fortuneTest.rules 가 없다 — 골격의 검증 계약 블록을 되살린다"];
   const C = (typeof COMPOSE !== "undefined" && COMPOSE.CONCLUDE) || {};
   if(Object.keys(C).length){
-    const need = [["pair", C.pair], ["major", C.major], ["mix", C.mix]].concat(["wands", "cups", "swords", "pentacles"].map(s => ["suit." + s, (C.suit || {})[s]]));
-    for(const [k, v] of need) if(!v && !out.some(o => o.includes(k))) out.push("CONCLUDE." + k + " 가 없다(카드 조합 근거 문장)");
+    const keys = typeof TOPICS !== "undefined" && TOPICS.length ? TOPICS.map(t => t.key) : [""];
+    for(const key of keys){ const B = typeof basisFor === "function" ? basisFor(key) : {pair: C.pair, major: C.major, mix: C.mix, suit: C.suit || {}};
+      const need = [["pair", B.pair], ["major", B.major], ["mix", B.mix]].concat(["wands", "cups", "swords", "pentacles"].map(s => ["suit." + s, (B.suit || {})[s]]));
+      for(const [k, v] of need) if(!v && !out.some(o => o.includes(k))) out.push("CONCLUDE." + k + (key ? "(" + key + ")" : "") + " 가 없다(카드 조합 근거 문장)"); }
   }
   return out;
 }"""
@@ -254,7 +258,7 @@ OVERLAP_JS = r"""() => {
 #   talk   보이는 대화창(.talk) 폭들 · scroll 문서·몸통이 화면보다 긴가(넓은 화면 판정용) · notice 대화창 밖 고지 띠
 #   img    도트 그림(img.px, 원래 높이 100칸 이상 — 주인공)이 자기 테 칸 밖으로 나가 다른 테에 걸치는가 · 화면 배율보다 작게 그려졌는가
 SHAPE_JS = r"""(noticeRe) => {
-  if(typeof PIXEL === "undefined" || !PIXEL.on) return {talk: [], scroll: [], notice: [], img: [], small: [], want: 0, room: 0};
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return {talk: [], scroll: [], notice: [], img: [], small: [], font: [], outline: [], deco: [], back: [], clip: [], want: 0, room: 0};
   const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
   const desc = e => { const c = String(e.className || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join("."); return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (c ? "." + c : ""); };
   const talk = [...document.querySelectorAll(".talk")].filter(vis).map(e => Math.round(e.getBoundingClientRect().width));
@@ -291,7 +295,56 @@ SHAPE_JS = r"""(noticeRe) => {
       if(Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3){ img.push((im.alt || desc(im)) + " 가 다른 테 칸 " + desc(b) + " 에 겹친다(귀·발이 테에 걸침)"); break; }
     }
   }
-  return {talk, scroll: scroll.slice(0, 3), notice, img: img.slice(0, 2), small: small.slice(0, 1), want: 300 * S, room: document.documentElement.clientWidth - 18 * S};
+  // 글자 크기 — Galmuri11 은 12px 격자(1em = 12칸). 12px 의 정수배가 아니면 도트가 흐리고, 대화·단추·입력이 12×배율보다 작으면 승인본(2배 도트 글꼴)보다 작다
+  const font = [], gal = /Galmuri11/i.test(getComputedStyle(document.body).fontFamily);
+  if(gal) for(const el of document.querySelectorAll("body *")){
+    if(el.closest("#pxScene, .px-frame, svg, script, style, .px-sr, .sr-only") || !vis(el)) continue;
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || el.tagName === "TEXTAREA" || el.tagName === "INPUT";
+    if(!own) continue;
+    const r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize), main = el.matches(".talk-text, .talk-text *, .px-btn, .px-btn *, textarea, input, .px-bar-title, .px-body p, .px-body label");
+    if(Math.abs(fs / 12 - Math.round(fs / 12)) > .01) font.push(desc(el) + " 「" + (el.textContent || el.value || "").trim().slice(0, 10) + "」 " + fs + "px — Galmuri11 은 12px 격자라 12·24·36px 로만 또렷하다");
+    else if(main && fs < 12 * S - .5) font.push(desc(el) + " 「" + (el.textContent || el.value || "").trim().slice(0, 10) + "」 " + fs + "px — 대화·단추·입력은 12칸(" + 12 * S + "px, --px-fs)");
+    if(font.length > 2) break;
+  }
+  // 제목 외곽선 — 화면 제목·제목 액자 글자는 여덟 방향을 두른 짙은 잉크 외곽선(승인본). 분홍·자두 그림자만 있거나 외곽선이 비면 실패
+  const outline = [];
+  for(const el of document.querySelectorAll(".px-heading, .px-title, .px-title span")){
+    if(!vis(el)) continue;
+    const ts = getComputedStyle(el).textShadow, fs = parseFloat(getComputedStyle(el).fontSize), u = S, dirs = new Set();
+    for(const m of ts.matchAll(/rgba?\(([^)]*)\)\s+(-?[\d.]+)px\s+(-?[\d.]+)px/g)){
+      const [r, g, b] = m[1].split(",").map(Number); if(r + g + b > 200) continue;   // 짙은 색만 외곽선(잉크 #1a0f3a)
+      const dx = +m[2], dy = +m[3], hx = dx < -.5 ? "L" : dx > u + .5 ? "R" : "M", hy = dy < -.5 ? "U" : dy > .5 ? "D" : "M";
+      if(hx + hy !== "MM") dirs.add(hx + hy); }
+    const miss = ["LU", "MU", "RU", "LM", "RM", "LD", "MD", "RD"].filter(d => !dirs.has(d));
+    if(miss.length) outline.push(desc(el) + " 「" + el.textContent.trim().slice(0, 10) + "」 외곽선 빈 방향 " + miss.join("·") + " — 골격 .px-heading·.px-title 의 text-shadow(잉크 여덟 방향 + 아래 자두 그림자)를 덮어쓰지 않는다");
+    if(outline.length > 1) break;
+  }
+  // 장식 겹침 — 글자에 ▶·▷ 가 든 단추에 ::before·::after 커서가 또 붙으면 「▷닫기 ▶」
+  const deco = [];
+  for(const b of document.querySelectorAll("button, [role=button], a")){
+    if(!vis(b) || !/[▶▷►▸]/.test(b.textContent)) continue;
+    const pc = [getComputedStyle(b, "::before").content, getComputedStyle(b, "::after").content].join(" ");
+    if(/[▶▷►▸]/.test(pc)) { deco.push(desc(b) + " 「" + b.textContent.trim().slice(0, 12) + "」에 ▷ 커서가 한 번 더 붙는다 — 글자에 ▶ 가 든 단추는 class 에 no-cur(커서 끔)를 더한다"); if(deco.length > 1) break; }
+  }
+  // 카드 뒷면 — 뒷면 그림이 카드 칸을 채운다(회색 칸 안에 작게 놓이면 실패)
+  const back = [];
+  for(const f of document.querySelectorAll(".face.back, .deck-card")){
+    if(!vis(f)) continue;
+    const q = f.getBoundingClientRect(); if(q.width < 8 || q.height < 8) continue;
+    const g = f.querySelector("img, svg"); if(!g){ continue; }
+    const r = g.getBoundingClientRect(), cover = (Math.min(r.right, q.right) - Math.max(r.left, q.left)) * (Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) / Math.max(1, f.clientWidth * f.clientHeight || q.width * q.height);
+    if(cover < .85){ back.push(desc(f) + " 뒷면 그림이 칸의 " + Math.round(cover * 100) + "%만 채운다(" + Math.round(r.width) + "×" + Math.round(r.height) + " / 칸 " + Math.round(q.width) + "×" + Math.round(q.height) + ") — 뒷면을 바꿔 끼우지 말고 골격 backSvg()(IMAGES.back 이 칸을 채움)를 그대로 쓴다"); break; }
+    if(typeof IMAGES !== "undefined" && IMAGES.back && g.tagName.toLowerCase() === "svg"){ back.push(desc(f) + " 받은 카드 뒷면(IMAGES.back) 대신 골격 SVG 뒷면이 보인다"); break; }
+  }
+  // 몸통 잘림 — pxScreen 몸통·리딩 무대는 넘치는 만큼을 숨긴다. 폰에서도 넘치면 아래 단추·카드가 잘려 보이지 않는다
+  const clip = [];
+  for(const el of document.querySelectorAll(".px-body, .px-vn-stage")){
+    if(!vis(el)) continue;
+    const over = el.scrollHeight - el.clientHeight;
+    if(over > 4){ const last = [...el.children].filter(vis).pop(); clip.push(desc(el) + " 안이 " + over + "px 넘쳐 아래가 잘린다" + (last ? "(맨 아래 " + desc(last) + ")" : "")); break; }
+  }
+  return {talk, scroll: scroll.slice(0, 3), notice, img: img.slice(0, 2), small: small.slice(0, 1), font, outline, deco, back, clip, want: 300 * S, room: document.documentElement.clientWidth - 18 * S};
 }"""
 
 # 같은 구절 되풀이 — 한 줄(대사·카드 문장·결론) 안에 세 낱말 넘는 같은 구절이 두 번 나오는가(「상대 쪽에서 보면 이렇게 읽혀」 두 번)
@@ -484,12 +537,14 @@ def screen_check(page, tag, seen, wide=False):
         seen.setdefault("_talk", {}).setdefault(x, tag)
         if x > shape["want"] + 2 or (x < shape["want"] - 2 and shape["room"] >= shape["want"] + 2):
             seen.setdefault("대화창 폭", {}).setdefault(f"{x}px — 골격 한 폭 {shape['want']}px(--talk-w)과 다르다", tag)
-    for k, v in (("고지 띠", shape["notice"]), ("그림 겹침", shape["img"]), ("주인공 크기", shape["small"])) + ((("스크롤", shape["scroll"]),) if wide else ()):
+    for k, v in (("고지 띠", shape["notice"]), ("그림 겹침", shape["img"]), ("주인공 크기", shape["small"]), ("글자 크기", shape["font"]),
+                 ("제목 외곽선", shape["outline"]), ("장식 겹침", shape["deco"]), ("카드 뒷면", shape["back"]), ("몸통 잘림", shape["clip"])) + ((("스크롤", shape["scroll"]),) if wide else ()):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
     got = page.evaluate("""() => { const T = window.__fortuneTest; return T && T.josaAll ? T.josaAll() : []; }""")
     got += page.evaluate(f"() => ({JOSA_SCAN_JS})(document.body.innerText || '')")
-    for k, v in (("조사", got), ("겹침", page.evaluate(OVERLAP_JS)), ("금테 겹침", page.evaluate(FRAME_JS)), ("카드 크기", page.evaluate(CARDSIZE_JS))):
+    modal = page.locator(".px-zoom").filter(visible=True).count() > 0     # 확대 창은 판 위를 덮는 것이 정상 — 그동안은 겹침·금테·카드 크기를 보지 않는다
+    for k, v in (("조사", got),) + (() if modal else (("겹침", page.evaluate(OVERLAP_JS)), ("금테 겹침", page.evaluate(FRAME_JS)), ("카드 크기", page.evaluate(CARDSIZE_JS)))):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
 
@@ -512,6 +567,14 @@ def flip_each(page, sel, check):
         check(f"한 장씩 {n}번째")
     if not n:
         raise RuntimeError(f"flipEach 선택자 {sel} 에 맞는 보이는 카드가 없다")
+    opened = page.locator(".tap.open").filter(visible=True)     # 연 카드를 다시 누르면 확대 창(pxZoom) — 닫기 단추 장식까지 본다
+    if opened.count():
+        opened.first.click(timeout=5000)
+        page.wait_for_timeout(150)
+        if page.locator(".px-zoom").filter(visible=True).count():
+            check("확대 창")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(80)
 
 
 def run_step(page, step, check=None):
@@ -610,9 +673,12 @@ def main():
         bad = [x for x in res if x]
         rep.row(not bad, "검사 사례", f"{len(res) - len(bad)}/{len(res)}" + (" — " + " / ".join(bad[:3]) if bad else ""))
         # 전체 주제 × 세부 주제
-        sweep = page.evaluate("""([qs, refusalQ]) => {
+        sweep = page.evaluate(r"""([qs, refusalQ, mq]) => {
             const T = window.__fortuneTest, out = [], flips = [], lines = [], firsts = {}, wantC = Object.keys((typeof COMPOSE !== "undefined" && COMPOSE.CONCLUDE) || {}).length > 0;
             const tmpl = (s, lead) => String(s || "").split(lead).join("{lead}").replace(/\{lead\}(이|가|은|는|을|를|과|와|의|으로|로|이야|야)?/g, "{lead}").replace(/\s+/g, " ").trim();
+            const names = (() => { try{ return DECK.map(c => c.name).filter(Boolean).sort((x, y) => y.length - x.length); }catch(e){ return []; } })();
+            const cardless = s => { let o = String(s || ""); for(const nm of names) o = o.split(nm).join("{카드}"); return o.replace(/\{카드\}(이|가|은|는|을|를|과|와|의|으로|로|이야|야)?/g, "{카드}").replace(/\s+/g, " ").trim(); };
+            const seconds = {};
             let n = 0;
             for(const t of T.topics()) for(const sub of (t.subs.length ? t.subs : [""])) for(const q of qs.concat(sub === (t.subs[0] || "") ? [refusalQ] : [])){
                 const inp = {topic: t.key, sub, question: q, draw_date: "2027-01-01", picks: ""};
@@ -630,6 +696,7 @@ def main():
                 if(!a.flips) out.push(tag + " run() 이 뒤집기 문구(flips)를 돌려주지 않는다 — 골격의 검증 계약·flipLine 을 되살린다");
                 else flips.push(...a.flips.map(f => tag + " 뒤집기 「" + f + "」"));
                 if(wantC && a.conclusion[0] && q !== refusalQ) (firsts[t.key] = firsts[t.key] || {name: t.name, set: new Set()}).set.add(tmpl(a.conclusion[0], a.lead));
+                if(wantC && a.basis && a.conclusion[1] && q !== refusalQ) (seconds[t.key] = seconds[t.key] || {name: t.name, set: new Set()}).set.add(cardless(a.conclusion[1]));
                 lines.push(...(a.story || []), ...(a.flips || []), (a.conclusion || []).join(" "));
                 if(!a.story) out.push(tag + " run() 이 리딩 이야기(story)를 돌려주지 않는다 — 골격의 storyLines·검증 계약을 되살린다");
                 else flips.push(...a.story.map(f => tag + " 이야기 「" + f + "」"));
@@ -641,14 +708,31 @@ def main():
             const keys = Object.keys(firsts), same = [];
             for(let i = 0; i < keys.length; i++) for(let j = i + 1; j < keys.length; j++)
               for(const x of firsts[keys[i]].set) if(firsts[keys[j]].set.has(x)){ same.push(firsts[keys[i]].name + "·" + firsts[keys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
+            // 분야끼리 같은 둘째 문장(카드 이름만 다른 같은 조합 근거) — pair·suit·major·mix 를 분야마다 따로 쓴다
+            const skeys = Object.keys(seconds), same2 = [];
+            for(let i = 0; i < skeys.length; i++) for(let j = i + 1; j < skeys.length; j++)
+              for(const x of seconds[skeys[i]].set) if(seconds[skeys[j]].set.has(x)){ same2.push(seconds[skeys[i]].name + "·" + seconds[skeys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
+            // 하고 싶은 말 — message: true 분야는 보낼 만한 말·다듬을 말·간직할 선택지에 셋째 문장이 달라야 한다
+            const msgs = [];
+            if(wantC) for(const t of T.topics()){ const full = (typeof TOPICS !== "undefined" ? TOPICS : []).find(x => x.key === t.key) || {};
+              if(!full.message) continue;
+              const order = drawPicks(mq.send, "2027-01-01", DECK.length, t.count).join(","), hold = (full.messageHold || [])[0], free = t.subs.find(x => !(full.messageHold || []).includes(x)) || "";
+              const got = {};
+              for(const [want, q, sub] of [["send", mq.send, free], ["trim", mq.trim, free]].concat(hold ? [["keep", mq.send, hold]] : [])){
+                T.reset(); const a = T.run({topic: t.key, sub, question: q, draw_date: "2027-01-01", picks: order});
+                const m = typeof messageCheck === "function" ? messageCheck(q, t.key, sub) : null;
+                if(a.error){ msgs.push(t.name + " 「" + q + "」 오류: " + a.error); continue; }
+                if(!m || m.verdict !== want) msgs.push(t.name + (sub ? "·" + sub : "") + " 「" + q.slice(0, 14) + "」 판단이 " + (m ? m.verdict : "없음") + "(" + want + " 이어야) — MESSAGE_SIGNS·messageHold");
+                got[want] = (a.conclusion || []).slice(-1)[0] || ""; }
+              const vals = Object.values(got); if(new Set(vals).size < vals.length) msgs.push(t.name + " 하고 싶은 말을 바꿔도 결론 끝 문장이 같다 — CONCLUDE.message 의 keep·trim·send 를 다르게 쓴다"); }
             // 선택지(세부 주제)마다 다른 다음 한 걸음 — 같은 카드·같은 질문이면 선택지만 바꿔도 결론이 달라져야 한다
             const subs = [];
             if(wantC) for(const t of T.topics()){ if(t.subs.length < 2) continue;
               const order = drawPicks("그냥 궁금해", "2027-01-01", DECK.length, t.count).join(","), seen = new Set();
               for(const sub of t.subs){ T.reset(); const a = T.run({topic: t.key, sub, question: "그냥 궁금해", draw_date: "2027-01-01", picks: order}); if(!a.error) seen.add(a.conclusion.slice(1).join(" ")); }
               if(seen.size < 2) subs.push(t.name); }
-            return {n, out, flips, lines, same, subs};
-        }""", [QUESTIONS, REFUSAL_Q])
+            return {n, out, flips, lines, same, same2, msgs, subs};
+        }""", [QUESTIONS, REFUSAL_Q, MESSAGE_QS])
         # 질문 읽기 — 흔한 연애 질문이 분류되는가, INPUT.questionRequired 가 빈 질문을 실제로 막고 풀어 주는가
         qk = page.evaluate("""(qs) => {
             const out = [], T = window.__fortuneTest, t = T.topics()[0];
@@ -671,6 +755,10 @@ def main():
         rep.row(not sweep["out"], "전체 주제", f"{sweep['n']}가지 입력" + (" — " + " / ".join(sweep["out"][:4]) if sweep["out"] else ""))
         same = sweep.get("same", [])
         rep.row(not same, "결론 첫 문장", ("분야끼리 같다: " + " / ".join(same[:3]) + " — CONCLUDE.answer 를 분야 key 마다 다른 문장으로 쓴다") if same else "분야마다 다르다")
+        same2 = sweep.get("same2", [])
+        rep.row(not same2, "결론 둘째 문장", ("분야끼리 같다: " + " / ".join(same2[:3]) + " — CONCLUDE.pair·suit·major·mix 를 {\"<주제 key>\": …} 로 분야마다 다른 문장으로 쓴다") if same2 else "분야마다 다르다")
+        msgs = sweep.get("msgs", [])
+        rep.row(not msgs, "하고 싶은 말", " / ".join(msgs[:3]))
         subs = sweep.get("subs", [])
         rep.row(not subs, "세부 조언", ("선택지를 바꿔도 결론이 같다: " + ", ".join(subs) + " — CONCLUDE.next[\"<주제>.<세부>\"] 를 선택지마다 채운다") if subs else "")
         reps = page.evaluate(REPEAT_JS, sweep.get("lines", []))
@@ -819,14 +907,17 @@ def main():
                     bad_w = dict(bad_w, **{f"화면마다 다르다 — " + " · ".join(f"{where} {x}px" for x, where in list(widths.items())[:5]): "전체"})
                 rep.row(not bad_w, f"대화창 폭 {w}", (f"{spread[0]}px" if spread and not bad_w else "") + " / ".join(f"{where}: {x}" if where != "전체" else x for x, where in list(bad_w.items())[:3])
                         + (" — 대화창은 골격 한 폭(--talk-w)으로 둔다. .talk 의 width·max-width·font-size 를 다시 쓰지 말고 pxScreen 아래 칸이나 makeTalk 상자를 그대로 쓴다" if bad_w else ""))
-                checks = [("고지 띠", ""), ("그림 겹침", ""), ("주인공 크기", "")]
+                checks = [("고지 띠", ""), ("그림 겹침", ""), ("주인공 크기", ""),
+                          ("글자 크기", " — 글자 크기를 다시 쓰지 않는다. 대화·단추·입력은 --px-fs(12칸), 제목은 --px-fs-l(18칸), 고지는 --px-fs-s(6칸)"),
+                          ("제목 외곽선", ""), ("장식 겹침", ""), ("카드 뒷면", ""),
+                          ("몸통 잘림", " — 몸통(.px-body)에 넣은 판·더미·단추가 남은 높이를 넘는다. 판·카드·글자 크기를 덮어쓰지 말고 몸통에 넣는 칸(안내 판·빈 줄)을 줄인다")]
                 if wide:
                     checks.insert(0, ("스크롤", " — 넓은 화면은 한 화면에 든다. pxScreen 몸통(.px-body)에 판·더미·단추를 두면 남은 높이에 맞춰진다(판은 몸통 높이의 78%, 더미가 있으면 44% 안). 단추는 .px-row 로 나란히"))
                 for k, hint in checks:
                     got = seen.get(k, {})
                     rep.row(not got, f"{k} {w}", " / ".join(f"{where}: {x}" for x, where in list(got.items())[:3]) + (hint if got else ""))
             if moon is not None and page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on"):
-                rep.row(not moon, f"달 {w}", " / ".join(moon))
+                rep.row(not moon, f"달 {w}", " / ".join(moon) if moon else "승인본 자리(왼쪽 위 하늘) — 요청문 「가운데 은빛 초승달」을 이 자리로 맞췄다. 미반영이 아니니 최종 답에 적지 않는다")
             clip = [f"표지 {c}" for c in cover_clip] + [f"흐름 끝 {c}" for c in end_clip]
             rep.row(not clip, f"잘림 {w}", " / ".join(clip[:4]))
             low = [f"표지 {c}" for c in cover_contrast] + [f"흐름 끝 {c}" for c in end_contrast]

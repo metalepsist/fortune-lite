@@ -43,7 +43,7 @@
                      고지는 결과 대화창 makeTalk(상자, {note}) 작은 줄(승인본). 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
                      배경 층을 새로 만들지 않고 body·#app 에 배경색을 칠하지 않는다(★ 쌓임 고정)
     makeTalk(상자)   RPG 대화창 — 한 글자씩, 4줄을 넘으면 문장 단위로 쪽을 나눈다(paginate). 대사를 손으로 자르지 않는다.
-                     도트 앱에서는 승인본 모양(한 폭 --talk-w 300칸 · 이름표 탭 · 10칸 글자)이고 화면마다 폭이 같다. 폭·글자 크기를 다시 쓰지 않는다
+                     도트 앱에서는 승인본 모양(한 폭 --talk-w 300칸 · 이름표 탭 · 12칸 글자 = Galmuri11 2배)이고 화면마다 폭이 같다. 폭·글자 크기를 다시 쓰지 않는다
     pxScreen(옵션)   도트 앱의 단계 화면 틀 — 위 막대(달·「토끼의 타로 테이블」·처음으로) / 제목(.px-heading, 테두리 없는 외곽선 글씨) / 몸통(.px-body) /
                      아래 대화창(note 고지 포함). {vn: true} 면 리딩 장면(라벨·건너뛰기 ▶▶·큰 토끼 정수배 또는 금테 카드). 1280×900 에서 한 화면에 든다.
                      단추는 .px-btn(분홍)·.px-btn.sub(보라), 가로 줄은 .px-row. pxZoom(그림, 라벨) 카드 크게 보기(makeFlipBoard 가 연 카드에 저절로)
@@ -154,7 +154,10 @@
   .slot.open .flip{transform:rotateY(180deg);}
   .face{position:absolute;inset:0;border:1.5px solid var(--line);border-radius:6px;backface-visibility:hidden;overflow:hidden;}
   .face.back{background:var(--back);color:var(--back-ink);}
-  .face.back svg{display:block;width:100%;height:100%;}
+  .face.back svg,.face.back img.back-img{display:block;width:100%;height:100%;}
+  .face.back img.back-img{object-fit:fill;image-rendering:pixelated;}
+  /* 도트 판의 뒷면 — 칸 테두리·회색 바탕 없이 뒷면 그림이 칸을 채운다(시험 8회차: 20×30 그림을 정수배로 넣어 회색 칸 안에 작게 놓였다 — 흐름 시험 「카드 뒷면」) */
+  html.px-on .face.back{border:0;border-radius:0;background:var(--px-deep,var(--back));}
   .face.front{background:var(--card);transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;
     padding:4px;text-align:center;font-size:.72rem;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;}
   .face.front .card-img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -167,7 +170,7 @@
     padding:calc(var(--u,2px) * 3) calc(var(--u,2px) * 2);box-sizing:border-box;scrollbar-color:var(--px-gold,#888) transparent;}
   .deck-card{position:relative;aspect-ratio:5/8;margin:0;padding:0;scroll-snap-align:start;border:calc(var(--u,2px) * 1) solid var(--px-gold,var(--line));background:var(--px-deep,var(--back));
     color:var(--back-ink);cursor:pointer;}
-  .deck-card img,.deck-card svg{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;}
+  .deck-card img,.deck-card svg{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;}
   .deck-card[aria-pressed=true]{outline:calc(var(--u,2px) * 1.5) solid var(--px-pink,var(--accent));transform:translateY(calc(var(--u,2px) * -2));}
   .deck-card .order{position:absolute;top:2px;left:2px;min-width:16px;background:var(--px-deep,var(--card));color:var(--px-cream,var(--ink));
     font-size:.68rem;font-weight:800;line-height:16px;text-align:center;}
@@ -235,11 +238,11 @@
      글자 굵기는 같은 색을 오른쪽 1칸 겹치고 잉크 외곽선·자두색 그림자를 두르는 도트 굵게(승인본과 같은 방식). 테 안쪽 여백은 좌우 8칸 */
   html.px-on .px-title{--i:var(--px-ink);--q:calc(-1 * var(--u));--u2:calc(2 * var(--u));
     margin:0 auto;width:max-content;max-width:100%;padding:calc(var(--u) * 3) calc(var(--u) * 9) calc(var(--u) * 5) calc(var(--u) * 8);text-align:center;
-    background:#23168a;color:var(--px-cream);font:400 calc(var(--u) * 15)/calc(var(--u) * 19) var(--font);letter-spacing:0;word-break:keep-all;
+    background:#23168a;color:var(--px-cream);font:400 var(--px-fs-l)/calc(var(--u) * 22) var(--font);letter-spacing:0;word-break:keep-all;
     border:calc(var(--u) * 3) solid var(--px-gold);border-color:#ffe6ad var(--px-amber) var(--px-amber) #ffe6ad;
     box-shadow:0 0 0 var(--u) var(--px-ink),inset 0 0 0 var(--u) var(--px-ink);
     text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),
-      0 var(--u) var(--i),var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),
+      0 var(--u) var(--i),var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),var(--q) var(--q) var(--i),var(--u2) var(--q) var(--i),
       0 var(--u2) var(--px-plum),var(--u) var(--u2) var(--px-plum),var(--u2) var(--u2) var(--px-plum);}
   html.px-on .px-title span{display:block;} html.px-on .px-title span+span{color:var(--px-pink);}
   .px-cover,.cover.px-cover{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:calc(var(--u) * 4);
@@ -262,7 +265,7 @@
   .px-btn:focus-visible{outline:none;color:var(--px-gold);}
   /* 안내 글 — 대화창과 같은 폭의 얇은 판(남색 바탕 크림 글, 대비 4.5:1 넘음). 화면 가득 찬 띠로 따로 두지 않는다 */
   .px-foot{margin:calc(var(--u) * 2) 0 0;padding:calc(var(--u) * 2) calc(var(--u) * 4);background:var(--px-deep);color:var(--px-cream);
-    box-shadow:0 0 0 var(--u) var(--px-ink);font-size:calc(var(--u) * 5.5);line-height:1.5;text-align:center;
+    box-shadow:0 0 0 var(--u) var(--px-ink);font-size:var(--px-fs-s,calc(var(--u) * 6));line-height:1.5;text-align:center;
     white-space:normal;word-break:keep-all;overflow-wrap:break-word;}   /* anywhere 는 "확정하지"처럼 낱말 가운데를 끊는다 */
   /* .px-fit 안 img.px — 칸에 들어가는 가장 큰 정수배(카드 뒷면·아이콘 등). 소수배로 늘리지 않는다 */
   .px-fit{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;}
@@ -272,13 +275,15 @@
   /* ===================== 승인본 화면 부품 — 한 폭 대화창·이름표 탭·분홍 단추·위 막대·제목 글씨·화면 틀(pxScreen) =====================
      --talk-w  대화창·선택지·판이 쓰는 한 폭(300칸, 2배면 600px). 표지·분야·질문·뽑기·뒤집기·리딩·결론 모두 같은 폭이다.
                덮어쓰거나 .talk 의 width 를 다시 쓰지 않는다(시험 7회차: 표지 403·리딩 720·분야 548·뒤집기 688px로 화면마다 달랐다 — 흐름 시험 「대화창 폭」·「골격 대조」)
-     글자      도트 글꼴 10칸(2배면 20px, --px-fs), 단추 12칸, 화면 제목 15칸. 글자 크기를 px 로 다시 박지 않는다(시험: 14px 대화창)
+     글자      Galmuri11 은 12px 격자 글꼴이라 12px 의 정수배일 때만 또렷하다 — 대화·단추·입력·위 막대 12칸(--px-fs, 2배면 24px = 글꼴 2배),
+               제목 액자·화면 제목 18칸(--px-fs-l, 2배면 36px. 폭 600px 아래 화면 제목은 12칸), 고지 작은 줄 6칸(--px-fs-s, 12px).
+               글자 크기를 px·칸으로 다시 박거나 줄이지 않는다(시험 8회차: 단추 18px·질문 16px·대화 20px 로 줄여 승인본보다 작고 흐렸다 — 흐름 시험 「글자 크기」)
      이름표    .talk-name 은 대화창 왼쪽 위 테에 걸친 탭(승인본). 대화창 위에 20칸을 비워 둔다
      단추      .px-btn 분홍(고르면 밝은 분홍·▶), .px-btn.sub 보라(종류·시기 다시 고르기·처음으로·뒤로). 표지 선택지는 대화창 안 글자 단추
      위 막대   .px-bar — 왼쪽 달 아이콘·「토끼의 타로 테이블」, 오른쪽 「처음으로」(분야 고르기부터). 제목 .px-heading 은 판 없이 잉크 외곽선 글씨(제목 액자·테두리 상자 아님)
      화면 틀   .px-screen = 위 막대 / 제목 / 몸통(.px-body, 남은 높이 — 판·더미·선택지) / 대화창. 화면 높이 안에 들어간다(1280×900 에서 스크롤 없음).
                리딩 장면은 .px-vn = 위(라벨 · 건너뛰기) / 무대(.px-vn-stage, 큰 토끼 정수배 또는 금테 카드) / 넓은 대화창 */
-  html.px-on{--talk-w:calc(var(--u) * 300);--px-fs:calc(var(--u) * 10);}
+  html.px-on{--talk-w:calc(var(--u) * 300);--px-fs:calc(var(--u) * 12);--px-fs-l:calc(var(--u) * 18);--px-fs-s:calc(var(--u) * 6);}
   html.px-on body{font-size:var(--px-fs);line-height:1.3;}
   html.px-on .talk{width:min(100%,var(--talk-w))!important;max-width:100%;margin:calc(var(--u) * 20) auto 0;padding:calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 7);
     grid-template-columns:auto minmax(0,1fr);gap:var(--u) calc(var(--u) * 5);align-items:start;font-size:var(--px-fs);}
@@ -290,24 +295,31 @@
   html.px-on .talk-face[hidden]~.talk-text{grid-column:1 / -1;}
   html.px-on .px-vn .talk-text{min-height:calc(1.3em * 4);}
   html.px-on .talk-more{right:calc(var(--u) * 4);bottom:var(--u);color:var(--px-gold);}
-  html.px-on .px-btn{padding-left:calc(var(--u) * 16);background:#b8336f;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #7a1e4b,0 0 0 var(--u) var(--px-ink);
-    font-size:calc(var(--u) * 12);line-height:1.2;text-shadow:var(--u) 0 currentColor;min-height:calc(var(--u) * 20);}
+  html.px-on .px-btn{padding-left:calc(var(--u) * 18);background:#b8336f;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #7a1e4b,0 0 0 var(--u) var(--px-ink);
+    font-size:var(--px-fs);line-height:1.2;text-shadow:var(--u) 0 currentColor;min-height:calc(var(--u) * 20);}
   html.px-on .px-btn:hover,html.px-on .px-btn:focus-visible,html.px-on .px-btn[aria-pressed=true]{background:#f7a8c8;color:var(--px-ink);}
   html.px-on .px-btn.sub,html.px-on .px-btn.nav-back{background:#3b23b0;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #1f1270,0 0 0 var(--u) var(--px-ink);}
   html.px-on .px-btn.sub:hover,html.px-on .px-btn.sub:focus-visible,html.px-on .px-btn.nav-back:hover,html.px-on .px-btn.nav-back:focus-visible{background:#5a44d6;color:var(--px-cream);}
   html.px-on .px-btn::before{left:calc(var(--u) * 3);}
+  /* 글자에 ▶ 가 든 단추(.no-cur — 닫기 ▶ · 건너뛰기 ▶▶)는 ::before 커서를 끈다. 장식은 한 번만(시험 8회차: 「▷닫기 ▶」 — 흐름 시험 「장식 겹침」) */
+  html.px-on .px-btn.no-cur{padding-left:calc(var(--u) * 6);}
+  html.px-on .px-btn.no-cur::before,html.px-on .px-btn.no-cur:hover::before,html.px-on .px-btn.no-cur:focus-visible::before{content:none;}
   html.px-on .px-btn:disabled{background:#4a3a8a;color:#d9d0ff;cursor:not-allowed;text-shadow:none;}
   html.px-on .px-cover .px-menu .px-btn{background:none;box-shadow:none;}
   html.px-on .px-cover .px-menu .px-btn:hover,html.px-on .px-cover .px-menu .px-btn:focus-visible{background:#f7a8c8;color:var(--px-ink);}
   html.px-on .px-heading{--i:var(--px-ink);--q:calc(-1 * var(--u));--u2:calc(2 * var(--u));margin:0;padding:0;border:0;background:none;box-shadow:none;
-    color:var(--px-cream);font:400 calc(var(--u) * 15)/1.25 var(--font);word-break:keep-all;
-    text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),0 var(--u) var(--i),
-      var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),0 var(--u2) var(--px-plum),var(--u) var(--u2) var(--px-plum);}
+    color:var(--px-cream);font:400 var(--px-fs-l)/1.25 var(--font);word-break:keep-all;
+    text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),
+      0 var(--u) var(--i),var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),var(--q) var(--q) var(--i),var(--u2) var(--q) var(--i),
+      0 var(--u2) var(--px-plum),var(--u) var(--u2) var(--px-plum),var(--u2) var(--u2) var(--px-plum);}
   html.px-on .px-bar{display:flex;align-items:center;gap:calc(var(--u) * 3);padding:calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 4);
     background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);}
-  html.px-on .px-bar-title{flex:1;min-width:0;color:var(--px-gold);font-size:calc(var(--u) * 12);line-height:1.2;text-shadow:var(--u) 0 currentColor;}
-  html.px-on .px-bar .px-btn{width:auto;flex:none;font-size:var(--px-fs);min-height:0;}
-  @media(max-width:599px){html.px-on .px-bar-title{font-size:var(--px-fs);}}
+  html.px-on .px-bar-title{flex:1;min-width:0;color:var(--px-gold);font-size:var(--px-fs);line-height:1.2;text-shadow:var(--u) 0 currentColor;}
+  html.px-on .px-bar .px-btn{width:auto;flex:none;font-size:var(--px-fs);min-height:0;padding:calc(var(--u) * 2) calc(var(--u) * 5);white-space:nowrap;}
+  html.px-on .px-bar .px-btn::before{content:none;}        /* 위 막대 「처음으로」는 커서 없는 보라 단추(승인본) */
+  html.px-on .px-bar-title{white-space:nowrap;overflow:hidden;}
+  @media(max-width:599px){html.px-on .px-heading{font-size:var(--px-fs);}
+    html.px-on .px-bar{gap:calc(var(--u) * 2);padding-left:calc(var(--u) * 2);} html.px-on .px-bar .px-btn{padding:calc(var(--u) * 2) calc(var(--u) * 2);}}
   html.px-on .px-tag{display:inline-block;padding:var(--u) calc(var(--u) * 4) calc(var(--u) * 2);background:var(--px-deep);color:var(--px-gold);
     border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:0 0 0 var(--u) var(--px-ink);}
   .px-screen{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:calc(var(--u) * 4);
@@ -324,8 +336,12 @@
   html.px-on .px-body label,html.px-on .px-body .px-label{color:var(--px-gold);}
   /* 몸통 안 좌표 배열판 — 몸통 높이의 78%(더미가 함께 있으면 44%) 안에 판 전체가 든다. 판·카드 크기를 직접 다시 쓰지 않는다 */
   .px-body{--board-cq:78cqh;} .px-body:has(.deck-strip){--board-cq:44cqh;}
-  @container (max-height: 540px){ .deck-strip{--deck-rows:1 !important;} }   /* 낮은 몸통(폰)에서는 더미를 한 줄로 — 굴려서 78장을 다 본다 */
-  html.px-on .talk-note{font-size:.6em;}
+  @container (max-height: 540px){ .deck-strip{--deck-rows:1 !important;} }
+  .px-body:has(.deck-strip){container-name:pxbody;} @container pxbody (max-height: 540px){ .board{--board-cq:34cqh;} }   /* 낮은 몸통(폰)에서는 더미를 한 줄로 — 굴려서 78장을 다 본다 */
+  html.px-on .talk-note{font-size:var(--px-fs-s);line-height:1.5;}
+  /* 골격 기본 화면의 rem 글자(.68rem = 10.88px 따위)도 도트 화면에서는 12px 격자로 — 작은 딱지·안내는 6칸, 제목·입력·단추는 12칸 */
+  html.px-on .back-btn .order,html.px-on .deck-card .order,html.px-on .board .slot-name,html.px-on .slot-name,html.px-on .slot-no,html.px-on .face,html.px-on #spreadPreview li,html.px-on .hint,html.px-on #poolNote,html.px-on .basis,html.px-on .notice{font-size:var(--px-fs-s);}
+  html.px-on h1:not(.px-title),html.px-on select,html.px-on textarea,html.px-on input,html.px-on .btn,html.px-on #resultTopic,html.px-on .detail-body h2{font-size:var(--px-fs);}
   html.px-on .px-body .board{flex:none;}
   html.px-on .px-body .board:not(.line){max-width:calc(var(--board-cq) * var(--ratio, var(--board-ratio, 1)))!important;}
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
@@ -778,6 +794,8 @@ function compose(t, sub, question, cards){
                                                                  //   {leadPos}·{leadKeyword}·{topic}·{choice} 도 쓸 수 있다. 예) "{leadPos}의 {lead:이} 길을 열어 줘. …"
                  pair: "…", suit: {wands: "…", cups: "…", swords: "…", pentacles: "…"}, major: "…",   // 둘째 — 조합 근거 하나(pair → suit → major 순서로 있는 것)
                  mix: "…",                                          // 둘째 — 위 셋이 다 없을 때(슈트가 고루 섞임). {count}·{majors}. 넷 모두 채운다(conclusionRules)
+                                                                 //   분야가 둘 이상이면 넷 모두 분야마다: pair: {"<주제>": "…"}, suit: {"<주제>": {wands, …}} — 분야끼리 같으면 conclusionRules 실패(시험 8회차)
+                 message: {keep: "…", trim: "…{issue}…", send: "…"},  // 셋째 — message: true 분야의 하고 싶은 말 판단(messageCheck). {quote}·{issue}·{good}
                  next: {"<주제 key>": "…", "*": "…"},                // 셋째 — 다음 한 걸음. {choice}·{question} 와 VOCAB·sub.v·GROUPS v. 세부 주제마다 "<주제>.<세부>" 를 꼭 채운다
                  kinds: {"연락": "…", "돈": "…", "가족": "…", "장소": "…"},  // 셋째 — 질문에 그 갈래 낱말(QUESTION_KINDS)이 있으면 next 대신. 값은 문장이나 {"<주제>": "…", "*": "…"}
                  override: [{topics: ["<주제 key>"], subs: ["<세부 key>"], kw: ["연락하지 말", "차단"], answer: "…", next: "…"}],  // 질문에 kw 가 들면 그 문장을 바꾼다
@@ -811,19 +829,23 @@ function conclude(t, sub, question, cards, vars){
     topic: t.name, question, pairA: pair ? pair[0].name : "", pairB: pair ? pair[1].name : "", majors: String(majors), count: String(cards.length)});
   const pick = o => (o && typeof o === "object") ? ((sub && o[t.key + "." + sub.key]) || o[t.key] || o["*"] || "") : (o || "");   // "<주제>.<세부>" → "<주제>" → "*"
   let second = "", basis = "";                              // 둘째 문장 = 카드 조합 근거. 어느 것을 썼는지 basis 에 남긴다
-  if(pair && C.pair){ second = C.pair; basis = "pair"; }
-  else if(suit && C.suit && C.suit[suit]){ second = C.suit[suit]; basis = "suit"; }
-  else if(majors * 2 >= cards.length && C.major){ second = C.major; basis = "major"; }
-  else if(C.mix && cards.length > 1){ second = C.mix; basis = "mix"; }
+  const B = basisFor(t.key, sub && sub.key);                // 분야마다 다른 조합 근거 — pair·suit·major·mix 를 {"<주제>": …} 로 쓴다
+  if(pair && B.pair){ second = B.pair; basis = "pair"; }
+  else if(suit && B.suit[suit]){ second = B.suit[suit]; basis = "suit"; }
+  else if(majors * 2 >= cards.length && B.major){ second = B.major; basis = "major"; }
+  else if(B.mix && cards.length > 1){ second = B.mix; basis = "mix"; }
   let answer = answersFor(t.key)[tone] || "", next = pick(C.next);
-  const kinds = questionKind(t.key, question).kinds, kind = C.kinds ? kinds.find(k => pick(C.kinds[k])) || "" : "";
+  const msg = t.message && question ? messageCheck(question, t.key, sub && sub.key) : null;   // 하고 싶은 말 — 보낼지 판단이 셋째 문장
+  if(msg && msg.verdict && C.message) next = pick(C.message[msg.verdict]) || next;
+  const kinds = questionKind(t.key, question).kinds, kind = C.kinds && !msg ? kinds.find(k => pick(C.kinds[k])) || "" : "";
   if(kind) next = pick(C.kinds[kind]);                       // 질문 낱말(연락·돈·가족·장소 …) 갈래가 있으면 그 다음 한 걸음 — kinds: {"<갈래>": "…" 또는 {"<주제>": "…"}}
   const ov = (C.override || []).find(o => (!o.topics || o.topics.includes(t.key)) && (!o.subs || (sub && o.subs.includes(sub.key)))
     && (o.kw || []).some(k => k && question.includes(k))) || (C.refusal && questionKind(t.key, question).refusal ? C.refusal : null);
   if(ov){ if(ov.answer) answer = ov.answer; if(ov.next) next = ov.next; }
+  if(msg) Object.assign(v, {quote: msg.quote, issue: msg.issue, good: msg.good});
   const basisText = fill(second, v);
   const sentences = [fill(answer, v), basisText, fill(next, v)].filter(Boolean).slice(0, 3);
-  LAST_CONCLUSION = {tone, lead, suit, majors, kind, pair: pair ? pair.map(c => c.name) : null, override: !!ov, refusal: !!ov && ov === C.refusal,
+  LAST_CONCLUSION = {tone, lead, suit, majors, kind, message: msg, pair: pair ? pair.map(c => c.name) : null, override: !!ov, refusal: !!ov && ov === C.refusal,
     basis: basisText ? basis : "", basisText, sentences};
   return LAST_CONCLUSION;
 }
@@ -855,6 +877,37 @@ function questionKind(topicKey, question){
   const kinds = q ? QUESTION_KINDS.filter(k => k.kw.some(w => flat.includes(w.replace(/\s+/g, "")))).map(k => k.name) : [];
   return {empty: !q, group: g ? g.name : kinds[0] || "", kind: kinds[0] || "", kinds,
     refusal: REFUSAL_KW.some(k => flat.includes(k.replace(/\s+/g, ""))), words: q ? q.split(" ") : []};
+}
+// 조합 근거 문장 — pair·major·mix 는 문장 또는 {"<주제>": "…", "<주제>.<세부>": "…", "*": "…"}, suit 는 {wands,cups,swords,pentacles} 또는 {"<주제>": {wands,…}}
+function basisFor(key, subKey){
+  const C = COMPOSE.CONCLUDE || {};
+  const pk = o => (o && typeof o === "object") ? ((subKey && o[key + "." + subKey]) || o[key] || o["*"] || "") : (o || "");
+  const S = C.suit || {}, flat = SUITS.some(x => typeof S[x] === "string");
+  return {pair: pk(C.pair), major: pk(C.major), mix: pk(C.mix), suit: (flat ? S : ((subKey && S[key + "." + subKey]) || S[key] || S["*"])) || {}};
+}
+/* 하고 싶은 말 읽기 — 요청문이 「상대에게 하고 싶은 말」을 받아 보낼지 판단하라고 하면 그 분야 TOPICS 에 message: true 를 두고(질문 칸 = 하고 싶은 말),
+   보내지 말고 간직할 세부 선택지(예: 한 달도 안 됨·잠수)를 messageHold: ["<세부 key>", …] 에 적는다. 판단 문장은 COMPOSE.CONCLUDE.message:
+     message: {keep: "…", trim: "…{issue}…", send: "…"}   // 셋째 문장. 값은 문장이나 {"<주제>.<세부>": "…", "<주제>": "…", "*": "…"}
+   {quote}(하고 싶은 말 앞 24자) · {issue}(다듬을 결 — 재촉·원망·매달림) · {good}(살릴 결 — 안부·고마움·사과) 를 쓸 수 있다.
+   판단: 거절 말(REFUSAL_KW)이 있거나 messageHold 선택지면 keep(간직) → 재촉·원망·매달림 말이 있으면 trim(다듬기) → 아니면 send(보내 봐도 됨).
+   MESSAGE_SIGNS 낱말은 요청문에 맞춰 더 넣어도 된다(빼지 않는다) */
+const MESSAGE_SIGNS = [
+  {name: "재촉", bad: true, kw: ["답장해", "답장 좀", "답 좀", "연락해", "연락 줘", "연락줘", "연락 좀", "연락좀", "왜 연락", "왜 답", "당장", "빨리", "꼭 만나", "만나 줘", "만나줘", "기다릴게", "기다릴께", "읽었으면"]},
+  {name: "원망", bad: true, kw: ["너 때문", "너땜", "니 때문", "네 탓", "니 탓", "왜 그랬", "실망", "최악", "원망", "미워", "후회하게", "배신", "어떻게 그럴"]},
+  {name: "매달림", bad: true, kw: ["다시 만나", "다시 시작", "돌아와", "못 잊", "못잊", "제발", "너 없으면", "너밖에", "한 번만"]},
+  {name: "사과", kw: ["미안", "죄송", "사과"]},
+  {name: "고마움", kw: ["고마", "감사", "덕분"]},
+  {name: "안부", kw: ["잘 지내", "잘지내", "건강", "안부", "잘 살", "행복하길", "행복해", "응원", "잘 됐으면", "잘되길"]},
+];
+function messageCheck(text, topicKey, subKey){
+  const q = String(text || "").replace(/\s+/g, " ").trim(), flat = q.replace(/\s+/g, "");
+  if(!q) return {text: "", verdict: "", signs: [], issue: "", good: "", quote: ""};
+  const t = TOPICS.find(x => x.key === topicKey) || {};
+  const signs = MESSAGE_SIGNS.filter(m => m.kw.some(w => flat.includes(w.replace(/\s+/g, "")))).map(m => m.name);
+  const bad = signs.filter(n => (MESSAGE_SIGNS.find(m => m.name === n) || {}).bad), good = signs.filter(n => !bad.includes(n));
+  const hold = questionKind(topicKey, q).refusal || (t.messageHold || []).includes(subKey);
+  const verdict = hold ? "keep" : bad.length ? "trim" : "send";
+  return {text: q, verdict, signs, issue: bad[0] || "", good: good[0] || "", quote: q.length > 24 ? q.slice(0, 24) + "…" : q};
 }
 function answersFor(key){                                       // answer 가 {길,평,주의} 하나이거나 주제별 {"<key>": {…}, "*": {…}}
   const A = (COMPOSE.CONCLUDE || {}).answer || {};
@@ -891,11 +944,23 @@ function conclusionRules(){
   // 세부 주제(선택지)마다 다른 다음 한 걸음 — next["<주제>.<세부>"]
   for(const t of TOPICS) for(const su of t.subs || [])
     if(!(C.next && typeof C.next === "object" && C.next[t.key + "." + su.key])) bad.push("CONCLUDE.next[\"" + t.key + "." + su.key + "\"] 가 없다(선택지 「" + (su.label || su.key) + "」의 다음 한 걸음)");
-  // 조합 근거 — 둘째 문장이 늘 카드 조합에서 나오도록 pair·suit 넷·major·mix 를 모두 채운다
-  if(!C.pair) bad.push("CONCLUDE.pair 가 없다(같은 숫자 짝 문장)");
-  for(const su of SUITS) if(!(C.suit || {})[su]) bad.push("CONCLUDE.suit." + su + " 가 없다(많은 슈트 문장)");
-  if(!C.major) bad.push("CONCLUDE.major 가 없다(메이저가 절반 넘을 때 문장)");
-  if(!C.mix) bad.push("CONCLUDE.mix 가 없다(고루 섞였을 때 문장)");
+  // 조합 근거 — 둘째 문장이 늘 카드 조합에서 나오도록 분야마다 pair·suit 넷·major·mix 를 모두 채운다
+  const keys = TOPICS.length ? TOPICS.map(t => t.key) : [""];
+  for(const k of keys){ const B = basisFor(k), at = k ? "(" + k + ")" : "";
+    if(!B.pair) bad.push("CONCLUDE.pair" + at + " 가 없다(같은 숫자 짝 문장)");
+    for(const su of SUITS) if(!B.suit[su]) bad.push("CONCLUDE.suit" + at + "." + su + " 가 없다(많은 슈트 문장)");
+    if(!B.major) bad.push("CONCLUDE.major" + at + " 가 없다(메이저가 절반 넘을 때 문장)");
+    if(!B.mix) bad.push("CONCLUDE.mix" + at + " 가 없다(고루 섞였을 때 문장)"); }
+  // 분야가 둘 이상이면 조합 근거도 분야마다 다른 문장 — 같은 카드가 나와도 분야끼리 둘째 문장이 같지 않게(시험 8회차: 다섯 분야 모두 「펜타클 5와 완드 5가 같은 숫자로…」)
+  if(TOPICS.length > 1){ const seen = {};
+    for(const k of keys){ const B = basisFor(k);
+      for(const [name, val] of [["pair", B.pair], ["major", B.major], ["mix", B.mix]].concat(SUITS.map(x => ["suit." + x, B.suit[x]]))){
+        const v = String(val || "").replace(/\s+/g, " ").trim(); if(!v) continue;
+        if(seen[name + v] && seen[name + v] !== k){ bad.push("CONCLUDE." + name + " 가 분야 " + seen[name + v] + "·" + k + " 에 같다 — pair·suit·major·mix 를 {\"<주제 key>\": …} 로 분야마다 다르게 쓴다"); break; }
+        seen[name + v] = k; } } }
+  // 하고 싶은 말 — message: true 분야가 있으면 keep·trim·send 판단 문장을 채운다
+  if(TOPICS.some(t => t.message)) for(const x of ["keep", "trim", "send"])
+    if(!(C.message && C.message[x])) bad.push("CONCLUDE.message." + x + " 가 없다(하고 싶은 말을 " + {keep: "간직", trim: "다듬어 보내기", send: "보내 봐도 됨"}[x] + "으로 판단할 때 셋째 문장)");
   return bad;
 }
 // 화면을 새로 짤 때 쓰는 길 — 입력 하나로 검사·계산(결론 포함)까지. 막히면 {error}
@@ -1328,7 +1393,7 @@ function pxScreen(o = {}){
   if(o.vn){
     const top = mk("div", "px-vn-top"), tag = mk("span", "px-tag", o.label || "");
     top.append(tag);
-    if(o.skip){ const b = mk("button", "px-btn sub px-vn-skip", "건너뛰기 ▶▶"); b.type = "button"; b.addEventListener("click", o.skip); top.append(b); }
+    if(o.skip){ const b = mk("button", "px-btn sub px-vn-skip no-cur", "건너뛰기 ▶▶"); b.type = "button"; b.addEventListener("click", o.skip); top.append(b); }
     api.stage = mk("div", "px-vn-stage");
     api.setLabel = t => { tag.textContent = t; };
     api.show = (x = {}) => {
@@ -1376,7 +1441,7 @@ function pxZoom(src, label){
   wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", label || "카드 크게 보기");
   const close = () => { wrap.remove(); removeEventListener("keydown", onKey, true); };
   const onKey = ev => { if(ev.key === "Escape"){ ev.preventDefault(); close(); } };
-  const btn = Object.assign(document.createElement("button"), {type: "button", className: "px-btn sub", textContent: "닫기 ▶"});
+  const btn = Object.assign(document.createElement("button"), {type: "button", className: "px-btn sub no-cur", textContent: "닫기 ▶"});
   btn.addEventListener("click", close);
   if(label) box.append(Object.assign(document.createElement("p"), {className: "px-tag", textContent: label}));
   box.append(Object.assign(document.createElement("img"), {src, alt: label || ""}), btn);
@@ -1520,7 +1585,8 @@ function show(name){
   for(const el of document.querySelectorAll(".screen")) el.classList.toggle("on", el.id === name);
   scrollTo(0, 0);
 }
-function backSvg(){
+function backSvg(){                                       // 뒷면 — IMAGES.back 이 있으면 그 그림이 칸을 채운다(.back-img, pixelated). 없으면 골격 뒷면 SVG
+  if(typeof IMAGES !== "undefined" && IMAGES.back) return Object.assign(document.createElement("img"), {src: IMAGES.back, alt: "", className: "back-img"});
   const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), use = document.createElementNS(NS, "use");
   svg.setAttribute("viewBox", "0 0 50 80"); svg.setAttribute("aria-hidden", "true");
   use.setAttribute("href", "#cardBack"); svg.append(use);
