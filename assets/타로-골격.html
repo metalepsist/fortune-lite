@@ -43,15 +43,18 @@
                      고지는 결과 대화창 makeTalk(상자, {note}) 작은 줄(승인본). 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
                      배경 층을 새로 만들지 않고 body·#app 에 배경색을 칠하지 않는다(★ 쌓임 고정)
     makeTalk(상자)   RPG 대화창 — 한 글자씩, 4줄을 넘으면 문장 단위로 쪽을 나눈다(paginate). 대사를 손으로 자르지 않는다.
-                     도트 앱에서는 승인본 모양(한 폭 --talk-w 300칸 · 이름표 탭 · 12칸 글자 = Galmuri11 2배)이고 화면마다 폭이 같다. 폭·글자 크기를 다시 쓰지 않는다
+                     도트 앱에서는 승인본 모양(한 폭 --talk-w 300칸 · 이름표 탭 · 대화 10칸 Galmuri9 = 390 에서 20px · 단추 12칸 Galmuri11 · 제목 15칸 Galmuri14)이고 화면마다 폭이 같다. 폭·글자 크기를 다시 쓰지 않는다
     pxScreen(옵션)   도트 앱의 단계 화면 틀 — 위 막대(달·「토끼의 타로 테이블」·처음으로) / 제목(.px-heading, 테두리 없는 외곽선 글씨) / 몸통(.px-body) /
                      아래 대화창(note 고지 포함). {vn: true} 면 리딩 장면(라벨·건너뛰기 ▶▶·큰 토끼 정수배 또는 금테 카드). 1280×900 에서 한 화면에 든다.
                      단추는 .px-btn(분홍)·.px-btn.sub(보라), 가로 줄은 .px-row. pxZoom(그림, 라벨) 카드 크게 보기(makeFlipBoard 가 연 카드에 저절로)
+                     몸통이 넘치면 pxFit 이 간격을 줄이고(.px-tight) 폰에서는 몸통만 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이를 덮어쓰지 않는다
     storyLines(r)    리딩 대화 줄(COMPOSE.STORY 템플릿 + 조사). 카드 줄·마지막 줄을 + 로 이어 붙이지 않는다(「약속야」「관계이야」)
     makeDeck(상자)   78장 더미 — 판 폭에 맞춘 두 줄 가로 스크롤. 한 줄 flex 로 새로 짜면 금테 띠로 나간다
     결론 화면        결론 아래에 「뒤로」(앞 단계)와 「처음으로」를 함께 둔다. 질문 갈래 낱말은 QUESTION_KINDS 에 더한다
     켜기만 하는 부품  makeFlipBoard(판, r, {talk}) 한 장씩 뒤집기(장마다 COMPOSE.FLIP 한 줄, flipAll 도 카드마다 한 줄) · nav.go/back/backButton 뒤로 가기 ·
-                     questionKind(주제, 질문) 질문 읽기(거절 감지 REFUSAL_KW) · INPUT.questionRequired 빈 질문 허용. 골격 함수 안은 고치지 않는다(시험 「골격 대조」)
+                     questionKind(주제, 질문) 질문 읽기(거절 감지 REFUSAL_KW) · INPUT.questionRequired 빈 질문 허용 ·
+                     pxFace(IMAGES.rabbit) 대화창 얼굴 자르기(IMAGES.face 가 있으면 그것) · pxReveal(img) 흰 섬광 두 번 + 2칸 점프 ·
+                     deckRW78() 라이더-웨이트 78장 한국어 연애 문장(카드마다 다른 light·shadow — DECK.push(...deckRW78())). 골격 함수 안은 고치지 않는다(시험 「골격 대조」)
     PACKED · IMAGES · CARD_IMAGES  첨부 그림 자리. scripts/tarot_pack.py 가 채운다(카드 앞면은 업로드 순서 = 표준 순서)
     FLOWS            화면을 새로 짰을 때 분야마다 처음부터 결론까지 누르는 단계. assets/타로-흐름-시험.py 가 돌린다
     시험             python3 <스킬>/assets/타로-흐름-시험.py <완성 파일> — 분야 전체 흐름·조사·4줄·배율·넘침·콘솔·외부 요청을 한 번에
@@ -158,6 +161,10 @@
   .face.back img.back-img{object-fit:fill;image-rendering:pixelated;}
   /* 도트 판의 뒷면 — 칸 테두리·회색 바탕 없이 뒷면 그림이 칸을 채운다(시험 8회차: 20×30 그림을 정수배로 넣어 회색 칸 안에 작게 놓였다 — 흐름 시험 「카드 뒷면」) */
   html.px-on .face.back{border:0;border-radius:0;background:var(--px-deep,var(--back));}
+  /* 뒤집은 앞면 — 승인본처럼 도트 금색 액자(밝은 위·왼쪽, 주황 아래·오른쪽, 잉크 바깥줄) 안에 카드 그림을 부드럽게 줄여 넣는다. 흰 테로 두지 않는다(시험 9회차 — 흐름 시험 「앞면 액자」) */
+  html.px-on .face.front{border:calc(var(--u) * 2) solid var(--px-gold);border-color:#ffe6ad var(--px-amber) var(--px-amber) #ffe6ad;border-radius:0;
+    background:var(--px-deep);box-shadow:0 0 0 var(--u) var(--px-ink);padding:0;}
+  html.px-on .face.front .card-img{object-fit:cover;}
   .face.front{background:var(--card);transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;
     padding:4px;text-align:center;font-size:.72rem;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;}
   .face.front .card-img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -238,7 +245,7 @@
      글자 굵기는 같은 색을 오른쪽 1칸 겹치고 잉크 외곽선·자두색 그림자를 두르는 도트 굵게(승인본과 같은 방식). 테 안쪽 여백은 좌우 8칸 */
   html.px-on .px-title{--i:var(--px-ink);--q:calc(-1 * var(--u));--u2:calc(2 * var(--u));
     margin:0 auto;width:max-content;max-width:100%;padding:calc(var(--u) * 3) calc(var(--u) * 9) calc(var(--u) * 5) calc(var(--u) * 8);text-align:center;
-    background:#23168a;color:var(--px-cream);font:400 var(--px-fs-l)/calc(var(--u) * 22) var(--font);letter-spacing:0;word-break:keep-all;
+    background:#23168a;color:var(--px-cream);font:400 var(--px-fs-l)/calc(var(--u) * 19) var(--px-ff-t);letter-spacing:0;word-break:keep-all;
     border:calc(var(--u) * 3) solid var(--px-gold);border-color:#ffe6ad var(--px-amber) var(--px-amber) #ffe6ad;
     box-shadow:0 0 0 var(--u) var(--px-ink),inset 0 0 0 var(--u) var(--px-ink);
     text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),
@@ -252,6 +259,7 @@
      고지는 결과 대화창 안 작은 줄(makeTalk 의 note)로 둔다. 주인공은 세로 화면이면 제목 아래 9칸, 가로 화면이면 남은 높이의 2/3 아래에 선다(구름도 발을 따라간다) */
   .px-cover > :last-child{width:min(100%,var(--talk-w));margin:0 auto;}
   .px-cover .talk-text{min-height:calc(1.6em * 2);}
+  .px-cover .talk-note{display:none;}   /* 표지 대화창에는 고지를 두지 않는다 — 승인본. 고지는 분야 고르기부터 pxScreen({note}) 대화창 안 작은 줄(시험 9회차: 표지 대화창에 고지가 들어갔다) */
   .px-hero{position:relative;min-height:0;}
   .px-hero img.px{position:absolute;top:0;}
   .px-box{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);
@@ -265,7 +273,7 @@
   .px-btn:focus-visible{outline:none;color:var(--px-gold);}
   /* 안내 글 — 대화창과 같은 폭의 얇은 판(남색 바탕 크림 글, 대비 4.5:1 넘음). 화면 가득 찬 띠로 따로 두지 않는다 */
   .px-foot{margin:calc(var(--u) * 2) 0 0;padding:calc(var(--u) * 2) calc(var(--u) * 4);background:var(--px-deep);color:var(--px-cream);
-    box-shadow:0 0 0 var(--u) var(--px-ink);font-size:var(--px-fs-s,calc(var(--u) * 6));line-height:1.5;text-align:center;
+    box-shadow:0 0 0 var(--u) var(--px-ink);font-size:var(--px-fs-s,calc(var(--u) * 6));font-family:var(--px-ff-b,inherit);line-height:1.5;text-align:center;
     white-space:normal;word-break:keep-all;overflow-wrap:break-word;}   /* anywhere 는 "확정하지"처럼 낱말 가운데를 끊는다 */
   /* .px-fit 안 img.px — 칸에 들어가는 가장 큰 정수배(카드 뒷면·아이콘 등). 소수배로 늘리지 않는다 */
   .px-fit{position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;}
@@ -275,18 +283,20 @@
   /* ===================== 승인본 화면 부품 — 한 폭 대화창·이름표 탭·분홍 단추·위 막대·제목 글씨·화면 틀(pxScreen) =====================
      --talk-w  대화창·선택지·판이 쓰는 한 폭(300칸, 2배면 600px). 표지·분야·질문·뽑기·뒤집기·리딩·결론 모두 같은 폭이다.
                덮어쓰거나 .talk 의 width 를 다시 쓰지 않는다(시험 7회차: 표지 403·리딩 720·분야 548·뒤집기 688px로 화면마다 달랐다 — 흐름 시험 「대화창 폭」·「골격 대조」)
-     글자      Galmuri11 은 12px 격자 글꼴이라 12px 의 정수배일 때만 또렷하다 — 대화·단추·입력·위 막대 12칸(--px-fs, 2배면 24px = 글꼴 2배),
-               제목 액자·화면 제목 18칸(--px-fs-l, 2배면 36px. 폭 600px 아래 화면 제목은 12칸), 고지 작은 줄 6칸(--px-fs-s, 12px).
+     글자      승인본 실측 그대로 — 대화·입력·위 막대 제목 Galmuri9 10칸(--px-fs, 2배면 20px), 단추 Galmuri11 12칸(--px-fs-b, 24px),
+               제목 액자·화면 제목 Galmuri14 15칸(--px-fs-l, 30px), 고지 작은 줄 Galmuri11 6칸(--px-fs-s, 12px).
+               도트 글꼴은 자기 격자(Galmuri9 10px · Galmuri11 12px · Galmuri14 15px)의 정수배일 때만 또렷하다 — tarot_pack --font Galmuri11 이 세 글꼴을 함께 넣는다.
                글자 크기를 px·칸으로 다시 박거나 줄이지 않는다(시험 8회차: 단추 18px·질문 16px·대화 20px 로 줄여 승인본보다 작고 흐렸다 — 흐름 시험 「글자 크기」)
      이름표    .talk-name 은 대화창 왼쪽 위 테에 걸친 탭(승인본). 대화창 위에 20칸을 비워 둔다
      단추      .px-btn 분홍(고르면 밝은 분홍·▶), .px-btn.sub 보라(종류·시기 다시 고르기·처음으로·뒤로). 표지 선택지는 대화창 안 글자 단추
      위 막대   .px-bar — 왼쪽 달 아이콘·「토끼의 타로 테이블」, 오른쪽 「처음으로」(분야 고르기부터). 제목 .px-heading 은 판 없이 잉크 외곽선 글씨(제목 액자·테두리 상자 아님)
      화면 틀   .px-screen = 위 막대 / 제목 / 몸통(.px-body, 남은 높이 — 판·더미·선택지) / 대화창. 화면 높이 안에 들어간다(1280×900 에서 스크롤 없음).
                리딩 장면은 .px-vn = 위(라벨 · 건너뛰기) / 무대(.px-vn-stage, 큰 토끼 정수배 또는 금테 카드) / 넓은 대화창 */
-  html.px-on{--talk-w:calc(var(--u) * 300);--px-fs:calc(var(--u) * 12);--px-fs-l:calc(var(--u) * 18);--px-fs-s:calc(var(--u) * 6);}
-  html.px-on body{font-size:var(--px-fs);line-height:1.3;}
+  html.px-on{--talk-w:calc(var(--u) * 300);--px-fs:calc(var(--u) * 10);--px-fs-b:calc(var(--u) * 12);--px-fs-l:calc(var(--u) * 15);--px-fs-s:calc(var(--u) * 6);
+    --px-ff:"Galmuri9",var(--font);--px-ff-b:"Galmuri11",var(--font);--px-ff-t:"Galmuri14",var(--font);}
+  html.px-on body{font-size:var(--px-fs);font-family:var(--px-ff);line-height:1.3;}
   html.px-on .talk{width:min(100%,var(--talk-w))!important;max-width:100%;margin:calc(var(--u) * 20) auto 0;padding:calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 7);
-    grid-template-columns:auto minmax(0,1fr);gap:var(--u) calc(var(--u) * 5);align-items:start;font-size:var(--px-fs);}
+    grid-template-columns:auto minmax(0,1fr);gap:var(--u) calc(var(--u) * 5);align-items:start;font-size:var(--px-fs);font-family:var(--px-ff);}
   html.px-on .talk-name{position:absolute;left:calc(var(--u) * 4);bottom:calc(100% - var(--u));margin:0;padding:var(--u) calc(var(--u) * 4) calc(var(--u) * 2);
     background:var(--px-deep);color:var(--px-gold);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);
     font-weight:400;line-height:1.3;white-space:nowrap;}
@@ -296,7 +306,7 @@
   html.px-on .px-vn .talk-text{min-height:calc(1.3em * 4);}
   html.px-on .talk-more{right:calc(var(--u) * 4);bottom:var(--u);color:var(--px-gold);}
   html.px-on .px-btn{padding-left:calc(var(--u) * 18);background:#b8336f;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #7a1e4b,0 0 0 var(--u) var(--px-ink);
-    font-size:var(--px-fs);line-height:1.2;text-shadow:var(--u) 0 currentColor;min-height:calc(var(--u) * 20);}
+    font-size:var(--px-fs-b);font-family:var(--px-ff-b);line-height:1.2;text-shadow:var(--u) 0 currentColor;min-height:calc(var(--u) * 20);}
   html.px-on .px-btn:hover,html.px-on .px-btn:focus-visible,html.px-on .px-btn[aria-pressed=true]{background:#f7a8c8;color:var(--px-ink);}
   html.px-on .px-btn.sub,html.px-on .px-btn.nav-back{background:#3b23b0;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #1f1270,0 0 0 var(--u) var(--px-ink);}
   html.px-on .px-btn.sub:hover,html.px-on .px-btn.sub:focus-visible,html.px-on .px-btn.nav-back:hover,html.px-on .px-btn.nav-back:focus-visible{background:#5a44d6;color:var(--px-cream);}
@@ -308,17 +318,17 @@
   html.px-on .px-cover .px-menu .px-btn{background:none;box-shadow:none;}
   html.px-on .px-cover .px-menu .px-btn:hover,html.px-on .px-cover .px-menu .px-btn:focus-visible{background:#f7a8c8;color:var(--px-ink);}
   html.px-on .px-heading{--i:var(--px-ink);--q:calc(-1 * var(--u));--u2:calc(2 * var(--u));margin:0;padding:0;border:0;background:none;box-shadow:none;
-    color:var(--px-cream);font:400 var(--px-fs-l)/1.25 var(--font);word-break:keep-all;
+    color:var(--px-cream);font:400 var(--px-fs-l)/1.25 var(--px-ff-t);word-break:keep-all;
     text-shadow:var(--u) 0 currentColor,var(--q) 0 var(--i),var(--u2) 0 var(--i),0 var(--q) var(--i),var(--u) var(--q) var(--i),
       0 var(--u) var(--i),var(--u) var(--u) var(--i),var(--q) var(--u) var(--i),var(--u2) var(--u) var(--i),var(--q) var(--q) var(--i),var(--u2) var(--q) var(--i),
       0 var(--u2) var(--px-plum),var(--u) var(--u2) var(--px-plum),var(--u2) var(--u2) var(--px-plum);}
   html.px-on .px-bar{display:flex;align-items:center;gap:calc(var(--u) * 3);padding:calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 4);
     background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);}
   html.px-on .px-bar-title{flex:1;min-width:0;color:var(--px-gold);font-size:var(--px-fs);line-height:1.2;text-shadow:var(--u) 0 currentColor;}
-  html.px-on .px-bar .px-btn{width:auto;flex:none;font-size:var(--px-fs);min-height:0;padding:calc(var(--u) * 2) calc(var(--u) * 5);white-space:nowrap;}
+  html.px-on .px-bar .px-btn{width:auto;flex:none;font-size:var(--px-fs-b);min-height:0;padding:calc(var(--u) * 2) calc(var(--u) * 5);white-space:nowrap;}
   html.px-on .px-bar .px-btn::before{content:none;}        /* 위 막대 「처음으로」는 커서 없는 보라 단추(승인본) */
   html.px-on .px-bar-title{white-space:nowrap;overflow:hidden;}
-  @media(max-width:599px){html.px-on .px-heading{font-size:var(--px-fs);}
+  @media(max-width:599px){
     html.px-on .px-bar{gap:calc(var(--u) * 2);padding-left:calc(var(--u) * 2);} html.px-on .px-bar .px-btn{padding:calc(var(--u) * 2) calc(var(--u) * 2);}}
   html.px-on .px-tag{display:inline-block;padding:var(--u) calc(var(--u) * 4) calc(var(--u) * 2);background:var(--px-deep);color:var(--px-gold);
     border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:0 0 0 var(--u) var(--px-ink);}
@@ -328,6 +338,11 @@
   html.px-on .px-screen > .talk{margin-top:calc(var(--u) * 16);}
   .px-body{min-height:0;container-type:size;display:flex;flex-direction:column;gap:calc(var(--u) * 3);overflow:hidden;}
   .px-body > *{flex:none;}
+  /* pxFit — 넘치면 간격·단추 높이를 줄이고(.px-tight), 폰에서 그래도 넘치면 몸통 안을 굴린다(.px-scroll) */
+  .px-screen.px-tight{gap:calc(var(--u) * 2);} .px-tight .px-body{gap:calc(var(--u) * 2);}
+  html.px-on .px-tight .px-body .px-btn{min-height:calc(var(--u) * 15);padding-top:var(--u);padding-bottom:var(--u);}
+  html.px-on .px-tight .talk-text{min-height:0;}
+  .px-scroll .px-body{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:var(--px-gold) var(--px-deep);}
   /* 단추 줄 — 랜덤 뽑기·선택 취소·뒤집기처럼 나란히(세로로 쌓으면 몸통 높이를 넘는다) */
   .px-row{display:flex;flex-wrap:wrap;gap:calc(var(--u) * 3);}
   .px-row > .px-btn{flex:1 1 0;width:auto;min-width:max-content;}
@@ -338,10 +353,11 @@
   .px-body{--board-cq:78cqh;} .px-body:has(.deck-strip){--board-cq:44cqh;}
   @container (max-height: 540px){ .deck-strip{--deck-rows:1 !important;} }
   .px-body:has(.deck-strip){container-name:pxbody;} @container pxbody (max-height: 540px){ .board{--board-cq:34cqh;} }   /* 낮은 몸통(폰)에서는 더미를 한 줄로 — 굴려서 78장을 다 본다 */
-  html.px-on .talk-note{font-size:var(--px-fs-s);line-height:1.5;}
+  html.px-on .talk-note{font-size:var(--px-fs-s);font-family:var(--px-ff-b);line-height:1.5;}
   /* 골격 기본 화면의 rem 글자(.68rem = 10.88px 따위)도 도트 화면에서는 12px 격자로 — 작은 딱지·안내는 6칸, 제목·입력·단추는 12칸 */
-  html.px-on .back-btn .order,html.px-on .deck-card .order,html.px-on .board .slot-name,html.px-on .slot-name,html.px-on .slot-no,html.px-on .face,html.px-on #spreadPreview li,html.px-on .hint,html.px-on #poolNote,html.px-on .basis,html.px-on .notice{font-size:var(--px-fs-s);}
-  html.px-on h1:not(.px-title),html.px-on select,html.px-on textarea,html.px-on input,html.px-on .btn,html.px-on #resultTopic,html.px-on .detail-body h2{font-size:var(--px-fs);}
+  html.px-on .back-btn .order,html.px-on .deck-card .order,html.px-on .board .slot-name,html.px-on .slot-name,html.px-on .slot-no,html.px-on .face,html.px-on #spreadPreview li,html.px-on .hint,html.px-on #poolNote,html.px-on .basis,html.px-on .notice{font-size:var(--px-fs-s);font-family:var(--px-ff-b);}
+  html.px-on h1:not(.px-title),html.px-on select,html.px-on textarea,html.px-on input,html.px-on #resultTopic,html.px-on .detail-body h2{font-size:var(--px-fs);font-family:var(--px-ff);}
+  html.px-on .btn{font-size:var(--px-fs-b);font-family:var(--px-ff-b);}
   html.px-on .px-body .board{flex:none;}
   html.px-on .px-body .board:not(.line){max-width:calc(var(--board-cq) * var(--ratio, var(--board-ratio, 1)))!important;}
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
@@ -440,6 +456,97 @@
 /* ===================== 자료 자리 — 사용자 자료로 채운다 ===================== */
 // 카드 목록. 형식은 타로-덱.md — {no, key, name, keyword, light, shadow, tone, ...}. no 는 1부터 차례로, DECK[no-1] 이 그 카드다
 const DECK = [];
+/* 라이더-웨이트 78장 한국어 연애 문장(미리 둔 자료) — 사용자 덱 풀이가 없고 연애·관계 앱이면 DECK.push(...deckRW78()) 로 채운다.
+   78장 모두 카드마다 다른 keyword·light(살릴 점)·shadow(주의할 점)·tone 이다. 낱말만 바꿔 끼우는 틀로 만들지 않는다
+   (시험 9회차: 마이너 56장을 word + "에만 매달리지 말고…" 한 틀로 만들어 카드별 주의 풀이가 같은 문구였다). 고칠 카드만 deckRW78({7: {shadow: "…"}}) 처럼 no 로 덮어쓴다 */
+const RW78_LOVE = [
+  ["바보", "새로운 시작", "호기심으로 첫걸음을 살펴봐.", "준비 없이 뛰어들지는 말자.", 1],
+  ["마법사", "의지와 표현", "가진 말과 능력으로 의사를 전할 수 있어.", "상대를 움직이려 하기보다 진심을 확인하자.", 1],
+  ["여사제", "직감과 고요", "말하지 않은 감정을 차분히 들여다봐.", "침묵만으로 상대의 마음을 단정하지는 말자.", 0],
+  ["여황제", "돌봄과 풍요", "서로를 돌보는 따뜻함을 가꿀 수 있어.", "관심이 지나쳐 부담이 되지 않게 살피자.", 1],
+  ["황제", "안정과 구조", "관계에 필요한 약속과 경계를 세워 봐.", "내 방식만 고집하면 서로 답답할 수 있어.", 0],
+  ["교황", "전통과 약속", "서로 중요하게 여기는 가치와 약속을 나눠 봐.", "정해진 방식만이 답이라고 여기지는 말자.", 0],
+  ["연인", "조화와 선택", "서로의 가치관을 알아가는 선택이 중요해.", "끌림만으로 어려운 선택을 미루지는 말자.", 1],
+  ["전차", "의지와 전진", "하고 싶은 일을 한 걸음씩 분명하게 정해 봐.", "빠른 속도가 상대에게 부담이 될 수 있어.", 1],
+  ["힘", "인내와 용기", "부드럽게 기다리는 힘이 관계를 지켜 줘.", "혼자만 감정을 참고 지치지 않도록 하자.", 1],
+  ["은둔자", "성찰과 거리", "혼자 생각할 시간을 통해 마음을 살필 수 있어.", "고립이 길어지지 않도록 내게 필요한 도움을 찾아봐.", 0],
+  ["운명의 수레바퀴", "변화의 흐름", "예상과 다른 변화에 유연하게 대응해 봐.", "흐름이 바뀐다고 원하는 결과가 보장되지는 않아.", 0],
+  ["정의", "공정과 균형", "서로의 말과 행동을 공평하게 살펴봐.", "너무 엄격한 판단으로 서로를 몰아붙이지는 말자.", 0],
+  ["매달린 사람", "멈춤과 새로운 시선", "잠시 멈춰 다른 관점에서 바라볼 수 있어.", "기다림이 끝없는 희생이 되지 않게 하자.", 0],
+  ["죽음", "마무리와 전환", "맞지 않던 방식을 정리하고 새 관점을 찾아봐.", "지나간 모습만 붙잡으면 변화가 어려울 수 있어.", -1],
+  ["절제", "조율과 회복", "서로의 속도를 조금씩 조율해 봐.", "한쪽만 양보하는 균형은 오래가기 어려워.", 1],
+  ["악마", "끌림과 집착", "강한 끌림 속에서 나의 욕구를 살펴볼 수 있어.", "불편한 관계나 집착을 사랑으로 착각하지 말자.", -1],
+  ["탑", "흔들림과 깨달음", "흔들리는 방식에서 벗어나 새 기준을 세워 봐.", "충격적인 상황에서 즉시 결론을 내리지 말자.", -1],
+  ["별", "희망과 회복", "상처 뒤에도 내 마음을 돌볼 여지가 있어.", "기대만으로 현실의 대화를 대신하지 말자.", 1],
+  ["달", "불확실함과 직감", "헷갈리는 마음을 천천히 들여다봐.", "불안이나 추측을 사실처럼 받아들이지 말자.", -1],
+  ["태양", "기쁨과 명료함", "편안한 순간과 솔직한 표현을 나눠 봐.", "밝은 모습 뒤의 불편함도 놓치지 말자.", 1],
+  ["심판", "깨달음과 재검토", "지난 일을 돌아보고 나에게 필요한 선택을 할 수 있어.", "후회만 반복하기보다 지금의 조건을 보자.", 1],
+  ["세계", "완성과 통합", "그동안 배운 것을 돌아보며 한 장을 마무리해 봐.", "완벽한 결말을 기대하기보다 남은 이야기도 살펴봐.", 1],
+  ["완드 에이스", "새로운 열정", "새롭게 생긴 관심을 가볍게 탐색해 봐.", "처음의 열정만으로 약속을 크게 만들지는 말자.", 1],
+  ["완드 2", "앞날의 선택", "가능한 방향을 놓고 무엇을 원하는지 살펴봐.", "결정이 두려워 마음을 계속 미루지는 말자.", 0],
+  ["완드 3", "확장과 기다림", "한 걸음 내디딘 뒤 반응을 기다려 볼 수 있어.", "결과를 너무 서둘러 재촉하지는 말자.", 1],
+  ["완드 4", "안정과 기쁨", "함께 편안했던 시간을 떠올려 봐.", "익숙함에 가려진 불편도 살펴보자.", 1],
+  ["완드 5", "의견의 차이", "차이가 드러나면 서로 생각을 나눌 기회야.", "작은 경쟁이 말다툼으로 커지지 않게 하자.", -1],
+  ["완드 6", "인정과 자신감", "내가 해 온 노력을 인정해 줄 수 있어.", "상대에게 인정받는 것만을 목표로 삼지 말자.", 1],
+  ["완드 7", "용기와 경계", "내게 중요한 경계를 지킬 힘을 찾아봐.", "모든 차이를 공격으로 받아들이지는 말자.", 0],
+  ["완드 8", "빠른 움직임", "생각을 간결하게 정리하면 흐름이 명료해져.", "서두르면 말이 어긋날 수 있으니 확인해 봐.", 0],
+  ["완드 9", "지친 경계", "지나온 경험을 바탕으로 나를 보호해 봐.", "경계가 너무 높아져 나까지 지치지는 않는지 보자.", 0],
+  ["완드 10", "무거운 부담", "혼자 떠안은 역할을 살펴보고 덜어 볼 수 있어.", "모든 책임을 혼자 지려고 하지는 말자.", -1],
+  ["완드 시종", "호기심", "새로운 이야기를 가볍게 살펴봐.", "흥미가 오래 이어질지 시간을 두고 보자.", 1],
+  ["완드 기사", "열정과 행동", "마음속 열정을 행동으로 옮길 방법을 생각해 봐.", "순간의 감정으로 상대의 속도를 앞지르지 말자.", 0],
+  ["완드 여왕", "따뜻한 자신감", "자신의 매력을 편안하게 표현해 봐.", "불안이 질투나 통제로 바뀌지는 않는지 살피자.", 1],
+  ["완드 왕", "비전과 주도성", "원하는 관계의 모습을 분명히 그려 봐.", "내 계획을 상대의 선택보다 앞세우지는 말자.", 1],
+  ["컵 에이스", "새로운 감정", "마음에 떠오르는 감정을 있는 그대로 살펴봐.", "감정이 벅찰 때는 천천히 쉬어 가도 좋아.", 1],
+  ["컵 2", "서로의 연결", "서로 편안하게 주고받는 마음을 살펴봐.", "한쪽에 지나치게 기대지 않도록 경계도 존중하자.", 1],
+  ["컵 3", "우정과 만남", "친구나 모임에서 나누는 즐거움이 보여.", "주변의 말이 둘의 대화를 대신하지 않게 하자.", 1],
+  ["컵 4", "권태와 성찰", "지금 내 마음이 원하는 것을 잠시 들여다봐.", "지루함 때문에 눈앞의 가능성을 무심히 넘기지는 말자.", 0],
+  ["컵 5", "상실과 회복", "잃은 것에 대한 슬픔을 인정할 시간이 필요해.", "남아 있는 도움과 내 일상까지 놓치지는 말자.", -1],
+  ["컵 6", "추억과 다정함", "좋았던 기억에서 소중한 가치를 찾아봐.", "과거만 이상화하지 말고 지금의 상황을 살피자.", 0],
+  ["컵 7", "여러 가능성", "여러 생각 중 지금 중요한 한 가지를 골라 봐.", "상상과 실제로 확인한 사실을 구분하자.", 0],
+  ["컵 8", "떠날 선택", "더 의미 있는 방향을 위해 거리를 살필 수 있어.", "회피인지 필요한 이별인지 내 마음을 천천히 보자.", 0],
+  ["컵 9", "만족과 소망", "내가 바라는 편안함을 먼저 알아봐.", "내 바람이 상대의 바람과 같다고 단정하지 말자.", 1],
+  ["컵 10", "정서적 조화", "함께 바라는 일상의 모습을 나눠 볼 수 있어.", "이상적인 그림보다 실제 필요와 차이도 살피자.", 1],
+  ["컵 시종", "다정한 표현", "작고 솔직한 표현이 내 마음을 알아보는 데 도움 돼.", "미숙한 표현은 오해가 없도록 가다듬어 보자.", 1],
+  ["컵 기사", "낭만과 진심", "마음이 담긴 배려를 생각해 봐.", "지키기 어려운 약속보다 실천할 수 있는 말을 고르자.", 1],
+  ["컵 여왕", "공감과 직감", "내 감정과 상대의 이야기에 귀 기울여 봐.", "공감하더라도 내 경계까지 잃지는 말자.", 1],
+  ["컵 왕", "감정의 균형", "감정을 가라앉힌 뒤 차분하게 생각해 봐.", "괜찮은 척하며 마음을 모두 억누르지는 말자.", 1],
+  ["소드 에이스", "명료한 대화", "헷갈리던 생각을 정확한 말로 정리해 봐.", "솔직함이 날카로운 비난이 되지는 않게 하자.", 1],
+  ["소드 2", "멈춘 선택", "결정하기 전 필요한 정보를 살펴볼 수 있어.", "불편함을 피하려고 계속 눈감고 있지는 말자.", 0],
+  ["소드 3", "아픔과 진실", "상처받은 마음을 인정하며 돌봐 줘.", "고통스러운 장면만 반복해 떠올리지는 말자.", -1],
+  ["소드 4", "휴식과 회복", "잠시 쉬며 마음을 회복할 여지가 있어.", "쉬는 시간이 무기한 미루기가 되지는 않게 하자.", 0],
+  ["소드 5", "갈등과 손익", "이기고 지는 방식이 관계에 남긴 것을 돌아봐.", "상처 주는 말로 승부를 내지는 말자.", -1],
+  ["소드 6", "이동과 회복", "힘든 상황에서 조금씩 멀어지는 길을 살펴봐.", "해결되지 않은 감정을 억지로 덮지는 말자.", 0],
+  ["소드 7", "신중한 전략", "내가 안전하게 말할 방법을 미리 생각해 봐.", "숨기거나 떠보는 방식은 오해를 키울 수 있어.", 0],
+  ["소드 8", "제약과 시선", "지금 선택할 수 있는 작은 범위를 찾아봐.", "두려움이 모든 가능성을 가린 것은 아닌지 살피자.", -1],
+  ["소드 9", "불안과 걱정", "걱정의 내용을 적어 사실과 생각을 나눠 봐.", "최악의 상상이 이미 일어난 일은 아니야.", -1],
+  ["소드 10", "끝과 정리", "아픈 상황을 끝내고 회복을 시작할 여지가 있어.", "한 번의 끝이 내 삶 전체를 뜻하지는 않아.", -1],
+  ["소드 시종", "관찰과 질문", "궁금한 점을 차분히 확인해 볼 수 있어.", "확인되지 않은 소문이나 성급한 말은 피하자.", 0],
+  ["소드 기사", "직진과 결단", "중요한 쟁점을 분명히 정리해 봐.", "빠른 말이 상대를 몰아세우지 않게 조심하자.", 0],
+  ["소드 여왕", "독립과 경계", "나에게 필요한 경계를 명료하게 세워 봐.", "거리두기가 서로에 대한 무관심이 되지는 않게 하자.", 1],
+  ["소드 왕", "이성과 판단", "감정과 사실을 나눠 공정하게 살펴봐.", "논리로 상대의 느낌을 지워 버리지는 말자.", 0],
+  ["펜타클 에이스", "현실적인 시작", "지킬 수 있는 작은 약속부터 생각해 봐.", "좋은 기회를 당연하게 여기지는 말자.", 1],
+  ["펜타클 2", "일상의 균형", "시간과 에너지를 어떻게 나눌지 살펴봐.", "여러 일을 동시에 감당하다 지치지 않게 하자.", 0],
+  ["펜타클 3", "협력과 노력", "서로 할 수 있는 일을 함께 조율해 봐.", "한 사람의 노력만으로 관계를 완성하려 하지 말자.", 1],
+  ["펜타클 4", "안정과 소유", "나에게 필요한 안전감의 기준을 찾아봐.", "불안 때문에 상대를 붙잡거나 통제하지 말자.", 0],
+  ["펜타클 5", "어려움과 도움", "외로운 마음을 믿을 만한 사람과 나눠 봐.", "도움이 필요할 때 혼자 견디기만 하지는 말자.", -1],
+  ["펜타클 6", "주고받는 균형", "배려와 도움을 서로 어떻게 나누는지 살펴봐.", "도움에 보이지 않는 조건을 달지는 말자.", 1],
+  ["펜타클 7", "기다림과 점검", "지금까지의 노력이 나에게 맞는지 돌아봐.", "기다리는 동안 내 일상을 멈추지는 말자.", 0],
+  ["펜타클 8", "꾸준한 노력", "작은 습관을 천천히 가꾸는 힘이 보여.", "완벽하게 해내야 한다는 부담은 내려놓자.", 1],
+  ["펜타클 9", "자립과 여유", "내가 혼자서도 누릴 수 있는 평온을 지켜 봐.", "독립과 고립의 차이도 함께 살펴보자.", 1],
+  ["펜타클 10", "가족과 안정", "오래 이어질 일상의 가치와 조건을 이야기해 봐.", "가족이나 돈 문제를 당연하게 넘기지 말자.", 1],
+  ["펜타클 시종", "배움과 계획", "작고 구체적인 계획부터 세워 봐.", "준비만 하느라 중요한 대화를 계속 미루지는 말자.", 1],
+  ["펜타클 기사", "성실과 지속", "서두르지 않는 꾸준한 행동을 살펴봐.", "익숙한 방식이 서로에게 맞는지도 다시 보자.", 1],
+  ["펜타클 여왕", "현실적인 돌봄", "내 일상과 관계를 함께 돌보는 방법을 찾아봐.", "한쪽의 돌봄만 당연하게 여기지 말자.", 1],
+  ["펜타클 왕", "책임과 안정", "현실적인 약속과 책임을 차근차근 살펴봐.", "안정이라는 이름으로 다른 선택을 막지 말자.", 1]
+];
+function deckRW78(over = {}){
+  return RW78_LOVE.map(([name, keyword, light, shadow, tone], i) => {
+    const MAJ = ["fool", "magician", "high-priestess", "empress", "emperor", "hierophant", "lovers", "chariot", "strength", "hermit", "wheel-of-fortune", "justice", "hanged-man", "death", "temperance", "devil", "tower", "star", "moon", "sun", "judgement", "world"];
+    const n = (i - 22) % 14, key = i < 22 ? "major-" + String(i).padStart(2, "0") + "-" + MAJ[i]
+      : ["wands", "cups", "swords", "pentacles"][Math.floor((i - 22) / 14)] + "-" + (n < 10 ? String(n + 1).padStart(2, "0") : ["page", "knight", "queen", "king"][n - 10]);
+    return Object.assign({no: i + 1, key, name, keyword, light, shadow, tone}, over[i + 1] || {});
+  });
+}
 // 주제·스프레드·위치. 형식은 스프레드-규칙.md — {key, name, spread, layout, keys, subs, positions:[{name, short, purpose, side, mode, role}]}
 const TOPICS = [];
 // 슬롯 좌표. 형식은 스프레드-규칙.md — 이름 → {w, ratio, pts:[[x, y], …]}
@@ -909,6 +1016,14 @@ function messageCheck(text, topicKey, subKey){
   const verdict = hold ? "keep" : bad.length ? "trim" : "send";
   return {text: q, verdict, signs, issue: bad[0] || "", good: good[0] || "", quote: q.length > 24 ? q.slice(0, 24) + "…" : q};
 }
+// 분야 이름만 다른 같은 틀인가 — 분야 이름(「… 타로」 뺀 것 포함)·key·세부 이름을 지우고, 같거나 낱말(어절) 겹침이 60% 이상이면 true
+function sameFrame(a, b){
+  const words = TOPICS.flatMap(t => [t.name, String(t.name || "").replace(/\s*타로$/, ""), t.key, t.short].concat((t.subs || []).map(su => su.label || ""))).filter(w => w && String(w).length > 1).sort((x, y) => String(y).length - String(x).length);
+  const norm = v => { let s = String(v || ""); for(const w of words) s = s.split(w).join("@"); return s.replace(/[.,!?…·'"‘’“”]/g, " ").replace(/\s+/g, " ").trim(); };
+  const A = norm(a), B = norm(b); if(!A || !B) return false; if(A === B) return true;
+  const ta = new Set(A.split(" ")), tb = new Set(B.split(" ")); let n = 0; ta.forEach(w => { if(tb.has(w)) n++; });
+  return n / (ta.size + tb.size - n) >= .6;
+}
 function answersFor(key){                                       // answer 가 {길,평,주의} 하나이거나 주제별 {"<key>": {…}, "*": {…}}
   const A = (COMPOSE.CONCLUDE || {}).answer || {};
   return TONES.some(x => x in A) ? A : (A[key] || A["*"] || {});
@@ -958,6 +1073,20 @@ function conclusionRules(){
         const v = String(val || "").replace(/\s+/g, " ").trim(); if(!v) continue;
         if(seen[name + v] && seen[name + v] !== k){ bad.push("CONCLUDE." + name + " 가 분야 " + seen[name + v] + "·" + k + " 에 같다 — pair·suit·major·mix 를 {\"<주제 key>\": …} 로 분야마다 다르게 쓴다"); break; }
         seen[name + v] = k; } } }
+  // 분야 이름만 바꾼 같은 틀도 막는다 — 분야 이름·key·세부 이름을 지우고 비교해 같거나 낱말이 60% 넘게 겹치면 실패
+  // (시험 9회차: "{lead:이} 비추는 '+t.name+'의 현재를…" 처럼 코드로 분야 이름만 끼운 문장이 다섯 분야 첫·둘째 문장이었다)
+  if(TOPICS.length > 1){
+    const same = sameFrame;
+    const pairs = [];
+    for(const x of TONES) pairs.push(["answer." + x, k => String((answersFor(k) || {})[x] || "")]);
+    for(const n of ["pair", "major", "mix"]) pairs.push([n, k => basisFor(k)[n]]);
+    for(const su of SUITS) pairs.push(["suit." + su, k => basisFor(k).suit[su]]);
+    for(const [name, get] of pairs){ let hit = "";
+      for(let i = 0; i < keys.length && !hit; i++) for(let j = i + 1; j < keys.length && !hit; j++){
+        const a = get(keys[i]), b = get(keys[j]);
+        if(a && b && String(a).trim() !== String(b).trim() && same(a, b)) hit = keys[i] + "·" + keys[j]; }
+      if(hit) bad.push("CONCLUDE." + name + " 가 분야 " + hit + " 에 분야 이름만 바꾼 같은 틀이다 — 분야마다 그 분야의 장면·행동으로 실제 다른 문장을 쓴다(코드로 t.name 을 끼워 만들지 않는다)"); }
+  }
   // 하고 싶은 말 — message: true 분야가 있으면 keep·trim·send 판단 문장을 채운다
   if(TOPICS.some(t => t.message)) for(const x of ["keep", "trim", "send"])
     if(!(C.message && C.message[x])) bad.push("CONCLUDE.message." + x + " 가 없다(하고 싶은 말을 " + {keep: "간직", trim: "다듬어 보내기", send: "보내 봐도 됨"}[x] + "으로 판단할 때 셋째 문장)");
@@ -1116,6 +1245,10 @@ function sizePixelImg(img){
     s = Math.max(1, Math.min(hero ? pixelScale : Math.max(pixelScale, PIXEL.max), Math.floor(box.clientWidth / img.naturalWidth), Math.floor(box.clientHeight / img.naturalHeight)));
   img.style.width = img.naturalWidth * s + "px";
   img.style.height = img.naturalHeight * s + "px";
+  if(hero && !hero.pxWatch && typeof ResizeObserver === "function"){   // 대화창에 이름표·선택지가 붙어 주인공 칸이 줄면 다시 맞춘다(시험 9회차: 발이 이름표에 걸쳤다)
+    hero.pxWatch = new ResizeObserver(() => { for(const im of hero.querySelectorAll("img.px")) if(im.complete) sizePixelImg(im); });
+    hero.pxWatch.observe(hero);
+  }
   if(hero){
     const room = hero.clientHeight - img.naturalHeight * s, portrait = innerHeight > innerWidth * 1.15;
     img.style.left = Math.floor((hero.clientWidth - img.naturalWidth * s) / 2) + "px";
@@ -1356,6 +1489,33 @@ async function pxCrop(src, x, y, w, h){
   c.width = w; c.height = h; c.getContext("2d").drawImage(im, x, y, w, h, 0, 0, w, h);
   return c.toDataURL("image/png");
 }
+/* 얼굴 자르기 — pxFace(IMAGES.rabbit) → Promise({src, box:[x, y, w, h]}). 대화창 이름표 얼굴(talk.say 의 face)에 쓴다.
+     받은 그림에 얼굴(IMAGES.face)이 따로 있으면 그것을 그대로 쓴다(자르지 않는다). 자리를 알면 pxFace(src, {box: [x, y, w, h]}) 로 준다.
+     자동: 불투명 칸의 테두리 상자에서 위 25~50% 줄(귀 아래 머리)의 가운데를 잡아 상자 폭 40% 정사각으로 자른다(귀·몸통 빼고 얼굴만) */
+async function pxFace(src, o = {}){
+  if(!o.box && !o.auto && IMAGES.face && src !== IMAGES.face) return {src: IMAGES.face, box: null};
+  if(o.box){ const [x, y, w, h] = o.box; return {src: await pxCrop(src, x, y, w, h), box: o.box.slice()}; }
+  const im = await pxImage(src), W = im.naturalWidth, H = im.naturalHeight, c = document.createElement("canvas");
+  c.width = W; c.height = H; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+  const a = g.getImageData(0, 0, W, H).data, on = (x, y) => a[(y * W + x) * 4 + 3] > 40;
+  let L = W, R = -1, T = H, B = -1;
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(on(x, y)){ L = Math.min(L, x); R = Math.max(R, x); T = Math.min(T, y); B = Math.max(B, y); }
+  if(R < 0) return {src, box: null};
+  const bw = R - L + 1, bh = B - T + 1, y1 = T + Math.round(bh * .25), y2 = T + Math.round(bh * .5);
+  let sx = 0, n = 0; for(let y = y1; y < y2; y++) for(let x = L; x <= R; x++) if(on(x, y)){ sx += x; n++; }
+  const size = Math.max(8, Math.min(W, H, Math.round(bw * (o.scale || .4)))), cx = n ? Math.round(sx / n) : Math.round((L + R) / 2), cy = T + Math.round(bh * (o.at || .38));
+  const x = Math.max(0, Math.min(W - size, cx - (size >> 1))), y = Math.max(0, Math.min(H - size, cy - (size >> 1)));
+  return {src: await pxCrop(src, x, y, size, size), box: [x, y, size, size]};
+}
+/* 등장 깜빡임 — pxReveal(img) : 흰 실루엣으로 두 번 깜빡이고(110ms) 2칸 통 튀어 오른다(승인본 표지 토끼). 움직임 줄이기 설정이면 건너뛴다.
+     표지 vn.show({img}) 뒤나 화면이 바뀔 때 await pxReveal(img) 로 부른다. 원래 src 로 되돌린다 */
+async function pxReveal(img, o = {}){
+  if(!img || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const src = img.getAttribute("src"); if(!src) return;
+  const white = await pxTint(src, o.color || "#fff").catch(() => ""), wait = ms => new Promise(ok => setTimeout(ok, ms));
+  if(white) for(let k = 0; k < (o.times || 2); k++){ img.src = white; await wait(110); img.src = src; await wait(110); }
+  img.style.translate = "0 calc(var(--u) * -" + (o.hop || 2) + ")"; await wait(220); img.style.translate = "";
+}
 // .px-menu 안 .px-btn — 위·아래 화살표로 커서(▶)를 옮긴다. Enter·Space 는 단추 기본 동작
 document.addEventListener("keydown", ev => {
   if(ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
@@ -1433,7 +1593,24 @@ function pxScreen(o = {}){
   scrollTo(0, 0);
   if(PIXEL.on && o.scene !== false) pxScene.set({moon: null, meteor: false, density: 150});   // 분야 고르기부터는 달·별똥별 없이 별만 적게(표지로 돌아가면 pxScene.reset())
   if(PIXEL.on) applyPixelScale();
+  if(api.body) pxFit(el, api.body);
   return api;
+}
+/* 몸통 맞춤 — 몸통(.px-body)에 넣은 것이 남은 높이를 넘으면 먼저 간격·단추 높이를 줄이고(.px-tight),
+   그래도 넘치는 폰 화면(폭 900px 아래)에서는 몸통 안을 굴린다(.px-scroll — 아래 단추가 잘려 사라지지 않는다). 넓은 화면은 한 화면에 들어야 한다(흐름 시험 「스크롤」).
+   내용·대화창 높이가 바뀔 때마다 다시 잰다. 모델이 손대지 않아도 된다 — 글자·판 크기를 줄여 맞추지 않는다 */
+function pxFit(screen, body){
+  let queued = false;
+  const fit = () => { queued = false;
+    screen.classList.remove("px-tight", "px-scroll");
+    const over = () => body.scrollHeight > body.clientHeight + 2;
+    if(!over()) return;
+    screen.classList.add("px-tight");
+    if(over() && innerWidth < 900) screen.classList.add("px-scroll"); };
+  const later = () => { if(!queued){ queued = true; requestAnimationFrame(fit); } };
+  if(typeof ResizeObserver === "function"){ const ro = new ResizeObserver(later); ro.observe(body); ro.observe(screen); }
+  new MutationObserver(later).observe(body, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"]});
+  fit();
 }
 /* 카드 크게 보기 — 공개한 카드를 누르면 가운데 금테 액자로 크게(닫기 ▶ · 바깥 누르기 · Esc). makeFlipBoard 가 연 카드(한 장씩·모두 뒤집기 모두)에 저절로 건다 */
 function pxZoom(src, label){

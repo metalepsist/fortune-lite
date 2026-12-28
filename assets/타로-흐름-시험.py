@@ -10,6 +10,8 @@
   전체 주제        주제 × 세부 주제(없으면 하나) × 질문 둘(+ 거절 질문 — 결론이 refusal·override 로 바뀐다) — 오류 없이 결과가 나오고, undefined·NaN·null 없음, 조사 [] ,
                    결론 2~3문장이고 둘째 문장이 카드 조합 근거(COMPOSE.CONCLUDE 를 채웠으면), 같은 입력을 두 번 돌리면 같은 글
   결론 규칙        COMPOSE.CONCLUDE 의 길·평·주의 답이 서로 다른 문장이고, 조합 근거 문장(pair·suit 넷·major·mix)이 다 있다(rules)
+  결론 첫·둘째 문장  분야끼리 같은 문장이 없다 — 열쇠·카드 이름과 분야 이름(「… 타로」 뺀 것)·key·세부 이름을 지우고 비교해 같거나 어절 60% 넘게 겹치면 실패
+  카드 문장        DECK light·shadow 가 카드 이름·키워드만 바꿔 끼운 한 틀로 다섯 장 넘게 같으면 실패(연애 앱은 골격 deckRW78())
   분야 흐름        화면마다(--size) 분야 수만큼 처음부터 결론까지 누른다. 첫 화면(390)은 움직임을 켠 채(글자 찍기·뒤집기 연출 그대로),
                    나머지는 움직임 줄이기로 돈다. FLOWS 가 비면 골격 화면(#enterBtn → 주제 → 질문 → 랜덤 뽑기 → 리딩 보기)으로 짠다.
                    FLOWS 가 건너뛰기·skip 단추를 누르면 실패다(리딩을 건너뛰면 결론·대화를 못 본다).
@@ -26,6 +28,8 @@
   뒤로             흐름 끝(결론) 화면에 「뒤로」·「이전」 단추가 보인다(「처음으로」만 있으면 실패)
   카드 크기        보이는 카드 앞면 그림이 44px 이상(10장 배열을 3열 격자로 줄이면 실패 — layout: "triad")
   줄바꿈           표지·흐름 끝 글이 열두 글자 이하 낱말 가운데서 줄을 바꾸지 않는다(word-break: keep-all)
+  화면 모양        단계마다 — 글자 크기(대화 Galmuri9 10칸·단추 Galmuri11 12칸·제목 Galmuri14 15칸 × 배율, 390 에서 20·24·30px) · 제목 외곽선 ·
+                   그림 겹침 · 몸통 잘림(폰에서 pxFit 이 굴리면 통과) · 표지 고지(표지 대화창에 고지 줄 없음) · 앞면 액자(뒤집힌 앞면 금테)
   달               표지 달이 왼쪽 위(폭 30%·높이 45% 안)이고 주인공 바로 위 가운데가 아니다
   흐름 끝          결론 첫 문장에 열쇠 카드 이름 · 구름(배경 그림의 하늘 아닌 칸)이 85% 넘게 그대로 보인다(dim·덮개로 흐려지지 않음)
   배경 보임        배경 그림(IMAGES.bg)이 있으면 표지에서 그 층을 숨겼을 때와 화면이 충분히 달라야 한다(body 배경색·덮는 층이 가리면 실패)
@@ -51,8 +55,8 @@ KIND_QS = ["상대 마음이 궁금해", "언제 다시 만날 수 있을까", "
 CORE_FUNCS = ["storyLines", "makeDeck", "copulaFix", "sizePixelImg", "makeTalk",
               "validate", "compute", "conclude", "conclusionRules", "conclusionShown", "questionKind", "fill", "josa", "fixJosaText",
               "josaProblems", "flipLine", "makeFlipBoard", "showConclusion", "readingOf", "textFor", "pxScreen", "pxZoom", "pxRoot",
-              "basisFor", "messageCheck", "backSvg"]
-SKEL_VARS = ["--talk-w", "--px-fs", "--px-fs-l", "--px-fs-s"]          # 골격 대조 — 도트 화면의 대화창 한 폭·글자 크기(html.px-on). 값을 덮어쓰지 않는다
+              "basisFor", "messageCheck", "backSvg", "pxFit", "pxFace", "pxReveal", "deckRW78", "sameFrame"]
+SKEL_VARS = ["--talk-w", "--px-fs", "--px-fs-b", "--px-fs-l", "--px-fs-s"]          # 골격 대조 — 도트 화면의 대화창 한 폭·글자 크기(html.px-on). 값을 덮어쓰지 않는다
 NOTICE_RE = r"도구입니다|확정하지 않|재미로 보는|참고용|판단하는 근거가 아닙"   # 고지 문구 — 대화창(.talk) 밖 띠로 두면 실패
 SKIP_WORDS = ("건너뛰기", "건너뛰", "skip", "Skip", "SKIP", "넘기기")
 
@@ -258,7 +262,7 @@ OVERLAP_JS = r"""() => {
 #   talk   보이는 대화창(.talk) 폭들 · scroll 문서·몸통이 화면보다 긴가(넓은 화면 판정용) · notice 대화창 밖 고지 띠
 #   img    도트 그림(img.px, 원래 높이 100칸 이상 — 주인공)이 자기 테 칸 밖으로 나가 다른 테에 걸치는가 · 화면 배율보다 작게 그려졌는가
 SHAPE_JS = r"""(noticeRe) => {
-  if(typeof PIXEL === "undefined" || !PIXEL.on) return {talk: [], scroll: [], notice: [], img: [], small: [], font: [], outline: [], deco: [], back: [], clip: [], want: 0, room: 0};
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return {talk: [], scroll: [], notice: [], img: [], small: [], font: [], outline: [], deco: [], back: [], clip: [], cnote: [], front: [], want: 0, room: 0};
   const vis = el => el.checkVisibility ? el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) : !!el.offsetParent;
   const desc = e => { const c = String(e.className || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join("."); return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (c ? "." + c : ""); };
   const talk = [...document.querySelectorAll(".talk")].filter(vis).map(e => Math.round(e.getBoundingClientRect().width));
@@ -295,16 +299,23 @@ SHAPE_JS = r"""(noticeRe) => {
       if(Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3){ img.push((im.alt || desc(im)) + " 가 다른 테 칸 " + desc(b) + " 에 겹친다(귀·발이 테에 걸침)"); break; }
     }
   }
-  // 글자 크기 — Galmuri11 은 12px 격자(1em = 12칸). 12px 의 정수배가 아니면 도트가 흐리고, 대화·단추·입력이 12×배율보다 작으면 승인본(2배 도트 글꼴)보다 작다
-  const font = [], gal = /Galmuri11/i.test(getComputedStyle(document.body).fontFamily);
-  if(gal) for(const el of document.querySelectorAll("body *")){
+  // 글자 크기 — 승인본 실측(390): 대화 Galmuri9 20px(10칸 격자 ×2) · 단추 Galmuri11 24px(12칸 ×2) · 제목 Galmuri14 30px(15칸 ×2).
+  //   글꼴마다 격자의 정수배여야 또렷하고, 자리마다 승인본 크기(칸 × 배율)와 같아야 한다 — 더 크면 승인본보다 커 보인다(시험 9회차: 제목 36·대화 24px)
+  const font = [], GRID = {galmuri9: 10, galmuri11: 12, galmuri14: 15}, loaded = new Set();
+  try{ document.fonts.forEach(f => { if(f.status === "loaded") loaded.add(String(f.family).replace(/["']/g, "").toLowerCase()); }); }catch(e){}
+  const famOf = el => { const fam = getComputedStyle(el).fontFamily.split(",").map(x => x.trim().replace(/["']/g, "").toLowerCase()).find(x => loaded.has(x) || /^galmuri/.test(x)) || "";
+    return GRID[fam] && loaded.has(fam) ? fam : ""; };
+  const WANT = [[".talk-text, .talk-text *", "galmuri9", 10, "대화는"], [".px-btn, .px-btn *", "galmuri11", 12, "단추는"], [".px-heading, .px-title, .px-title *", "galmuri14", 15, "제목은"]];
+  if([...loaded].some(f => GRID[f])) for(const el of document.querySelectorAll("body *")){
     if(el.closest("#pxScene, .px-frame, svg, script, style, .px-sr, .sr-only") || !vis(el)) continue;
     const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || el.tagName === "TEXTAREA" || el.tagName === "INPUT";
     if(!own) continue;
     const r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4) continue;
-    const fs = parseFloat(getComputedStyle(el).fontSize), main = el.matches(".talk-text, .talk-text *, .px-btn, .px-btn *, textarea, input, .px-bar-title, .px-body p, .px-body label");
-    if(Math.abs(fs / 12 - Math.round(fs / 12)) > .01) font.push(desc(el) + " 「" + (el.textContent || el.value || "").trim().slice(0, 10) + "」 " + fs + "px — Galmuri11 은 12px 격자라 12·24·36px 로만 또렷하다");
-    else if(main && fs < 12 * S - .5) font.push(desc(el) + " 「" + (el.textContent || el.value || "").trim().slice(0, 10) + "」 " + fs + "px — 대화·단추·입력은 12칸(" + 12 * S + "px, --px-fs)");
+    const fam = famOf(el); if(!fam) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize), g = GRID[fam], txt = " 「" + (el.textContent || el.value || "").trim().slice(0, 10) + "」 ";
+    const w = WANT.find(x => el.matches(x[0]));
+    if(Math.abs(fs / g - Math.round(fs / g)) > .01) font.push(desc(el) + txt + fs + "px " + fam + " — " + g + "px 격자라 " + g + "·" + 2 * g + "·" + 3 * g + "px 로만 또렷하다");
+    else if(w && (fam !== w[1] || Math.abs(fs - w[2] * S) > .5)) font.push(desc(el) + txt + fam + " " + fs + "px — " + w[3] + " " + w[1] + " " + w[2] * S + "px(" + w[2] + "칸 × " + S + "배, 승인본)");
     if(font.length > 2) break;
   }
   // 제목 외곽선 — 화면 제목·제목 액자 글자는 여덟 방향을 두른 짙은 잉크 외곽선(승인본). 분홍·자두 그림자만 있거나 외곽선이 비면 실패
@@ -338,13 +349,24 @@ SHAPE_JS = r"""(noticeRe) => {
     if(typeof IMAGES !== "undefined" && IMAGES.back && g.tagName.toLowerCase() === "svg"){ back.push(desc(f) + " 받은 카드 뒷면(IMAGES.back) 대신 골격 SVG 뒷면이 보인다"); break; }
   }
   // 몸통 잘림 — pxScreen 몸통·리딩 무대는 넘치는 만큼을 숨긴다. 폰에서도 넘치면 아래 단추·카드가 잘려 보이지 않는다
+  //   폰(900px 아래)에서 골격 pxFit 이 몸통을 굴리게 바꾼 경우(.px-scroll)만 잘림이 아니다 — 직접 overflow 를 덮어쓴 몸통은 그대로 본다. 넓은 화면은 아래 「스크롤」이 본다
   const clip = [];
   for(const el of document.querySelectorAll(".px-body, .px-vn-stage")){
     if(!vis(el)) continue;
+    if(innerWidth < 900 && el.closest(".px-scroll") && /auto|scroll/.test(getComputedStyle(el).overflowY)) continue;
     const over = el.scrollHeight - el.clientHeight;
     if(over > 4){ const last = [...el.children].filter(vis).pop(); clip.push(desc(el) + " 안이 " + over + "px 넘쳐 아래가 잘린다" + (last ? "(맨 아래 " + desc(last) + ")" : "")); break; }
   }
-  return {talk, scroll: scroll.slice(0, 3), notice, img: img.slice(0, 2), small: small.slice(0, 1), font, outline, deco, back, clip, want: 300 * S, room: document.documentElement.clientWidth - 18 * S};
+  // 표지 고지 — 승인본 표지 대화창에는 고지 줄이 없다(고지는 분야 화면부터). 표지 .talk-note 가 보이면 실패
+  const cnote = [...document.querySelectorAll(".px-cover .talk-note, .px-cover .px-note")].filter(e => vis(e) && e.textContent.trim()).map(e => desc(e) + " 「" + e.textContent.trim().slice(0, 16) + "」 — 표지 대화창에 고지를 넣지 않는다(pxCover 에 note 를 주지 않고, 골격 .px-cover .talk-note 숨김을 덮어쓰지 않는다)").slice(0, 1);
+  // 앞면 액자 — 뒤집힌 카드 앞면은 금테(승인본). 흰 테·테 없음이면 실패
+  const front = [];
+  for(const f of document.querySelectorAll(".face.front")){
+    if(!vis(f)) continue; const q = f.getBoundingClientRect(); if(q.width < 16 || q.height < 16) continue;
+    const cs = getComputedStyle(f), bw = parseFloat(cs.borderTopWidth) || 0, [r, g, b] = (cs.borderTopColor.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+    if(bw < S - .5 || (r > 225 && g > 225 && b > 225) || (Math.abs(r - g) < 20 && Math.abs(g - b) < 20)){ front.push(desc(f) + " 앞면 테 " + bw + "px " + cs.borderTopColor + " — 카드 앞면은 골격 금테(.face.front, --px-gold)를 그대로 쓴다(흰 테·padding 을 덮어쓰지 않는다)"); break; }
+  }
+  return {talk, scroll: scroll.slice(0, 3), notice, img: img.slice(0, 2), small: small.slice(0, 1), font, outline, deco, back, clip, cnote, front, want: 300 * S, room: document.documentElement.clientWidth - 18 * S};
 }"""
 
 # 같은 구절 되풀이 — 한 줄(대사·카드 문장·결론) 안에 세 낱말 넘는 같은 구절이 두 번 나오는가(「상대 쪽에서 보면 이렇게 읽혀」 두 번)
@@ -532,13 +554,14 @@ def click_text(page, name):
 def screen_check(page, tag, seen, wide=False):
     """단계마다 — 보이는 화면 글 조사(josaAll + 받침 뒤 를·와 + 카드 낱말 뒤 조사)·글 겹침·금테 겹침·화면 모양(대화창 폭·스크롤·고지 띠·그림 겹침·주인공 크기).
     처음 나온 문제만 seen 에 모은다. wide(넓은 화면)일 때만 스크롤을 본다."""
+    page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))")   # 골격 pxFit·주인공 다시 재기(다음 화면 그리기 때 맞춘다)가 끝난 뒤 잰다
     shape = page.evaluate(SHAPE_JS, NOTICE_RE)
     for x in shape["talk"]:
         seen.setdefault("_talk", {}).setdefault(x, tag)
         if x > shape["want"] + 2 or (x < shape["want"] - 2 and shape["room"] >= shape["want"] + 2):
             seen.setdefault("대화창 폭", {}).setdefault(f"{x}px — 골격 한 폭 {shape['want']}px(--talk-w)과 다르다", tag)
     for k, v in (("고지 띠", shape["notice"]), ("그림 겹침", shape["img"]), ("주인공 크기", shape["small"]), ("글자 크기", shape["font"]),
-                 ("제목 외곽선", shape["outline"]), ("장식 겹침", shape["deco"]), ("카드 뒷면", shape["back"]), ("몸통 잘림", shape["clip"])) + ((("스크롤", shape["scroll"]),) if wide else ()):
+                 ("제목 외곽선", shape["outline"]), ("장식 겹침", shape["deco"]), ("카드 뒷면", shape["back"]), ("몸통 잘림", shape["clip"]), ("표지 고지", shape["cnote"]), ("앞면 액자", shape["front"])) + ((("스크롤", shape["scroll"]),) if wide else ()):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
     got = page.evaluate("""() => { const T = window.__fortuneTest; return T && T.josaAll ? T.josaAll() : []; }""")
@@ -678,6 +701,11 @@ def main():
             const tmpl = (s, lead) => String(s || "").split(lead).join("{lead}").replace(/\{lead\}(이|가|은|는|을|를|과|와|의|으로|로|이야|야)?/g, "{lead}").replace(/\s+/g, " ").trim();
             const names = (() => { try{ return DECK.map(c => c.name).filter(Boolean).sort((x, y) => y.length - x.length); }catch(e){ return []; } })();
             const cardless = s => { let o = String(s || ""); for(const nm of names) o = o.split(nm).join("{카드}"); return o.replace(/\{카드\}(이|가|은|는|을|를|과|와|의|으로|로|이야|야)?/g, "{카드}").replace(/\s+/g, " ").trim(); };
+            // 분야 이름(「… 타로」 뺀 것 포함)·key·세부 이름도 지운다 — 코드로 t.name 만 끼운 같은 틀을 잡는다(시험 9회차: 「…비추는 '+t.name+'의 현재를…」)
+            const tw = (() => { try{ return TOPICS.flatMap(t => [t.name, String(t.name || "").replace(/\s*타로$/, ""), t.key, t.short].concat((t.subs || []).map(x => x.label || ""))).filter(w => w && String(w).length > 1).sort((x, y) => String(y).length - String(x).length); }catch(e){ return []; } })();
+            const topicless = s => { let o = String(s || ""); for(const w of tw) o = o.split(w).join("{분야}"); return o.replace(/\{분야\}(이|가|은|는|을|를|과|와|의|으로|로|에서|에)?/g, "{분야}").replace(/\s+/g, " ").trim(); };
+            const words = s => new Set(String(s).replace(/[.,!?…·'"‘’“”]/g, " ").split(/\s+/).filter(Boolean));
+            const alike = (x, y) => { if(x === y) return true; const a = words(x), b = words(y); let k = 0; a.forEach(w => { if(b.has(w)) k++; }); return k / Math.max(1, a.size + b.size - k) >= .6; };
             const seconds = {};
             let n = 0;
             for(const t of T.topics()) for(const sub of (t.subs.length ? t.subs : [""])) for(const q of qs.concat(sub === (t.subs[0] || "") ? [refusalQ] : [])){
@@ -695,8 +723,8 @@ def main():
                 if(wantC && q === refusalQ && !a.override) out.push(tag + " 거절 질문인데 결론이 CONCLUDE.refusal·override 로 바뀌지 않았다");
                 if(!a.flips) out.push(tag + " run() 이 뒤집기 문구(flips)를 돌려주지 않는다 — 골격의 검증 계약·flipLine 을 되살린다");
                 else flips.push(...a.flips.map(f => tag + " 뒤집기 「" + f + "」"));
-                if(wantC && a.conclusion[0] && q !== refusalQ) (firsts[t.key] = firsts[t.key] || {name: t.name, set: new Set()}).set.add(tmpl(a.conclusion[0], a.lead));
-                if(wantC && a.basis && a.conclusion[1] && q !== refusalQ) (seconds[t.key] = seconds[t.key] || {name: t.name, set: new Set()}).set.add(cardless(a.conclusion[1]));
+                if(wantC && a.conclusion[0] && q !== refusalQ) (firsts[t.key] = firsts[t.key] || {name: t.name, set: new Set()}).set.add(topicless(tmpl(a.conclusion[0], a.lead)));
+                if(wantC && a.basis && a.conclusion[1] && q !== refusalQ) (seconds[t.key] = seconds[t.key] || {name: t.name, set: new Set()}).set.add(topicless(cardless(a.conclusion[1])));
                 lines.push(...(a.story || []), ...(a.flips || []), (a.conclusion || []).join(" "));
                 if(!a.story) out.push(tag + " run() 이 리딩 이야기(story)를 돌려주지 않는다 — 골격의 storyLines·검증 계약을 되살린다");
                 else flips.push(...a.story.map(f => tag + " 이야기 「" + f + "」"));
@@ -707,11 +735,11 @@ def main():
             // 분야끼리 같은 결론 첫 문장(열쇠 카드 이름만 다른 같은 틀) — 분야마다 CONCLUDE.answer 를 따로 쓴다
             const keys = Object.keys(firsts), same = [];
             for(let i = 0; i < keys.length; i++) for(let j = i + 1; j < keys.length; j++)
-              for(const x of firsts[keys[i]].set) if(firsts[keys[j]].set.has(x)){ same.push(firsts[keys[i]].name + "·" + firsts[keys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
+              for(const x of firsts[keys[i]].set) if([...firsts[keys[j]].set].some(y => alike(x, y))){ same.push(firsts[keys[i]].name + "·" + firsts[keys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
             // 분야끼리 같은 둘째 문장(카드 이름만 다른 같은 조합 근거) — pair·suit·major·mix 를 분야마다 따로 쓴다
             const skeys = Object.keys(seconds), same2 = [];
             for(let i = 0; i < skeys.length; i++) for(let j = i + 1; j < skeys.length; j++)
-              for(const x of seconds[skeys[i]].set) if(seconds[skeys[j]].set.has(x)){ same2.push(seconds[skeys[i]].name + "·" + seconds[skeys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
+              for(const x of seconds[skeys[i]].set) if([...seconds[skeys[j]].set].some(y => alike(x, y))){ same2.push(seconds[skeys[i]].name + "·" + seconds[skeys[j]].name + " 「" + x.slice(0, 30) + "」"); break; }
             // 하고 싶은 말 — message: true 분야는 보낼 만한 말·다듬을 말·간직할 선택지에 셋째 문장이 달라야 한다
             const msgs = [];
             if(wantC) for(const t of T.topics()){ const full = (typeof TOPICS !== "undefined" ? TOPICS : []).find(x => x.key === t.key) || {};
@@ -731,7 +759,14 @@ def main():
               const order = drawPicks("그냥 궁금해", "2027-01-01", DECK.length, t.count).join(","), seen = new Set();
               for(const sub of t.subs){ T.reset(); const a = T.run({topic: t.key, sub, question: "그냥 궁금해", draw_date: "2027-01-01", picks: order}); if(!a.error) seen.add(a.conclusion.slice(1).join(" ")); }
               if(seen.size < 2) subs.push(t.name); }
-            return {n, out, flips, lines, same, same2, msgs, subs};
+            // 카드 문장 틀 — 카드 이름·키워드만 바꿔 끼운 light·shadow 가 다섯 장 넘게 같으면 실패(시험 9회차: 마이너 56장 「word + 에만 매달리지 말고…」)
+            const deckFrame = [];
+            try{ for(const f of ["light", "shadow"]){ const cnt = {};
+              for(const c of DECK){ let v = String(c[f] || ""); for(const w of [c.keyword, c.name].filter(Boolean).sort((x, y) => y.length - x.length)) v = v.split(w).join("{낱말}");
+                v = v.replace(/\{낱말\}(이|가|은|는|을|를|과|와|의|으로|로|에|에만|에서)?/g, "{낱말}").trim(); if(v.includes("{낱말}")) cnt[v] = (cnt[v] || 0) + 1; }
+              const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+              if(top && top[1] > 5) deckFrame.push(f + " " + top[1] + "장이 「" + top[0].slice(0, 30) + "」 한 틀"); } }catch(e){}
+            return {n, out, flips, lines, same, same2, msgs, subs, deckFrame};
         }""", [QUESTIONS, REFUSAL_Q, MESSAGE_QS])
         # 질문 읽기 — 흔한 연애 질문이 분류되는가, INPUT.questionRequired 가 빈 질문을 실제로 막고 풀어 주는가
         qk = page.evaluate("""(qs) => {
@@ -754,9 +789,11 @@ def main():
             sweep["out"] += [f"뒤집기·결과 문구 조사: {x}" for x in page.evaluate(f"(s) => ({JOSA_SCAN_JS})(s)", flip_text)]
         rep.row(not sweep["out"], "전체 주제", f"{sweep['n']}가지 입력" + (" — " + " / ".join(sweep["out"][:4]) if sweep["out"] else ""))
         same = sweep.get("same", [])
-        rep.row(not same, "결론 첫 문장", ("분야끼리 같다: " + " / ".join(same[:3]) + " — CONCLUDE.answer 를 분야 key 마다 다른 문장으로 쓴다") if same else "분야마다 다르다")
+        rep.row(not same, "결론 첫 문장", ("분야끼리 같다(분야 이름을 빼고 비교): " + " / ".join(same[:3]) + " — CONCLUDE.answer 를 분야 key 마다 그 분야의 장면으로 실제 다른 문장으로 쓴다(t.name 만 끼운 틀은 같은 문장이다)") if same else "분야마다 다르다")
         same2 = sweep.get("same2", [])
-        rep.row(not same2, "결론 둘째 문장", ("분야끼리 같다: " + " / ".join(same2[:3]) + " — CONCLUDE.pair·suit·major·mix 를 {\"<주제 key>\": …} 로 분야마다 다른 문장으로 쓴다") if same2 else "분야마다 다르다")
+        rep.row(not same2, "결론 둘째 문장", ("분야끼리 같다(분야 이름을 빼고 비교): " + " / ".join(same2[:3]) + " — CONCLUDE.pair·suit·major·mix 를 {\"<주제 key>\": …} 로 분야마다 실제 다른 문장으로 쓴다(t.name 만 끼운 틀은 같은 문장이다)") if same2 else "분야마다 다르다")
+        deck_frame = sweep.get("deckFrame", [])
+        rep.row(not deck_frame, "카드 문장", (" / ".join(deck_frame) + " — 카드마다 다른 light·shadow 를 쓴다. 사용자 풀이가 없는 연애 앱이면 골격 deckRW78()(78장 카드별 문장)을 쓴다") if deck_frame else "")
         msgs = sweep.get("msgs", [])
         rep.row(not msgs, "하고 싶은 말", " / ".join(msgs[:3]))
         subs = sweep.get("subs", [])
@@ -908,9 +945,9 @@ def main():
                 rep.row(not bad_w, f"대화창 폭 {w}", (f"{spread[0]}px" if spread and not bad_w else "") + " / ".join(f"{where}: {x}" if where != "전체" else x for x, where in list(bad_w.items())[:3])
                         + (" — 대화창은 골격 한 폭(--talk-w)으로 둔다. .talk 의 width·max-width·font-size 를 다시 쓰지 말고 pxScreen 아래 칸이나 makeTalk 상자를 그대로 쓴다" if bad_w else ""))
                 checks = [("고지 띠", ""), ("그림 겹침", ""), ("주인공 크기", ""),
-                          ("글자 크기", " — 글자 크기를 다시 쓰지 않는다. 대화·단추·입력은 --px-fs(12칸), 제목은 --px-fs-l(18칸), 고지는 --px-fs-s(6칸)"),
-                          ("제목 외곽선", ""), ("장식 겹침", ""), ("카드 뒷면", ""),
-                          ("몸통 잘림", " — 몸통(.px-body)에 넣은 판·더미·단추가 남은 높이를 넘는다. 판·카드·글자 크기를 덮어쓰지 말고 몸통에 넣는 칸(안내 판·빈 줄)을 줄인다")]
+                          ("글자 크기", " — 글자 크기·글꼴을 다시 쓰지 않는다. 대화는 --px-fs(Galmuri9 10칸 = 390 에서 20px), 단추는 --px-fs-b(Galmuri11 12칸 = 24px), 제목은 --px-fs-l(Galmuri14 15칸 = 30px), 고지는 --px-fs-s(6칸). 셋 다 tarot_pack.py 가 넣는다"),
+                          ("제목 외곽선", ""), ("장식 겹침", ""), ("카드 뒷면", ""), ("표지 고지", ""), ("앞면 액자", ""),
+                          ("몸통 잘림", " — 몸통(.px-body)에 넣은 판·더미·단추가 남은 높이를 넘는다. 골격 pxFit 이 넘치면 간격을 줄이고(.px-tight) 폰에서는 몸통을 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이와 pxScreen 을 덮어쓰지 말고, 몸통에 넣은 칸(안내 판·빈 줄)을 줄인다")]
                 if wide:
                     checks.insert(0, ("스크롤", " — 넓은 화면은 한 화면에 든다. pxScreen 몸통(.px-body)에 판·더미·단추를 두면 남은 높이에 맞춰진다(판은 몸통 높이의 78%, 더미가 있으면 44% 안). 단추는 .px-row 로 나란히"))
                 for k, hint in checks:

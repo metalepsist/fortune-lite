@@ -10,7 +10,7 @@
                   긴 변 --card-side(기본 320)px, 품질 --card-quality(기본 64) webp 로 줄여 CARD_IMAGES 에 넣는다(Pillow 가 없으면 그대로).
                   78장이 약 1.1MB(기본값) — 400·72 로 넣으면 약 1.9MB 라 완성 파일이 3MB 가까이 된다. 크기 때문에 납품을 미루지 않는다
   roles 수 + 78 이 첨부 수와 다르면 아무것도 쓰지 않고 멈춘다. 쓰지 않을 앞 그림 자리는 _ 로 둔다.
-글꼴 — --font Galmuri11 이면 스킬의 assets/글꼴/Galmuri11.woff2(OFL-1.1, 한글 완성형 2,350자(KS X 1001)·영문·기호 부분 글꼴. 그 밖의 드문 음절은 다음 글꼴로 보인다)를 base64 data 주소의
+글꼴 — --font Galmuri11 이면 스킬의 assets/글꼴/Galmuri11.woff2·Galmuri9.woff2·Galmuri14.woff2(OFL-1.1, 각 한글 완성형 2,350자(KS X 1001)·영문·기호 부분 글꼴. 그 밖의 드문 음절은 다음 글꼴로 보인다)를 base64 data 주소의
   @font-face 로 골격의 <style id="packedFont"> 에 넣는다. 글꼴을 내려받지 않는다. :root --font 에 "Galmuri11" 이 있으면 --font 를 안 줘도 넣는다.
 PACKED 의 두 자리(tarot:images·tarot:cards)는 따옴표까지 바뀐다. 빈 자리를 남기지 않는다.
 쓰기 전에 게시 규칙(window 뒤 .__test 글자 0건, 가짜 data 주소 0건 — tojeong_merge.py 와 같은 검사)과 조사 블록이 assets/josa.js 와 같은지 본다.
@@ -28,6 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import tojeong_merge as tm  # noqa: E402  (같은 폴더의 합치기 스크립트 — 그림 넣기·게시 규칙을 함께 쓴다)
 
 FONTS = {"Galmuri11": ROOT / "assets" / "글꼴" / "Galmuri11.woff2"}
+# Galmuri11 을 넣으면 도트 화면의 대화 글꼴 Galmuri9(10px 격자)·제목 글꼴 Galmuri14(15px 격자)도 함께 넣는다(승인본: 대화 20px·제목 30px = 각 글꼴 2배)
+FONT_SET = {"Galmuri11": ["Galmuri9", "Galmuri11", "Galmuri14"]}
 JOSA_START, JOSA_END = "/* ===================== 조사 — assets/josa.js", "/* ===================== 조사 끝 ===================== */"
 CARDS = 78
 
@@ -77,11 +79,13 @@ def main(argv=None):
         if not m:
             bad.append('골격의 <style id="packedFont"> 자리가 없다 — 되살린다')
         else:
-            raw = FONTS[font].read_bytes()
-            face = ('<style id="packedFont">@font-face{font-family:"' + font + '";src:url("data:font/woff2;base64,'
-                    + base64.b64encode(raw).decode("ascii") + '") format("woff2");font-display:block}</style>')
-            text = text[:m.start()] + face + text[m.end():]
-            notes.append(f"글꼴: {font} ({len(raw) // 1024}KB, OFL-1.1) — :root --font 에 \"{font}\" 를 앞에 둔다")
+            faces, size = [], 0
+            for name in FONT_SET.get(font, [font]):
+                raw = (ROOT / "assets" / "글꼴" / (name + ".woff2")).read_bytes(); size += len(raw)
+                faces.append('@font-face{font-family:"' + name + '";src:url("data:font/woff2;base64,'
+                             + base64.b64encode(raw).decode("ascii") + '") format("woff2");font-display:block}')
+            text = text[:m.start()] + '<style id="packedFont">' + "".join(faces) + '</style>' + text[m.end():]
+            notes.append(f"글꼴: {' · '.join(FONT_SET.get(font, [font]))} ({size // 1024}KB, OFL-1.1) — :root --font 에 \"{font}\" 를 앞에 둔다. 도트 화면 대화는 Galmuri9, 제목은 Galmuri14 를 골격이 쓴다")
     if josa_block(text) != josa_block((ROOT / "assets" / "josa.js").read_text("utf-8")):
         notes.append("주의: 조사 블록이 assets/josa.js 와 다르다 — 조사 블록은 고치지 않고 낱말은 JOSA_EXTRA 에 더한다")
     ok, how = tm.publish_rules(text)
