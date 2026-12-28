@@ -38,8 +38,8 @@
                      결론은 여기서만 나온다 — 화면을 새로 짜도 readingOf(입력) → showConclusion(요소, r) 또는 talk.say(conclusionLines(r)).
                      마지막 카드 조언·advice() 로 결론을 따로 짓지 않는다
     PIXEL · applyPixelScale()  도트 앱의 정수배 배율. PIXEL.on 을 켜고 도트 그림은 <img class="px">
-    도트 무대        PIXEL.on 이면 #pxScene(승인본과 같은 하늘·배경·별·왼쪽 위 초승달·별똥별 캔버스) · .px-frame(5칸 금테·모서리 징) 가 켜진다. 표지는 .px-cover 안에
-                     .px-title(제목 액자) / .px-hero(주인공 — 잘리지 않게 정수배로 맞춤) / 대화창·.px-menu .px-btn. 표지에는 고지를 두지 않는다 —
+    도트 무대        PIXEL.on 이면 #pxScene(승인본과 같은 하늘·배경·별·왼쪽 위 초승달·별똥별 캔버스) · .px-frame(5칸 금테·모서리 징) 가 켜진다. 표지는 pxCover({title, hero, dark, reveal, lines, choices}) 한 번으로 —
+                     .px-title(제목 액자) / .px-hero(주인공 — 잘리지 않게 정수배로 맞춤) / 대화창·.px-menu .px-btn 을 짓는다(표지를 직접 지으면 합치기가 멈춘다). 표지에는 고지를 두지 않는다 —
                      고지는 결과 대화창 makeTalk(상자, {note}) 작은 줄(승인본). 주인공·구름·대화창 폭은 골격이 승인본 자리로 잡는다.
                      배경 층을 새로 만들지 않고 body·#app 에 배경색을 칠하지 않는다(★ 쌓임 고정)
     makeTalk(상자)   RPG 대화창 — 한 글자씩, 4줄을 넘으면 문장 단위로 쪽을 나눈다(paginate). 대사를 손으로 자르지 않는다.
@@ -391,9 +391,14 @@
     html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board){grid-column:1;grid-row:1 / -1;align-self:start;margin-inline:calc(var(--u) * 6) 0;}
     html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board) > .board{--board-cq:92cqh;width:100%;}
   }
-  /* 폰 카드 뽑기 — 자리판은 패널 폭을 채우고(승인본 자리 40px 안팎) 몸통이 넘치면 pxFit 이 몸통을 굴린다(시험 13회차: 몸통 높이의 34% 판에 자리가 23px) */
+  /* 폰 카드 뽑기 — 상태줄·더미·단추가 먼저 제 높이를 갖고(위아래 바깥 여백 없이), 자리판은 남은 높이를 채우며 그 높이에 맞춰 폭이 정해진다(패널 폭까지).
+     그래서 첫 화면에서 더미와 단추가 보인다(시험 13회차: 몸통 높이의 34% 판에 자리가 23px · 14회차: 판이 패널 폭을 다 채워 더미·단추가 몸통 스크롤 아래로 밀렸다 — 흐름 시험 「첫 화면 390」) */
   @media (max-width: 899px){
-    html.px-on .px-body:has(.deck-strip) .board:not(.line){max-width:100%!important;width:100%;}
+    html.px-on .px-body:has(.deck-strip) > .board:not(.line),html.px-on .px-body:has(.deck-strip) > :has(> .board:not(.line)) > .board{flex:1 1 0;min-height:0;height:auto;width:auto!important;max-width:100%!important;align-self:center;}
+    html.px-on .px-body:has(.deck-strip) > :has(> .board:not(.line)){flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-block:0;}
+    html.px-on .px-body:has(.deck-strip) > :not(.board):not(:has(> .board)){margin-block:0;flex:none;}
+    html.px-on .px-body .deck-strip{--deck-card:calc(var(--u) * 16);}   /* 폰 더미 카드 16칸(32px) 한 줄 — 판에 높이를 더 준다 */
+    html.px-on .px-screen:has(> .px-body .deck-strip){row-gap:calc(var(--u) * 1);}   /* 폰 카드 뽑기 화면 칸 사이 1칸 — 판에 높이를 더 준다 */
   }
   /* 결론 패널(pxConclusion) — 승인본: 도트 패널 하나, 머리에 토끼 얼굴과 금색 「결론」, 첫 문장(토끼의 답)은 분홍 */
   html.px-on .px-end{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:0 0 0 var(--u) var(--px-ink);
@@ -1360,7 +1365,8 @@ document.addEventListener("load", ev => { if(PIXEL.on && ev.target.matches && ev
      별       하늘 칸(배경 그림의 어두운 칸 포함)에만 화면 넓이 ÷ density 개, 위로 갈수록 촘촘. 점·작은 십자·십자·큰 반짝이·대각 반짝이 다섯 모양,
               별마다 주기 두 개를 섞어 0.11초 단위로 깜박인다. 달 둘레는 비운다
      달       은빛 초승달(구덩이·빛 번짐). 자리는 승인본처럼 왼쪽 위(x 0.17) 제목 아래로 잠겨 있다(pxMoonSpot) — cfg.moon·set({moon}) 의 x·y 는 쓰지 않고 크기 r 과 끄기(null)만 받는다.
-              요청문 「가운데 은빛 초승달」도 이 자리다(소유자 결정 — 가운데로 옮기면 390 에서 토끼 귀와 겹친다. 시험 10회차)
+              요청문 「(맨 위 제목,) 가운데에 은빛 초승달(과 별·유성, 아래쪽 대화창)」의 가운데는 표지의 가운데 하늘 띠(제목 아래·대화창 위)이고 달은 그 띠 안에 있다
+              (띠 안 가로 자리는 승인본 왼쪽 — 한가운데로 옮기면 390 에서 토끼 귀와 겹친다. 시험 10회차)
      별똥별   5~14초마다 한 번(움직임 줄이기면 없음)
      금테     .px-frame 캔버스 — 잉크·금·금·주황·잉크 5칸 테와 네 모서리 징. 내용은 --px-inset 안쪽
    pxScene.set({...}) 로 바꾼다: bg · sky · density · colors · moon({r} 또는 null) · meteor · dim(true 면 하늘 칸만 남색 체크 디더로 한 번 더 어둡게 —
@@ -1374,8 +1380,11 @@ function pxMoonSpot(nw, nh, r, titleBottom){
 function pxLocks(){
   if(window.__pxLocks) return;
   window.__pxLocks = true;
-  const hide = () => { for(const n of document.querySelectorAll(".px-cover .talk-note"))
-    if(n.style.getPropertyValue("display") !== "none" || n.style.getPropertyPriority("display") !== "important") n.style.setProperty("display", "none", "important"); };
+  const off = n => { if(n.style.getPropertyValue("display") !== "none" || n.style.getPropertyPriority("display") !== "important") n.style.setProperty("display", "none", "important"); };
+  const own = n => [...n.childNodes].some(t => t.nodeType === 3 && t.textContent.trim());
+  // 표지 안 고지·꼬리말 — 대화창 고지 줄(.talk-note)과, 제목·주인공·대화창·선택지 밖에 글을 가진 요소(직접 넣은 p.px-foot 따위)를 숨긴다. 어떤 CSS(display:block 등)로도 되살아나지 않는다(시험 14회차)
+  const hide = () => { for(const n of document.querySelectorAll(".px-cover .talk-note, .px-cover .px-foot, .px-cover .px-note")) off(n);
+    for(const n of document.querySelectorAll(".px-cover *")) if(!n.closest(".px-title, .px-hero, .talk, .px-menu") && own(n)) off(n); };
   hide();
   new MutationObserver(hide).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"]});
 }
@@ -1759,6 +1768,48 @@ function paginate(text, el, maxLines = TALK.maxLines){
   if(cur) push(cur);
   probe.done();
   return pages;
+}
+/* 표지 — 승인본 표지(제목 액자 / 주인공 / 대화창·선택지)를 짓는 부품. 표지는 이것 하나로 짓는다(직접 지은 표지·.px-cover CSS 는 합치기가 끝 코드 2로 멈춘다 — 시험 14회차)
+     pxCover({
+       title: ["기묘한 토끼의", "연애공략타로"],            // 제목 액자 줄(둘째 줄은 분홍)
+       hero: IMAGES.rabbit, alt: "기묘한 토끼",              // 주인공(정수배, 구름 윗선에 발)
+       dark: "#0c073c", reveal: 2,                          // reveal 번째 장면(0부터) 전까지 그 색 실루엣, 그 장면에서 원래 색 + 흰 섬광 두 번·2칸 점프(pxReveal)
+       lines: [{text: "달빛이 …"}, …, {name: "기묘한 토끼", face, text: "…"}],   // 장면 대사(이름표 없으면 서술)
+       choices: [{label: "토끼에게 말을 건다", go: () => nav.go(분야)}, {label: "그냥 지나간다", say: [{text: "토끼가 쫄래쫄래 따라온다…"}]}]
+     })  → {el, talk, hero, menu}
+   say 선택지는 대사를 찍은 뒤 ▼로 넘기면 선택지로 돌아온다. 표지에는 고지가 없다(승인본·소유자 결정) — note 를 받지 않고, 표지 안에 고지·꼬리말을 넣어도 pxLocks 가 숨긴다.
+   처음으로 돌아갈 때도 이 함수를 다시 부른다(nav.reset·pxScene.reset 을 함께 한다) */
+function pxCover(o = {}){
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  if(typeof nav !== "undefined" && nav.reset) nav.reset();
+  if(PIXEL.on) pxScene.reset();
+  const el = mk("section", "px-cover"), title = mk("h1", "px-title"), hero = mk("div", "px-hero"), bottom = mk("div", "px-bottom"), box = mk("div", ""), menu = mk("div", "px-menu px-box");
+  el.dataset.pxCover = "1";
+  for(const t of [].concat(o.title || [])) title.append(mk("span", "", t));
+  const img = Object.assign(document.createElement("img"), {className: "px", alt: o.alt || ""});
+  hero.append(img); menu.hidden = true; bottom.append(box, menu);
+  el.append(title, hero, bottom);
+  (o.host || pxRoot()).replaceChildren(el);
+  scrollTo(0, 0);
+  const lines = [].concat(o.lines || []), at = o.dark && o.hero ? (o.reveal == null ? -1 : o.reveal) : -1;
+  let step = 0;
+  if(o.hero){
+    if(at > 0){ img.style.visibility = "hidden"; img.src = o.hero;
+      pxTint(o.hero, o.dark).then(d => { if(step < at) img.src = d; }).catch(() => {}).finally(() => { img.style.visibility = ""; }); }
+    else img.src = o.hero;
+  }
+  if(PIXEL.on) applyPixelScale();
+  const talk = makeTalk(box);
+  const btn = c => { const b = mk("button", "px-btn", c.label); b.type = "button";
+    b.addEventListener("click", () => { if(c.say){ menu.hidden = true; talk.say(c.say, showMenu); } else if(c.go) c.go(); }); return b; };
+  function showMenu(){ const cs = [].concat(o.choices || []); if(!cs.length) return; menu.replaceChildren(...cs.map(btn)); menu.hidden = false; menu.firstElementChild.focus({preventScroll: true}); }
+  const next = () => {
+    if(step >= lines.length){ showMenu(); return; }
+    if(step === at && at > 0){ img.src = o.hero; pxReveal(img); }
+    talk.say([lines[step]], () => { step++; next(); });
+  };
+  next();
+  return {el, talk, hero: img, menu};
 }
 function makeTalk(box, opt = {}){
   box.classList.add("talk");

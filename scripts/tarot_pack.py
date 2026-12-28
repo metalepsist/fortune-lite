@@ -36,7 +36,7 @@ FONT_SET = {"Galmuri11": ["Galmuri9", "Galmuri11", "Galmuri14"]}
 JOSA_START, JOSA_END = "/* ===================== 조사 — assets/josa.js", "/* ===================== 조사 끝 ===================== */"
 CARDS = 78
 # 승인본 잠금 — 소유자 결정(승인본이 요청문보다 앞선다). 고친 골격에 이 줄이 글자 그대로 없으면 합치기를 멈춘다(끝 코드 2). 흐름 시험 「승인본 잠금」도 같은 표를 본다.
-#   요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지(pxScreen note)로, 「가운데 은빛 초승달」은 승인본 자리(왼쪽 위)로 이미 맞춘 것이다(시험 10회차: 둘을 고쳐 표지 고지·달이 실패한 채 건넸다)
+#   요청문 「모든 화면 고지」는 분야 고르기~결론 대화창 고지(pxScreen note)로, 「가운데 은빛 초승달」은 표지 가운데 하늘 띠(제목 아래·대화창 위)의 승인본 자리로 이미 맞춘 것이다(시험 10회차: 둘을 고쳐 표지 고지·달이 실패한 채 건넸다)
 LOCKS = [
     (".px-cover .talk-note{display:none !important;}", "표지 대화창 고지 숨김(CSS) — 표지에는 고지가 없다. 요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로 지킨다"),
     ("moonAt = cfg.moon ? pxMoonSpot(nw, nh, MR, tBottom) : null;", "달 자리(pxScene 이 pxMoonSpot 으로 왼쪽 위에 놓는 줄) — 요청문 「가운데 은빛 초승달」도 승인본 왼쪽 위로 맞춘다"),
@@ -153,6 +153,11 @@ def main(argv=None):
     if clash:
         bad.append("같은 이름을 두 번 선언했다: " + ", ".join(clash[:5]) + " — 브라우저가 「Identifier '…' has already been declared」로 스크립트 전체를 멈춘다(시험 13회차: function screen). "
                    "골격 전역 이름은 그대로 두고 내 함수·변수 이름을 바꾼다")
+    extra = text.count("px-cover") - (ROOT / "assets" / "타로-골격.html").read_text("utf-8").count("px-cover")
+    if extra > 0:
+        bad.append(f"표지를 직접 지었거나 표지 CSS 를 더했다(「px-cover」가 골격보다 {extra}곳 많다) — 직접 만든 표지 함수와 .px-cover 가 든 CSS·요소를 지우고 "
+                   "골격 pxCover({title, hero, dark, reveal, lines, choices}) 한 번으로 짓는다. 표지에는 고지를 두지 않는다(시험 14회차: 직접 지은 표지에 p.px-foot 고지와 "
+                   ".px-cover .px-foot{display:block} 을 넣어 흐름 시험 「고지 띠」가 실패했다)")
     for why in lock_problems(text):
         bad.append("승인본 잠금을 고쳤다: " + why + " — 골격의 그 줄로 되돌린다(소유자 결정, 요청문보다 앞선다. 최종 답에 미반영으로도 적지 않는다)")
     text = add_gate(text)
