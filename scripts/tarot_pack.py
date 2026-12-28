@@ -20,6 +20,7 @@ PACKED 의 두 자리(tarot:images·tarot:cards)는 따옴표까지 바뀐다. �
 """
 import argparse
 import base64
+import hashlib
 import json
 import re
 import sys
@@ -47,6 +48,12 @@ GATE = ('<a id="flowGate" hidden aria-hidden="true" tabindex="-1" '
 GATE_RE = re.compile(r'<a id="flowGate"[^>]*></a>\n?')
 BODY_RE = re.compile(r"<body\b[^>]*>", re.I)
 PASS_RE = re.compile(r'<meta name="tarot-flow-test" content="[^"]*">\n?')
+
+
+def pass_hash(text):
+    """시험 통과 표시의 해시 — 통과 표시·공백을 빼고 잰다. contractkit assemble·deliver 가 스타일 안 태그 꼴 글자를 바꿔도(「< span>」·「\\3c 」, artifactkit _untag_css) 같은 값이다(시험 11회차)."""
+    flat = re.sub(r"\\3c\s?", "<", PASS_RE.sub("", text), flags=re.I)   # 스타일 문자열 안 「<」 → 「\3c 」 꼴도 같은 글자로 본다
+    return hashlib.sha256(re.sub(r"\s+", "", flat).encode("utf-8")).hexdigest()[:12]
 
 
 def lock_problems(text):

@@ -8,6 +8,8 @@
   전달 잠금        완성 파일에 합치기가 넣은 잠금 줄(#flowGate)이 있거나 이 시험이 남긴 통과 표시가 있다(손으로 지우면 실패).
                    기본 두 화면(390x844·1280x900)에서 끝 코드 0 이면 잠금 줄을 지우고 통과 표시를 남긴다(「전달 잠금: 풀림」) — 그 전에는
                    contractkit deliver·assemble 이 「작업 영역 밖 경로」로 거절한다. 실패면 잠금 줄을 다시 건다
+  시험 흐름 고정   FLOWS 를 완성 파일 옆 .타로-흐름-기록.json 에 적고, 다음 시험에서 앞 흐름 단계가 빠지거나 바뀌면 실패(더하기·멈춘 단계 고치기만 된다)
+  최종 답 초안     도트 앱이면 끝에 「최종 답 초안」 — 승인본대로 반영한 달·고지·질문 화면 얼굴은 미반영이 아니라고 알려 준다
   승인본 잠금      표지 고지 숨김(.px-cover .talk-note display:none !important)·달 자리(pxMoonSpot)·pxLocks() 줄이 골격 그대로다(소유자 결정)
   계약             window.__fortuneTest 가 있고 TOPICS 가 비어 있지 않다
   검사 사례        SELF_CASES 마다 run(입력) — 막아야 할 입력은 막히고, expect 글자가 결과에 있다
@@ -517,9 +519,9 @@ def gate_state(text, pk):
     if any(not any(a <= m.start() < b for a, b in spans) for m in pk.GATE_RE.finditer(text)):   # 주석 속 잠금 줄은 잠금이 아니다
         return "locked"
     m = pk.PASS_RE.search(text)
-    if m and hashlib.sha256(pk.PASS_RE.sub("", text).encode("utf-8")).hexdigest()[:12] in m.group(0):
+    if m and pk.pass_hash(text) in m.group(0):
         return "passed"
-    return "removed"
+    return "edited" if m else "removed"
 
 
 def set_gate(path, pk, unlock, how):
@@ -527,7 +529,7 @@ def set_gate(path, pk, unlock, how):
     text = path.read_text("utf-8")
     if unlock:
         body = pk.PASS_RE.sub("", pk.GATE_RE.sub("", text))
-        mark = '<meta name="tarot-flow-test" content="' + how + " " + hashlib.sha256(body.encode("utf-8")).hexdigest()[:12] + '">\n'
+        mark = '<meta name="tarot-flow-test" content="' + how + " " + pk.pass_hash(body) + '">\n'
         i = body.find("</head>")
         path.write_text(body[:i] + mark + body[i:] if i >= 0 else body, "utf-8")
         print("전달 잠금: 풀림 — 이 파일을 그대로 output/ 에 두고 contractkit deliver 로 건넨다(고쳐 다시 합치면 다시 잠긴다)")
@@ -556,8 +558,61 @@ def default_steps(topic):
 
 
 def skip_step(step):
-    """FLOWS 단계가 건너뛰기 단추를 누르는가."""
+    """FLOWS 단계가 건너뛰기 낱말이 든 단추를 누르는가(눌러 보기 전에 그것이 리딩 건너뛰기인지 reading_skip 으로 본다)."""
     return step[0] in ("click", "css") and any(w in str(step[1]) for w in SKIP_WORDS)
+
+
+READING_SKIP_JS = r"""(label) => {
+  // 리딩 건너뛰기 — pxScreen({vn, skip}) 의 「건너뛰기 ▶▶」(.px-vn-skip) 이나 ▶▶ 가 든 단추. 하고 싶은 말 화면의 「건너뛰기」(입력 비우고 뽑기)처럼
+  // 리딩·대화를 건너뛰지 않는 단추는 실사용 흐름이라 눌러도 된다(시험 11회차: 이 단추까지 막아 모델이 흐름에서 뺐다)
+  const vis = e => e.checkVisibility ? e.checkVisibility() : !!e.offsetParent, flat = x => String(x || "").replace(/[▷▶►▸\s]/g, "");
+  const want = flat(label);
+  return [...document.querySelectorAll("button, [role=button], a")].filter(vis)
+    .filter(b => flat(b.textContent) === want || (b.matches && b.matches(label.startsWith(".") || label.startsWith("#") ? label : "_none_")))
+    .some(b => b.matches(".px-vn-skip") || /▶▶|skip/i.test(b.textContent) || !!b.closest(".px-vn-top, .px-vn"));
+}"""
+# 최종 답 초안 — 승인본(소유자 결정)대로 반영한 것은 「요청과 다른 부분」·「미반영」이 아니다(시험 9·10·11회차: 셋을 또 적었다)
+APPROVED_AS_BUILT = ("달: 왼쪽 위 은빛 초승달과 빛 번짐 — 요청 「가운데 은빛 초승달」을 승인본 자리로 반영",
+                     "고지: 분야 고르기부터 결론까지 모든 단계 화면 대화창 아래 — 요청 「모든 화면 고지」를 반영(표지는 승인본대로 고지 없는 이야기 화면)",
+                     "분야·질문 화면 토끼: 대화창 이름표 옆 얼굴 — 요청 「표지와 질문 화면의 진행자」를 승인본(질문 화면은 얼굴)대로 반영")
+FINAL_NOTE = ("최종 답 초안: 미반영·요청과 다른 부분 — 없음. 아래 셋은 승인본대로 반영한 것이라 최종 답에 「요청과 다른 부분」·「미반영」으로 적지 않는다"
+              "(적고 싶으면 「반영」으로만): " + " / ".join(APPROVED_AS_BUILT))
+FINAL_NOTE_FAIL = ("최종 답 초안: 아직 건넬 수 없다(전달 잠금). 위 「실패」 줄을 고친다. 달 자리·표지 고지·질문 화면 얼굴은 승인본대로 반영한 것이라 "
+                   "실패 줄이 아니면 고치지 않고 최종 답에도 적지 않는다")
+FLOW_RECORD = ".타로-흐름-기록.json"   # 시험 흐름 기록 — 완성 파일과 같은 폴더. 지우지 않는다
+
+
+def flow_record_check(path, flows):
+    """앞 시험의 FLOWS 기록과 견준다 — 분야마다 앞 흐름의 단계가 새 흐름에 차례대로 모두 남아 있어야 한다(단계를 더하는 것은 된다).
+    앞 시험이 그 단계에서 멈췄으면(단추·선택자를 못 찾음) 그 단계만은 바꿔도 된다. 어긴 분야 설명 목록을 돌려준다."""
+    rec_path = path.with_name(FLOW_RECORD)
+    try:
+        rec = json.loads(rec_path.read_text("utf-8"))
+    except Exception:
+        return []
+    now = {f.get("topic"): f.get("steps") for f in flows}
+    bad = []
+    for topic, old in (rec.get("flows") or {}).items():
+        new, stuck = now.get(topic), rec.get("stuck", {}).get(topic)
+        if new is None:
+            bad.append(f"{topic} 흐름을 지웠다")
+            continue
+        j = 0
+        for k, st in enumerate(old):
+            if k == stuck:
+                continue
+            while j < len(new) and new[j] != st:
+                j += 1
+            if j >= len(new):
+                bad.append(f"{topic} {k + 1}단계 {json.dumps(st, ensure_ascii=False)} 를 빼거나 바꿨다")
+                break
+            j += 1
+    return bad
+
+
+def flow_record_save(path, flows, stuck):
+    path.with_name(FLOW_RECORD).write_text(json.dumps({"flows": {f.get("topic"): f.get("steps") for f in flows}, "stuck": stuck},
+                                                      ensure_ascii=False), "utf-8")
 
 
 def bg_visible(page):
@@ -691,7 +746,8 @@ def main():
     rep.row(ok_pub, "게시 규칙", how_pub)
     pk = pack_module()
     gate = gate_state(text, pk)
-    rep.row(gate != "removed", "전달 잠금", "" if gate != "removed" else "전달 잠금 줄(#flowGate)을 손으로 지웠다 — tarot_pack.py 로 다시 합친다(시험이 끝 코드 0 일 때만 그 줄을 지운다)")
+    rep.row(gate in ("locked", "passed"), "전달 잠금", {"removed": "전달 잠금 줄(#flowGate)을 손으로 지웠다 — tarot_pack.py 로 다시 합친다(시험이 끝 코드 0 일 때만 그 줄을 지운다)",
+            "edited": "시험을 통과한 뒤 파일을 고쳤다 — 고친 원본을 tarot_pack.py 로 다시 합치고 시험한다"}.get(gate, ""))
     locks = pk.lock_problems(text)
     rep.row(not locks, "승인본 잠금", " / ".join(locks) + (" — 골격의 그 줄로 되돌린다. 소유자 결정으로 승인본이 요청문보다 앞선다(최종 답에 미반영·「요청대로 유지」로 적지 않는다)" if locks else "표지 고지 숨김·달 왼쪽 위(요청문 「모든 화면 고지」는 분야 고르기부터 대화창 고지로, 「가운데 달」은 승인본 자리로 맞춘 것 — 미반영이 아니다)"))
     try:
@@ -728,6 +784,7 @@ def main():
 
         ctx, page = open_page(*sizes[0])
         has = page.evaluate("() => !!(window.__fortuneTest && window.__fortuneTest.run)")
+        px_on = page.evaluate("() => typeof PIXEL !== 'undefined' && !!PIXEL.on")
         if page.evaluate("() => typeof PIXEL !== 'undefined' && PIXEL.on") and not page.evaluate("() => window.__pxLocks === true"):
             rep.row(False, "승인본 잠금 실행", "pxLocks() 가 돌지 않았다 — 골격의 pxLocks 정의와 바로 뒤 호출 줄을 되살린다")
         topics = page.evaluate("() => window.__fortuneTest && window.__fortuneTest.topics ? window.__fortuneTest.topics() : []") if has else []
@@ -762,7 +819,7 @@ def main():
             let n = 0;
             for(const t of T.topics()) for(const sub of (t.subs.length ? t.subs : [""])) for(const q of qs.concat(sub === (t.subs[0] || "") ? [refusalQ] : [])){
                 const inp = {topic: t.key, sub, question: q, draw_date: "2027-01-01", picks: ""};
-                T.reset(); const order = drawPicks(q, inp.draw_date, DECK.length, t.count); inp.picks = order.join(",");
+                T.reset(); const order = drawPicks(q, inp.draw_date, DECK.length, t.count, t.key); inp.picks = order.join(",");
                 const a = T.run(inp); T.reset(); const b = T.run(inp); n++;
                 const tag = t.name + (sub ? "·" + sub : "") + " 「" + q + "」";
                 if(a.error){ out.push(tag + " 오류: " + a.error); continue; }
@@ -797,7 +854,7 @@ def main():
             const msgs = [];
             if(wantC) for(const t of T.topics()){ const full = (typeof TOPICS !== "undefined" ? TOPICS : []).find(x => x.key === t.key) || {};
               if(!full.message) continue;
-              const order = drawPicks(mq.send, "2027-01-01", DECK.length, t.count).join(","), hold = (full.messageHold || [])[0], free = t.subs.find(x => !(full.messageHold || []).includes(x)) || "";
+              const order = drawPicks(mq.send, "2027-01-01", DECK.length, t.count, t.key).join(","), hold = (full.messageHold || [])[0], free = t.subs.find(x => !(full.messageHold || []).includes(x)) || "";
               const got = {};
               for(const [want, q, sub] of [["send", mq.send, free], ["trim", mq.trim, free]].concat(hold ? [["keep", mq.send, hold]] : [])){
                 T.reset(); const a = T.run({topic: t.key, sub, question: q, draw_date: "2027-01-01", picks: order});
@@ -809,7 +866,7 @@ def main():
             // 선택지(세부 주제)마다 다른 다음 한 걸음 — 같은 카드·같은 질문이면 선택지만 바꿔도 결론이 달라져야 한다
             const subs = [];
             if(wantC) for(const t of T.topics()){ if(t.subs.length < 2) continue;
-              const order = drawPicks("그냥 궁금해", "2027-01-01", DECK.length, t.count).join(","), seen = new Set();
+              const order = drawPicks("그냥 궁금해", "2027-01-01", DECK.length, t.count, t.key).join(","), seen = new Set();
               for(const sub of t.subs){ T.reset(); const a = T.run({topic: t.key, sub, question: "그냥 궁금해", draw_date: "2027-01-01", picks: order}); if(!a.error) seen.add(a.conclusion.slice(1).join(" ")); }
               if(seen.size < 2) subs.push(t.name); }
             // 카드 문장 틀 — 카드 이름·키워드만 바꿔 끼운 light·shadow 가 다섯 장 넘게 같으면 실패(시험 9회차: 마이너 56장 「word + 에만 매달리지 말고…」)
@@ -922,20 +979,28 @@ def main():
                 seen.setdefault("금테 겹침", {}).setdefault(x, "표지")
             for x in page.evaluate(WORDBREAK_JS):
                 seen.setdefault("줄바꿈", {}).setdefault(x, "표지")
+            if n_size == 0 and flows:
+                changed = flow_record_check(path, flows)
+                rep.row(not changed, "시험 흐름 고정", " / ".join(changed[:3]) + (" — 실패를 피하려고 FLOWS 단계를 빼거나 바꾸지 않는다. 앞 흐름으로 되돌리고 실패 줄이 가리키는 앱을 고친다"
+                        "(앞 시험이 단추를 못 찾고 멈춘 단계만 바꿀 수 있다. 단계를 더하는 것은 된다)" if changed else ""))
+            stuck, drawn = {}, {}
             for i, f in enumerate(plan):
-                skips = [s for s in f["steps"] if skip_step(s)]
-                if skips:
-                    fails.append(f"{f.get('topic')} — 건너뛰기를 누른다 {json.dumps(skips[0], ensure_ascii=False)}: 대화·연출을 끝까지 넘긴다(['talk'] 단계)")
-                    continue
                 if i:
                     page.goto(path.as_uri(), wait_until="load")
                     page.wait_for_timeout(100)
                 try:
                     for n_step, step in enumerate(f["steps"]):
                         tag = f"{f.get('topic')} {n_step + 1}단계"
+                        stuck[f.get("topic")] = n_step
+                        if skip_step(step) and page.evaluate(READING_SKIP_JS, str(step[1])):
+                            raise RuntimeError("리딩 건너뛰기(▶▶)를 누른다 — 리딩을 건너뛰면 결론·대화를 못 본다. 대화는 ['talk'] 로 끝까지 넘긴다")
                         run_step(page, step, lambda sub: screen_check(page, f"{tag} {sub}", seen, wide))
                         if step[0] not in ("wait", "fill", "select", "key"):
                             screen_check(page, tag, seen, wide)
+                    stuck.pop(f.get("topic"), None)
+                    sig = page.evaluate("() => { try{ return LAST_CONCLUSION && LAST_CONCLUSION.cards ? JSON.stringify(LAST_CONCLUSION.cards.slice(0, 3)) : ''; }catch(e){ return ''; } }")
+                    if sig:
+                        drawn[f.get("topic")] = sig
                     page.wait_for_timeout(100)
                     screen_check(page, f"{f.get('topic')} 흐름 끝", seen, wide)
                     # 대화창에 나왔던 모든 쪽(리딩 이야기 포함) — 흐름 중간에 지나간 대사도 조사를 본다
@@ -961,6 +1026,8 @@ def main():
                     if not end_contrast:
                         end_contrast = page.evaluate(CONTRAST_JS)
                 except Exception as e:
+                    if isinstance(e, RuntimeError):   # 규칙 위반(리딩 건너뛰기)은 단추를 못 찾은 것이 아니라 그 단계를 바꿀 수 없다
+                        stuck.pop(f.get("topic"), None)
                     fails.append(f"{f.get('topic')} {json.dumps(step, ensure_ascii=False)} 에서 멈춤: {str(e).splitlines()[0][:100]}")
                 if a.shot and i == len(plan) - 1:
                     page.screenshot(path=str(Path(a.shot) / f"flow-{w}.png"))
@@ -980,6 +1047,10 @@ def main():
                         reached = False
                     rep.row(not reached, "빈 질문 막기", "질문을 비워도 결론까지 갔다 — INPUT.questionRequired 가 true 면 readingOf() 의 error 를 보여 주고 멈춘다"
                             " (요청문이 질문을 선택으로 두면 INPUT.questionRequired = false)" if reached else "")
+            if n_size == 0 and flows and not changed:
+                flow_record_save(path, flows, stuck)
+            if len(drawn) >= 3 and len(set(drawn.values())) == 1:
+                fails.append("분야마다 같은 카드가 뽑힌다(앞 세 장이 " + str(len(drawn)) + "분야 모두 같다) — 랜덤 뽑기·카드 더미 순서에 주제 key 를 넘긴다: drawPicks(질문, 날짜, DECK.length, 장수, 주제 key)·drawOrder(질문, 날짜, DECK.length, 주제 key)")
             covered = {f.get("topic") for f in plan}
             missing = [t["name"] for t in topics if t["key"] not in covered]
             if missing:
@@ -1020,6 +1091,8 @@ def main():
     rep.row(not external, "외부 요청", f"{len(external)}건" + (" — " + ", ".join(external[:3]) if external else ""))
     if a.shot:
         print(f"캡처: {a.shot}/cover-<폭>.png · flow-<폭>.png — 눈으로 여는 캡처는 이것뿐이다")
+    if px_on:
+        print(FINAL_NOTE if not rep.failed else FINAL_NOTE_FAIL)
     if not full and not rep.failed:
         print("전달 잠금: 그대로 — --size 로 화면을 줄인 시험은 잠금을 풀지 않는다(390x844·1280x900 두 화면 기본값으로 다시 돌린다)")
     else:
