@@ -50,6 +50,10 @@
                      몸통이 넘치면 pxFit 이 간격을 줄이고(.px-tight) 폰에서는 몸통만 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이를 덮어쓰지 않는다
     storyLines(r)    리딩 대화 줄(COMPOSE.STORY 템플릿 + 조사). 카드 줄·마지막 줄을 + 로 이어 붙이지 않는다(「약속야」「관계이야」)
     makeDeck(상자)   78장 더미 — 판 폭에 맞춘 두 줄 가로 스크롤. 한 줄 flex 로 새로 짜면 금테 띠로 나간다
+    pxSeats(판, 주제, picks)  카드 뽑기 자리판 — 빈 자리는 점선 칸(칸 위 번호표), 고른 자리는 뒷면, 다음 자리는 금빛(승인본). 고를 때마다 다시 부른다.
+                     buildBoard 에 가짜 카드를 넣고 흐리게(opacity) 두지 않는다(시험 12회차 — 흐름 시험 「빈 자리」).
+                     넓은 화면(900px 이상)에서 더미(makeDeck)가 있는 몸통은 승인본처럼 왼쪽 판 · 오른쪽 상태줄·더미·단추 두 열이 저절로 된다 — 판 폭을 덮어쓰지 않는다(「판 폭」)
+    pxConclusion(r, {face})  결론 패널 — 머리에 토끼 얼굴과 금색 「결론」, 아래 결론 2~3문장(첫 문장 = 토끼의 답은 분홍). 안은 showConclusion 칸이다(흐름 시험 「결론 패널」)
     결론 화면        결론 아래에 「뒤로」(앞 단계)와 「처음으로」를 함께 둔다. 질문 갈래 낱말은 QUESTION_KINDS 에 더한다
     켜기만 하는 부품  makeFlipBoard(판, r, {talk}) 한 장씩 뒤집기(장마다 COMPOSE.FLIP 한 줄, flipAll 도 카드마다 한 줄) · nav.go/back/backButton 뒤로 가기 ·
                      questionKind(주제, 질문) 질문 읽기(거절 감지 REFUSAL_KW) · INPUT.questionRequired 빈 질문 허용 ·
@@ -144,8 +148,8 @@
   }
   /* 테이블 자리판 — 고른 차례대로 자리가 찬다. 빈 자리는 점선, 다음 자리는 밝게 */
   .table-board{margin:0 auto;}
-  .table-board .face.empty{border-style:dashed;background:transparent;}
-  .table-board .slot.next .face.empty{box-shadow:0 0 0 3px var(--accent);}
+  .table-board .face.empty,.board.seats .face.empty{border-style:dashed;background:transparent;}
+  .table-board .slot.next .face.empty,.board.seats .slot.next .face.empty{box-shadow:0 0 0 3px var(--accent);}
 
   /* 스프레드 판 — LAYOUTS 의 pts(카드 가운데, 판 너비·높이의 %)와 w(카드 너비, 판 너비의 %) */
   .board{position:relative;width:100%;margin:0 auto;}
@@ -363,6 +367,28 @@
   html.px-on .btn{font-size:var(--px-fs-b);font-family:var(--px-ff-b);}
   html.px-on .px-body .board{flex:none;}
   html.px-on .px-body .board:not(.line){max-width:calc(var(--board-cq) * var(--ratio, var(--board-ratio, 1)))!important;}
+  /* 카드 뽑기 자리판(pxSeats) — 승인본: 빈 자리는 보라 점선 칸, 칸 위 번호표, 다음 자리는 금빛 점선. 가짜 카드를 흐리게 두지 않는다 */
+  html.px-on .board.seats .face.empty{border:var(--u) dashed #b07cff;border-radius:0;background:rgba(17,10,82,.72);}
+  html.px-on .board.seats .slot.next .face.empty{border-color:var(--px-gold);box-shadow:none;}
+  /* 넓은 화면 카드 뽑기 — 승인본처럼 두 열: 왼쪽 자리판, 오른쪽 상태줄·더미·단추. 몸통은 대화창 한 폭의 1.75배까지 넓어지고
+     판은 몸통 높이의 92% 안에서 열 폭을 채운다(시험 12회차: 한 열 600px 몸통에서 판이 44% 높이라 1280 카드가 27px — 모델이 판을 320px 왼쪽 열로 좁혀 덮어썼다) */
+  @media (min-width: 900px){
+    html.px-on .px-screen > .px-body:has(.deck-strip),html.px-on .px-screen:has(> .px-body .deck-strip) > .px-heading{width:min(100%, calc(var(--talk-w) * 1.75))!important;}
+    html.px-on .px-body:has(.deck-strip){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(8, min-content) minmax(0,1fr);
+      column-gap:calc(var(--u) * 8);align-content:start;}
+    html.px-on .px-body:has(.deck-strip) > *{grid-column:2;min-width:0;}
+    html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board){grid-column:1;grid-row:1 / -1;align-self:start;}
+    html.px-on .px-body:has(.deck-strip) > .board,html.px-on .px-body:has(.deck-strip) > :has(> .board) > .board{--board-cq:92cqh;width:100%;}
+  }
+  /* 결론 패널(pxConclusion) — 승인본: 도트 패널 하나, 머리에 토끼 얼굴과 금색 「결론」, 첫 문장(토끼의 답)은 분홍 */
+  html.px-on .px-end{background:var(--px-deep);color:var(--px-cream);border:calc(var(--u) * 2) solid var(--px-gold);box-shadow:0 0 0 var(--u) var(--px-ink);
+    padding:calc(var(--u) * 4) calc(var(--u) * 6) calc(var(--u) * 5);font-family:var(--px-ff);font-size:var(--px-fs);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;}
+  html.px-on .px-end-head{display:flex;align-items:center;gap:calc(var(--u) * 5);margin-bottom:calc(var(--u) * 3);}
+  html.px-on .px-end-face{flex:none;image-rendering:pixelated;}
+  html.px-on .px-end-title{margin:0;font-family:var(--px-ff-t);font-size:var(--px-fs-l);line-height:1.2;color:var(--px-gold);
+    text-shadow:0 var(--u) var(--px-ink),var(--u) var(--u) var(--px-plum);}
+  html.px-on .px-end-text p{margin:0;} html.px-on .px-end-text p + p{margin-top:calc(var(--u) * 2);}
+  html.px-on .px-end-text .px-end-answer{color:var(--px-pink);}
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
   .px-vn-top{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u) * 3);}
   .px-vn-top .px-btn{width:auto;}
@@ -1111,6 +1137,20 @@ function showConclusion(el, r){
   el.replaceChildren(...r.reading.conclusion.sentences.map(line => Object.assign(document.createElement("p"), {textContent: line})));
   return el;
 }
+/* 결론 패널 — 승인본 결론 화면: 도트 패널 하나에 머리(토끼 얼굴 + 금색 「결론」)와 결론 2~3문장. 첫 문장(토끼의 답)은 분홍(.px-end-answer).
+   sc.body.append(pxConclusion(r, {face}), 단추 줄) — face 는 대화창 얼굴(pxFace 결과 src, 없으면 IMAGES.face). 글은 showConclusion 칸 그대로라 결론 검사도 그대로 통과한다.
+   .px-box 에 showConclusion 만 넣으면 얼굴·분홍 강조가 빠진다(시험 12회차 — 흐름 시험 「결론 패널」) */
+function pxConclusion(r, o = {}){
+  const panel = Object.assign(document.createElement("section"), {className: "px-end"});
+  const head = Object.assign(document.createElement("div"), {className: "px-end-head"});
+  const src = o.face || (typeof IMAGES !== "undefined" && IMAGES.face) || "";
+  if(src) head.append(Object.assign(document.createElement("img"), {src, alt: "", className: "px-end-face px"}));
+  head.append(Object.assign(document.createElement("h2"), {className: "px-end-title", textContent: o.title || "결론"}));
+  const text = showConclusion(Object.assign(document.createElement("div"), {className: "px-end-text"}), r);
+  if(text.firstElementChild) text.firstElementChild.classList.add("px-end-answer");
+  panel.append(head, text);
+  return panel;
+}
 /* 한 장씩 뒤집기 — 카드를 눌러 하나씩 열고, 열 때마다 그 카드 한 줄(flipLine)을 말한다. 모두 열기도 카드마다 한 줄씩 말한다.
    const fb = makeFlipBoard(판 요소, r, {talk, name: "토끼", face, onDone})   // 판은 buildBoard() 로 그리고 자리마다 눌러 연다. 연 카드를 다시 누르면 pxZoom 으로 크게(zoom: false 면 끔)
      fb.open(i) · fb.flipAll()(남은 카드를 모두 열고 카드마다 한 줄씩) · fb.opened. onDone 은 마지막 카드 줄이 끝나면 한 번 불린다.
@@ -1829,12 +1869,21 @@ function markPool(){
 function drawTableBoard(t, picks){
   const box = $("tableBoard");
   if(!t){ box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  seatBoard(box, t, picks, "table-board");
+}
+/* 도트 카드 뽑기 자리판 — 고른 차례대로 자리가 찬다. 빈 자리는 점선 칸(칸 위 번호표), 고른 자리는 뒷면, 다음 자리는 금빛(승인본).
+   const board = document.createElement("div"); pxSeats(board, 주제, picks) — 카드를 고르거나 취소할 때마다 다시 부른다. 뒤집기 화면은 makeFlipBoard.
+   buildBoard 에 가짜 카드를 넣고 opacity 로 흐리게 두지 않는다(시험 12회차: 빈 자리가 점선 칸이 아니라 흐린 카드였다 — 흐름 시험 「빈 자리」) */
+function pxSeats(box, t, picks){ seatBoard(box, t, picks || [], "seats"); return box; }
+function seatBoard(box, t, picks, kind){
   const lay = layoutOf(t.layout);
   const usePts = lay && Array.isArray(lay.pts) && lay.pts.length === t.positions.length;
-  box.hidden = false;
-  box.className = "board table-board" + (usePts ? "" : " line");
+  box.className = "board " + kind + (usePts ? "" : " line");
   box.style.aspectRatio = usePts ? String(lay.ratio || 1) : "";
   box.style.setProperty("--board-ratio", usePts ? (lay.ratio || 1) : 4);
+  box.style.setProperty("--ratio", usePts ? (lay.ratio || 1) : 1);
+  box.setAttribute("aria-label", "카드를 놓을 자리 " + picks.length + " / " + t.positions.length);
   box.replaceChildren(...t.positions.map((pos, i) => {
     const slot = document.createElement("div"), flip = document.createElement("div"), face = document.createElement("div");
     slot.className = "slot" + (i < picks.length ? " filled" : "") + (i === picks.length ? " next" : "");
