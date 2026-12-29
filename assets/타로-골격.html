@@ -47,12 +47,16 @@
     pxScreen(옵션)   도트 앱의 단계 화면 틀 — 위 막대(달·「토끼의 타로 테이블」·처음으로) / 제목(.px-heading, 테두리 없는 외곽선 글씨) / 몸통(.px-body) /
                      아래 대화창(도트 앱은 note 를 받아도 고지를 그리지 않는다). {vn: true} 면 리딩 장면(라벨·건너뛰기 ▶▶·큰 토끼 정수배 또는 금테 카드). 1280×900 에서 한 화면에 든다.
                      단추는 .px-btn(분홍)·.px-btn.sub(보라), 가로 줄은 .px-row. pxZoom(그림, 라벨) 카드 크게 보기(makeFlipBoard 가 연 카드에 저절로)
-                     몸통이 넘치면 pxFit 이 간격을 줄이고(.px-tight) 폰에서는 몸통만 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이를 덮어쓰지 않는다
+                     몸통이 넘치면 pxFit 이 간격을 줄이고(.px-tight) 폰에서는 몸통만 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이를 덮어쓰지 않는다.
+                     몸통은 늘 넷째 줄(남은 높이) — 제목·대사 없는 결론 화면도 1280 한 화면에 든다(시험 18회차). 「뒤로」는 pxScreen 이 저절로 둔다(pxBackGuard —
+                     단계 화면은 몸통 마지막 .px-row 끝, 리딩 장면은 「건너뛰기 ▶▶」 앞. 쌓인 앞 화면이 없으면 home)
+    방향키           모든 화면의 보이는 단추를 골격이 한 고리로 잇는다(pxKeyRing — ↓→ 다음 · ↑← 앞 · Enter 누르기 · 커서 ▶). 단추는 <button class="px-btn"> 로 짓는다
     storyLines(r)    리딩 대화 줄(COMPOSE.STORY 템플릿 + 조사). 카드 줄·마지막 줄을 + 로 이어 붙이지 않는다(「약속야」「관계이야」)
     makeDeck(상자)   78장 더미 — 판 폭에 맞춘 두 줄 가로 스크롤. 한 줄 flex 로 새로 짜면 금테 띠로 나간다
     pxSeats(판, 주제, picks)  카드 뽑기 자리판 — 빈 자리는 점선 칸(칸 위 번호표), 고른 자리는 뒷면, 다음 자리는 금빛(승인본). 고를 때마다 다시 부른다.
                      buildBoard 에 가짜 카드를 넣고 흐리게(opacity) 두지 않는다(시험 12회차 — 흐름 시험 「빈 자리」).
-                     넓은 화면(900px 이상)에서 더미(makeDeck)가 있는 몸통은 승인본처럼 왼쪽 판 · 오른쪽 상태줄·더미·단추 두 열이 저절로 된다 — 판 폭을 덮어쓰지 않는다(「판 폭」)
+                     넓은 화면(900px 이상)에서 더미(makeDeck)가 있는 몸통은 승인본처럼 왼쪽 판 · 오른쪽 상태줄·더미·단추 두 열이 저절로 된다 — 판 폭을 덮어쓰지 않는다(「판 폭」).
+                     상태줄은 「3 / 7장 선택 · 다음 자리 · …」만 — 패널 제목(「재회 타로 · 말굽 7장」)을 또 적지 않는다(시험 18회차 — 「빈 자리」)
     pxConclusion(r, {face})  결론 패널 — 머리에 토끼 얼굴과 금색 「결론」, 아래 결론 2~3문장(첫 문장 = 토끼의 답은 분홍). 안은 showConclusion 칸이다(흐름 시험 「결론 패널」)
     결론 화면        결론 아래에 「뒤로」(앞 단계)와 「처음으로」를 함께 둔다. 질문 갈래 낱말은 QUESTION_KINDS 에 더한다
     켜기만 하는 부품  makeFlipBoard(판, r, {talk}) 한 장씩 뒤집기(장마다 COMPOSE.FLIP 한 줄, flipAll 도 카드마다 한 줄) · nav.go/back/backButton 뒤로 가기 ·
@@ -318,6 +322,10 @@
   html.px-on .px-btn.sub,html.px-on .px-btn.nav-back{background:#3b23b0;color:var(--px-cream);box-shadow:inset 0 calc(var(--u) * -2) 0 #1f1270,0 0 0 var(--u) var(--px-ink);}
   html.px-on .px-btn.sub:hover,html.px-on .px-btn.sub:focus-visible,html.px-on .px-btn.nav-back:hover,html.px-on .px-btn.nav-back:focus-visible{background:#5a44d6;color:var(--px-cream);}
   html.px-on .px-btn::before{left:calc(var(--u) * 3);}
+  /* 커서 ▶ 깜빡임 — 요청문 「깜빡이는 ▼와 ▶ 커서」: 방향키로 고른 단추 앞 ▶ 가 ▼ 와 같은 박자(1초, 끊어서)로 깜빡인다. 움직임 줄이기면 멈춘다 */
+  html.px-on .px-btn:focus-visible::before{animation:talkBlink 1s steps(1) infinite;}
+  @media (prefers-reduced-motion: reduce){ html.px-on .px-btn:focus-visible::before{animation:none;} }
+  html.px-on .px-btn.nav-back{border:0;border-radius:0;margin-top:0;font-weight:400;}   /* 뒤로(nav.backButton — .btn 바탕)도 다른 도트 단추처럼 각진 칸 */
   /* 글자에 ▶ 가 든 단추(.no-cur — 닫기 ▶ · 건너뛰기 ▶▶)는 ::before 커서를 끈다. 장식은 한 번만(시험 8회차: 「▷닫기 ▶」 — 흐름 시험 「장식 겹침」) */
   html.px-on .px-btn.no-cur{padding-left:calc(var(--u) * 6);}
   html.px-on .px-btn.no-cur::before,html.px-on .px-btn.no-cur:hover::before,html.px-on .px-btn.no-cur:focus-visible::before{content:none;}
@@ -345,6 +353,10 @@
   html.px-on .px-screen > .talk{margin-top:calc(var(--u) * 16);}
   /* 단계 화면(분야 고르기~결론) — 승인본: 위 막대 / 제목 / 대화창 / 몸통. 몸통에 판·입력이 있으면 금테 남색 패널 틀 안에 든다(시험 13회차: 1280 에서 대화창이 맨 아래, 판·더미가 틀 없이 하늘 위) */
   .px-screen:not(.px-vn){grid-template-rows:auto auto auto minmax(0,1fr);}
+  /* 줄 자리 고정 — 제목(title 없음)·대화창(say 전)이 숨어도 몸통은 늘 넷째 줄(남은 높이). 자리를 정하지 않으면 몸통이 auto 줄로 밀려
+     container-type:size 때문에 높이가 0 이 된다(시험 18회차: 제목 없는 결론 화면이 1280 에서 261px 넘쳤다 — 흐름 시험 「몸통 잘림」) */
+  .px-screen:not(.px-vn) > .px-bar{grid-row:1;} .px-screen:not(.px-vn) > .px-heading{grid-row:2;}
+  .px-screen:not(.px-vn) > .talk{grid-row:3;} .px-screen:not(.px-vn) > .px-body{grid-row:4;}
   html.px-on .px-screen:not(.px-vn) > .talk{margin-top:calc(var(--u) * 14);}
   html.px-on .px-screen:not(.px-vn) > .px-body:has(textarea, .board){background:var(--px-deep);border:calc(var(--u) * 2) solid var(--px-gold);
     box-shadow:inset 0 0 0 var(--u) var(--px-ink),0 0 0 var(--u) var(--px-ink);padding:calc(var(--u) * 5) calc(var(--u) * 6);}
@@ -381,11 +393,18 @@
   html.px-on .px-seat-legend{flex:none;margin:0;display:flex;flex-wrap:wrap;gap:0 calc(var(--u) * 4);padding:calc(var(--u) * 1) calc(var(--u) * 3);
     border:var(--u) solid var(--px-gold);font-family:var(--px-ff);font-size:var(--px-fs);line-height:1.3;color:var(--px-cream);text-align:left;}
   html.px-on .px-seat-legend b{font-weight:normal;color:var(--px-gold);}
-  /* 폰은 제목을 대화 글자(Galmuri9 10칸, 줄 높이 10칸)로, 범례는 한 줄(옆으로 굴림)·칸 사이 없음 — 판이 남은 높이를 채워 더미·단추가 첫 화면에 든다(흐름 시험 「판 폭 390」·「첫 화면」) */
+  /* 폰은 제목을 대화 글자(Galmuri9 10칸, 줄 높이 10칸)로, 범례는 줄을 바꿔 다 보이게(옆으로 굴려 숨기지 않는다 — 시험 18회차: 390 에서 「4 내」에서 잘렸다)·칸 사이 없음.
+     판이 남은 높이를 채워 더미·단추가 첫 화면에 든다(흐름 시험 「판 폭 390」·「첫 화면」·「빈 자리」) */
   @media (max-width: 899px){
     html.px-on .px-seat-panel{gap:0;}
     html.px-on .px-seat-head{font-family:var(--px-ff);font-size:var(--px-fs);line-height:calc(var(--u) * 10);}
-    html.px-on .px-seat-legend{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--u) * 3);line-height:calc(var(--u) * 10);}
+    html.px-on .px-seat-legend{gap:0 calc(var(--u) * 3);white-space:nowrap;padding:0 calc(var(--u) * 3);line-height:calc(var(--u) * 10);}
+    /* 세로로 긴 판(십자·결혼 3·6·1 — 판 비율 .9 아래, pxSeats 가 .px-seat-side 를 단다)은 범례를 판 오른쪽에 한 줄에 하나씩 — 판 옆 빈 폭을 쓰고 판 높이를 줄이지 않는다
+       (범례를 판 아래에 줄 바꿔 두면 결혼 10장 범례가 네 줄이라 자리가 26px 로 작아진다 — 흐름 시험 「판 폭 390」) */
+    html.px-on .px-screen > .px-body:has(.deck-strip) > .px-seat-panel.px-seat-side{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:calc(var(--u) * 3);}
+    html.px-on .px-seat-panel.px-seat-side > .px-seat-head{grid-column:1 / -1;}
+    html.px-on .px-screen > .px-body:has(.deck-strip) > .px-seat-panel.px-seat-side > .board:not(.line){grid-column:1;grid-row:2;height:100%;width:auto!important;max-width:100%!important;justify-self:center;align-self:center;}
+    html.px-on .px-seat-panel.px-seat-side > .px-seat-legend{grid-column:2;grid-row:2;flex-direction:column;flex-wrap:nowrap;align-self:center;}
   }
   /* 넓은 화면은 패널이 왼쪽 칸 높이를 다 쓰고, 제목·범례를 뺀 남은 높이를 판이 채운다(판 높이 92% 고정이면 몸통이 넘친다) */
   @media (min-width: 900px){
@@ -414,7 +433,7 @@
     html.px-on .px-body:has(.deck-strip) > .board:not(.line),html.px-on .px-body:has(.deck-strip) > :has(> .board:not(.line)) > .board{flex:1 1 0;min-height:0;height:auto;width:auto!important;max-width:100%!important;align-self:center;}
     html.px-on .px-body:has(.deck-strip) > :has(> .board:not(.line)){flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-block:0;}
     html.px-on .px-body:has(.deck-strip) > :not(.board):not(:has(> .board)){margin-block:0;flex:none;}
-    html.px-on .px-body .deck-strip{--deck-card:calc(var(--u) * 16);}   /* 폰 더미 카드 16칸(32px) 한 줄 — 판에 높이를 더 준다 */
+    html.px-on .px-body .deck-strip{--deck-card:calc(var(--u) * 16);grid-template-rows:auto;}   /* 폰 더미 카드 16칸(32px) 한 줄(makeDeck rows 값과 상관없이) — 판에 높이를 더 준다(시험 18회차: 두 줄 더미 + 뒤로 줄로 자리 27px) */
     html.px-on .px-screen:has(> .px-body .deck-strip){row-gap:calc(var(--u) * 1);}   /* 폰 카드 뽑기 화면 칸 사이 1칸 — 판에 높이를 더 준다 */
   }
   /* 결론 패널(pxConclusion) — 승인본: 도트 패널 하나, 머리에 토끼 얼굴과 금색 「결론」, 첫 문장(토끼의 답)은 분홍 */
@@ -440,6 +459,7 @@
   .px-vn{grid-template-rows:auto minmax(0,1fr) auto;}
   .px-vn-top{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u) * 3);}
   .px-vn-top .px-btn{width:auto;}
+  .px-vn-top .nav-back{margin-left:auto;}                   /* 리딩 장면 위 줄 — 왼쪽 라벨 · 오른쪽 「뒤로」「건너뛰기 ▶▶」 */
   .px-vn-stage{position:relative;min-height:0;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u) * 2);}
   .px-vn-card{margin:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u) * 2);height:100%;justify-content:center;}
   .px-vn-card img,.px-zoom-box img{display:block;height:min(calc(100cqh - var(--u) * 26),calc(var(--u) * 200));aspect-ratio:2/3;object-fit:contain;background:var(--px-deep);
@@ -1313,18 +1333,23 @@ function makeDeck(box, o = {}){
   return {update, fit};
 }
 /* 뒤로 가기 — 화면 함수를 nav.go(화면 함수, …인자) 로 부르면 쌓아 두고, nav.back() 이 바로 앞 화면 함수를 다시 부른다.
-   nav.backButton("◁ 뒤로") 는 앞 화면이 있을 때만 보이는 단추. 표지로 돌아가면 nav.reset(). 브라우저 기록(history)은 건드리지 않는다(미리보기 틀 밖으로 나간다) */
+   nav.backButton("뒤로") 는 앞 화면이 있을 때(또는 nav.fallback 이 있을 때) 보이는 단추. 쌓인 앞 화면이 없으면 nav.fallback(도트 앱은 pxScreen 의 home — 표지)으로 간다.
+   표지로 돌아가면 nav.reset()(pxCover 가 부른다). 브라우저 기록(history)은 건드리지 않는다(미리보기 틀 밖으로 나간다).
+   도트 앱 단계 화면·리딩 장면은 pxScreen 이 「뒤로」를 저절로 둔다(pxBackGuard) — 모델이 따로 짓지 않아도 된다 */
 const nav = (() => {
   const stack = [];
-  return {
+  const api = {
+    fallback: null,
     go(fn, ...args){ stack.push([fn, args]); return fn(...args); },
-    back(){ if(stack.length < 2) return false; stack.pop(); const [fn, args] = stack[stack.length - 1]; fn(...args); return true; },
-    get canBack(){ return stack.length > 1; },
-    reset(){ stack.length = 0; },
+    back(){ if(stack.length < 2){ if(api.fallback){ api.fallback(); return true; } return false; }
+      stack.pop(); const [fn, args] = stack[stack.length - 1]; fn(...args); return true; },
+    get canBack(){ return stack.length > 1 || !!api.fallback; },
+    reset(){ stack.length = 0; api.fallback = null; },
     backButton(label = "뒤로"){
       const b = Object.assign(document.createElement("button"), {type: "button", className: "btn ghost px-btn nav-back", textContent: label});
-      b.hidden = stack.length < 2; b.addEventListener("click", () => nav.back()); return b;
+      b.hidden = !api.canBack; b.addEventListener("click", () => api.back()); return b;
     }};
+  return api;
 })();
 // 흐름 끝 검사 — 마지막 화면에 showConclusion() 이 그린 결론 칸([data-conclusion])이 보이고, 그 칸의 글이 conclude() 문장 그대로인가.
 // 결론 칸 안에 직접 지은 문장(상황 조언 등)을 끼우거나 순서를 바꾸면 실패한다. 상황 조언은 CONCLUDE.next("<주제>.<세부>")·override 로 넣는다
@@ -1652,18 +1677,36 @@ async function pxReveal(img, o = {}){
   if(white) for(let k = 0; k < (o.times || 2); k++){ img.src = white; await wait(110); img.src = src; await wait(110); }
   img.style.translate = "0 calc(var(--u) * -" + (o.hop || 2) + ")"; await wait(220); img.style.translate = "";
 }
-// .px-menu 안 .px-btn — 위·아래 화살표로 커서(▶)를 옮긴다. Enter·Space 는 단추 기본 동작
+/* 방향키 — 요청문 「모든 버튼은 터치로도, 방향키(↑↓←→)와 Enter 로도 눌려야 해. 선택된 버튼 앞에는 ▶ 커서」. 골격이 모든 화면에 건다(모델이 짓지 않는다).
+   지금 화면(.px-screen·표지·확대 창) 안의 보이는 단추(button·[role=button][tabindex])를 문서 차례 한 고리로 잇고 ↓→ 다음 · ↑← 앞. Enter·Space 는 단추 기본 동작.
+   분야 카드 2열(.px-kinds)은 ↑↓ 한 줄(두 칸), 78장 더미(.deck-strip)는 ←→ 로 카드 사이 · ↑↓ 로 더미 밖 앞뒤 단추. 단추 밖(대화창·몸)에서 누르면 첫(↑← 는 끝) 단추로.
+   글 칸(textarea·input) 안에서는 글자 커서가 쓴다(가로채지 않는다). 시험 18회차: .px-row 단추가 방향키로 안 움직여 최종 답에 「방향키 조작 미반영」 — 흐름 시험 「방향키」 */
+const PX_KEY_CTRL = "button, [role=button][tabindex]";
+function pxKeyRing(root){
+  const seen = e => e.checkVisibility ? e.checkVisibility({checkVisibilityCSS: true}) : !!e.offsetParent;
+  return [...root.querySelectorAll(PX_KEY_CTRL)].filter(b => !b.disabled && !b.hidden && b.getAttribute("aria-disabled") !== "true" && seen(b));
+}
 document.addEventListener("keydown", ev => {
-  if(!/^Arrow(Down|Up|Left|Right)$/.test(ev.key)) return;
-  const menu = ev.target.closest && ev.target.closest(".px-menu");
-  if(!menu) return;
-  const btns = [...menu.querySelectorAll(".px-btn")].filter(b => b.offsetParent && !b.disabled);
-  const i = btns.indexOf(ev.target);
-  if(i < 0) return;
-  const grid = menu.classList.contains("px-kinds"), step = grid && /Up|Down/.test(ev.key) ? 2 : 1;   // 분야 카드 2열: ←→ 한 칸, ↑↓ 한 줄
-  if(!grid && /Left|Right/.test(ev.key)) return;
+  if(!/^Arrow(Down|Up|Left|Right)$/.test(ev.key) || ev.altKey || ev.ctrlKey || ev.metaKey || ev.isComposing || ev.defaultPrevented) return;
+  const t = ev.target;
+  if(t && t.matches && t.matches("textarea, input, select, [contenteditable], [contenteditable] *")) return;
+  const seen = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  const root = [...document.querySelectorAll(".px-zoom")].filter(seen).pop()
+    || (t && t.closest && t.closest(".px-screen, .px-cover"))
+    || [...document.querySelectorAll("#pxApp .px-screen, #pxApp .px-cover, .px-cover")].find(seen);
+  if(!root) return;
+  const all = pxKeyRing(root);
+  if(!all.length) return;
+  const fwd = /Down|Right/.test(ev.key), vert = /Up|Down/.test(ev.key), i = all.indexOf(t), n = all.length;
   ev.preventDefault();
-  btns[(i + (/Down|Right/.test(ev.key) ? step : btns.length * 2 - step)) % btns.length].focus();
+  if(i < 0){ all[fwd ? 0 : n - 1].focus(); return; }
+  const grid = t.closest(".px-kinds"), strip = t.closest(".deck-strip");
+  if(grid && vert){ const g = all.filter(b => grid.contains(b)), k = g.indexOf(t) + (fwd ? 2 : -2); if(k >= 0 && k < g.length){ g[k].focus(); return; } }
+  if(strip && vert){
+    const a = all.findIndex(b => strip.contains(b)), z = n - 1 - [...all].reverse().findIndex(b => strip.contains(b));
+    all[fwd ? (z + 1) % n : (a - 1 + n) % n].focus(); return;
+  }
+  all[(i + (fwd ? 1 : -1) + n) % n].focus();
 });
 
 /* ===================== 화면 틀 — 승인본 단계 화면·리딩 장면을 같은 틀로 짓는다 (PIXEL.on 일 때) =====================
@@ -1729,11 +1772,36 @@ function pxScreen(o = {}){
   api.talk = makeTalk(box, {note: o.note});
   box.hidden = true;                                         // 첫 say() 때 보인다
   (o.host || pxRoot()).replaceChildren(el);
+  nav.fallback = o.home || null;                             // 쌓인 앞 화면이 없으면(분야 고르기) 「뒤로」는 표지로
+  if(o.back !== false) pxBackGuard(el, api);
   scrollTo(0, 0);
   if(PIXEL.on && o.scene !== false) pxScene.set({moon: null, meteor: false, density: 150});   // 분야 고르기부터는 달·별똥별 없이 별만 적게(표지로 돌아가면 pxScene.reset())
   if(PIXEL.on) applyPixelScale();
   if(api.body) pxFit(el, api.body);
   return api;
+}
+/* 뒤로 단추 보장 — 요청문 「앞뒤로만 넘어가」: 단계 화면(분야 고르기~결론)과 리딩 장면마다 「뒤로」가 보인다(시험 18회차: 뽑기 화면에 뒤로가 없어
+   최종 답에 「모든 단계의 뒤로 가기 미반영」 — 흐름 시험 「뒤로 단추」). 모델이 그 화면에 보이는 뒤로(.nav-back 또는 「뒤로」「이전」 단추)를 두지 않았으면
+   단계 화면은 몸통 마지막 .px-row 끝(없으면 새 줄)에, 리딩 장면은 위 줄 「건너뛰기 ▶▶」 앞에 nav.backButton("뒤로") 를 붙인다. 위 막대에는 두지 않는다(pxLocks).
+   누르면 nav.back() — 쌓인 앞 화면, 없으면 nav.fallback(home). 끄려면 pxScreen({back: false}) */
+const PX_BACK_RE = /^[\s◁◀<←]*(뒤로|이전)/;
+function pxBackGuard(el, api){
+  const ensure = () => {
+    if(!el.isConnected){ mo.disconnect(); return; }
+    if([...el.querySelectorAll("button")].some(b => !b.hidden && (b.classList.contains("nav-back") || PX_BACK_RE.test(b.textContent)))) return;
+    const b = nav.backButton("뒤로"); b.hidden = false; b.classList.add("px-back-auto");
+    if(api.body){
+      let row = [...api.body.children].filter(e => e.matches(".px-row")).pop();
+      if(!row){ row = Object.assign(document.createElement("div"), {className: "px-row"}); api.body.append(row); }
+      row.append(b);
+    } else {
+      const top = el.querySelector(".px-vn-top"); if(!top) return;
+      b.classList.add("sub", "no-cur"); top.insertBefore(b, top.querySelector(".px-vn-skip"));
+    }
+  };
+  const mo = new MutationObserver(() => queueMicrotask(ensure));
+  mo.observe(el, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"]});
+  queueMicrotask(ensure);
 }
 /* 몸통 맞춤 — 몸통(.px-body)에 넣은 것이 남은 높이를 넘으면 먼저 간격·단추 높이를 줄이고(.px-tight),
    그래도 넘치는 폰 화면(폭 900px 아래)에서는 몸통 안을 굴린다(.px-scroll — 아래 단추가 잘려 사라지지 않는다). 넓은 화면은 한 화면에 들어야 한다(흐름 시험 「스크롤」).
@@ -2000,6 +2068,7 @@ function drawTableBoard(t, picks){
    제목의 배열 이름은 topic.spread(예: "나·상대·관계") → 미리 둔 배열 이름(말굽·십자·길) 차례, 범례 낱말은 자리 short(없으면 name — 짧게 「배경」「신호」처럼 둔다).
    카드 수는 이 제목에 나온다(분야 카드에는 아이콘과 이름만 — 요청문) */
 const LAYOUT_NAMES = {horseshoe: "말굽", cross: "십자", path: "길"};
+const PX_LEGEND_MAX = 7;   // 범례 낱말(자리 short) 글자 수 한도 — 승인본 「가까운 흐름」(6). 길면 폰 범례가 여러 줄이 되어 판이 작아진다(흐름 시험 「빈 자리」)
 function pxSeats(box, t, picks){
   seatBoard(box, t, picks || [], "seats");
   if(typeof PIXEL !== "undefined" && PIXEL.on){ seatPanel(box, t); if(!box.parentElement) queueMicrotask(() => seatPanel(box, t)); }
@@ -2013,6 +2082,9 @@ function seatPanel(box, t){
   let head = panel.querySelector(":scope > .px-seat-head");
   if(!head){ head = Object.assign(document.createElement("p"), {className: "px-seat-head"}); panel.prepend(head); }
   head.textContent = t.name + " · " + (spread ? spread + " " : "") + t.positions.length + "장";
+  const lay = layoutOf(t.layout), tall = lay && Array.isArray(lay.pts) && lay.pts.length === t.positions.length && (lay.ratio || 1) < .9;
+  const brief = t.positions.every(pos => String(pos.short || pos.name).length <= PX_LEGEND_MAX);
+  panel.classList.toggle("px-seat-side", !!tall && brief);       // 세로로 긴 판·짧은 범례 — 폰에서 범례를 판 오른쪽에(CSS)
   let legend = panel.querySelector(":scope > .px-seat-legend");
   if(!legend){ legend = Object.assign(document.createElement("p"), {className: "px-seat-legend"}); panel.append(legend); }
   legend.replaceChildren(...t.positions.map((pos, i) => { const k = Object.assign(document.createElement("span"), {className: "px-seat-key"});

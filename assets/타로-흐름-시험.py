@@ -32,9 +32,16 @@
   질문 읽기        마음·시기·결혼 질문에 questionKind 갈래가 잡히고, INPUT.questionRequired 대로 빈 질문을 막는다(validate)
   빈 질문 막기     questionRequired 가 true 면 첫 흐름을 질문 칸을 비운 채 다시 눌러, 결론까지 가면 실패
   뒤로             흐름 끝(결론) 화면에 「뒤로」·「이전」 단추가 보인다(「처음으로」만 있으면 실패)
+  뒤로 단추        도트 앱 단계 화면(분야 고르기~결론)·리딩 장면마다 「뒤로」가 보인다(골격 pxScreen 이 저절로 둔다 — 시험 18회차: 뽑기 화면에 없었다)
+  뒤로 동작        첫 흐름 끝 결론 화면에서 「뒤로」를 누르면 표지가 아닌 앞 단계 화면으로 간다
+  결론 단추        도트 앱 흐름 끝 결론 화면에 「다시 들려줘」·「처음으로」가 보인다(요청문)
+  선택 전 뽑기     도트 앱 질문 화면 — 선택지(aria-pressed)를 고르기 전에는 「카드 뽑기」가 disabled(요청문)
+  쌍따옴표         도트 앱 리딩 대화·결론 글에 쌍따옴표(" “ ”)가 없다(요청문 「설명에 쌍따옴표는 쓰지 않아」)
+  방향키           도트 앱 화면(제목)마다 — 첫 단추에서 → 만 눌러 화면 안 모든 단추(button·[role=button])에 닿고, ↓ 도 커서를 옮기고, 커서 단추 앞에 ▶ 가 붙는다
+                   (요청문 「모든 버튼은 방향키와 Enter 로도」 — 골격 pxKeyRing. 시험 18회차: .px-row 단추가 방향키로 안 움직였다)
   카드 크기        보이는 카드 앞면 그림이 44px 이상(10장 배열을 3열 격자로 줄이면 실패 — layout: "triad")
   빈 자리          도트 카드 뽑기 화면(더미가 보이는 몸통) 자리판 — 빈 자리는 점선 칸, 고른 자리만 뒷면, 흐리게(opacity) 둔 자리 없음,
-                   자리 패널 제목(「재회 타로 · 말굽 7장」)·자리 범례가 보인다(골격 pxSeats)
+                   자리 패널 제목(「재회 타로 · 말굽 7장」)·자리 범례가 보이고 범례가 잘리지 않으며, 상태줄 따위에 패널 제목을 또 적지 않았다(골격 pxSeats — 시험 18회차)
   판 폭            몸통 안 판의 카드 자리 — 넓은 화면(1280) 52px 이상(승인본 60px 안팎), 폰(390) 28px 이상(승인본 말굽 40px. 폰은 더미·단추가 첫 화면에 들도록
                    판이 남은 높이를 채우므로 대화창 얼굴이 크거나 단추가 두 줄이면 30px 안팎 — 시험 13회차 23px 은 실패)
   대화창 모양      도트 앱 단계마다 — 대화창 얼굴이 40×32칸(390 에서 80×64px) 이상 · 대화창 높이 54칸(대사 세 줄, 390 에서 108px) 안 · 대화창 안 덧붙인 줄(고지 따위) 없음
@@ -64,6 +71,7 @@
 """
 import argparse
 import hashlib
+import re
 import importlib.util
 import json
 import sys
@@ -465,6 +473,20 @@ SEATS_JS = r"""() => {
   // 자리 패널 — 승인본·요청문: 패널 제목(「재회 타로 · 말굽 7장」)과 자리 범례(「1 배경 2 현재 …」). pxSeats 가 판을 .px-seat-panel 로 감싸 넣는다
   const head = [...scope.querySelectorAll(".px-seat-head")].find(vis), legend = [...scope.querySelectorAll(".px-seat-legend")].find(vis);
   if(!head || !legend) out.push("자리 패널 " + (!head ? "제목(.px-seat-head)" : "") + (!head && !legend ? "·" : "") + (!legend ? "범례(.px-seat-legend)" : "") + "이 안 보인다 — 판을 골격 pxSeats 로 그리고 감싸는 .px-seat-panel·제목·범례를 지우거나 숨기지 않는다(제목·범례를 따로 짓지 않는다)");
+  // 상태줄에 패널 제목을 또 적었나(시험 18회차: 상태줄 「재회 타로 · 말굽 7장 | 0 / 7장 선택 …」 — 제목이 패널과 상태줄 두 곳)
+  if(head){
+    const norm = x => (x || "").replace(/\s+/g, ""), key = norm(head.textContent.replace(/\s*\d+\s*장\s*$/, ""));
+    const dup = key && [...scope.querySelectorAll("p, span, div, li, output, b, strong")].find(e => vis(e) && !e.closest(".px-seat-panel, .deck-strip, .px-row")
+      && norm(e.textContent).includes(key) && ![...e.children].some(c => norm(c.textContent).includes(key)));
+    if(dup) out.push("자리 패널 제목 「" + head.textContent.trim() + "」을 " + (dup.className ? "." + String(dup.className).split(" ")[0] : dup.tagName.toLowerCase()) + "(「" + dup.textContent.trim().slice(0, 24) + "…」)에 또 적었다 — 상태줄은 「3 / 7장 선택 · 다음 자리 · 이별의 배경 · …」처럼 고른 수·다음 자리만 적는다(요청문). 분야·배열·장수는 pxSeats 패널 제목 한 곳에 나온다");
+  }
+  // 범례가 다 보이나(시험 18회차: 폰 범례를 한 줄로 굴려 「4 내」에서 잘렸다)
+  if(legend){
+    const lr = legend.getBoundingClientRect(), cut = [...legend.children].find(k => { const r = k.getBoundingClientRect(); return r.right > lr.right + 1 || r.left < lr.left - 1 || r.bottom > lr.bottom + 1 || r.top < lr.top - 1; });
+    const long = [...legend.children].map(k => (k.textContent || "").replace(/^\s*\d+\s*/, "").trim()).filter(x => x.length > 7);
+    if(long.length) out.push("자리 범례 낱말이 길다(「" + long.slice(0, 2).join("」·「") + "」) — 자리마다 short 를 일곱 글자 안으로 짧게 둔다(「배경」「가까운 흐름」「신호」, 요청문 「1 나 · 2 신호 · 3 흐름」). 범례가 여러 줄이면 폰 판이 작아진다");
+    if(cut || legend.scrollWidth > legend.clientWidth + 1) out.push("자리 범례가 잘린다(「" + ((cut || legend.lastElementChild || legend).textContent || "").trim() + "」) — 범례(.px-seat-legend)의 white-space·overflow·폭·flex-wrap 을 덮어쓰지 않는다(골격이 줄을 바꾸거나 판 옆에 둔다)");
+  }
   return out;
 }"""
 
@@ -586,6 +608,115 @@ PANEL_JS = r"""() => {
 # 뒤로 — 흐름 끝(결론) 화면에 이전 단계로 가는 단추(뒤로·이전)가 보이는가. "처음으로"만으로는 안 된다
 BACK_JS = r"""() => [...document.querySelectorAll("button, [role=button], a[href]")].some(b => (b.checkVisibility ? b.checkVisibility() : !!b.offsetParent)
   && /뒤로|이전|앞 단계|돌아가기/.test(b.textContent || "")) ? [] : ["결론 화면에 이전 단계로 가는 단추가 없다 — nav.backButton(\"뒤로\") 를 처음으로 옆에 둔다"]"""
+
+# 결론 단추 — 도트 앱 흐름 끝 결론 화면에 「다시 들려줘」(리딩 처음부터)와 「처음으로」(표지 1번 장면부터)가 보인다(요청문 결론 단계)
+ENDBTN_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  const sc = [...document.querySelectorAll(".px-screen")].find(vis);
+  if(!sc) return [];
+  const names = [...sc.querySelectorAll("button")].filter(b => vis(b) && !b.closest(".px-bar")).map(b => (b.textContent || "").trim());
+  const miss = [["다시 들려줘", /다시\s*(들려|보기|듣)/], ["처음으로", /처음/]].filter(([, re]) => !names.some(n => re.test(n))).map(([n]) => n);
+  return miss.length ? ["결론 화면 몸통에 「" + miss.join("」·「") + "」 단추가 없다 — 결론 패널 아래 .px-row 에 「다시 들려줘」(리딩 처음부터 — nav.go(리딩))와 「처음으로」(표지 1번 장면부터 — pxCover 를 다시 부르는 home)를 둔다(요청문)"] : [];
+}"""
+# 선택 전 뽑기 — 질문 화면에서 선택지(aria-pressed 단추)를 고르기 전에는 「카드 뽑기」가 눌리지 않는다(요청문). 선택지가 aria-pressed 를 쓰지 않으면 보지 않는다
+PREPICK_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  const sc = [...document.querySelectorAll(".px-screen")].find(vis);
+  if(!sc || !sc.querySelector("textarea")) return [];
+  const opts = [...sc.querySelectorAll("button[aria-pressed]")].filter(b => vis(b) && !b.closest(".deck-strip, .px-kinds"));
+  if(opts.length < 2 || opts.some(b => b.getAttribute("aria-pressed") === "true")) return [];
+  const go = [...sc.querySelectorAll("button")].find(b => vis(b) && /카드\s*뽑기/.test(b.textContent || ""));
+  return go && !go.disabled && go.getAttribute("aria-disabled") !== "true" ? ["선택지를 고르기 전인데 「카드 뽑기」가 눌린다 — 선택지를 고를 때까지 disabled 로 둔다(요청문 「선택지를 고르기 전에는 카드 뽑기가 눌리지 않아」)"] : [];
+}"""
+QUOTE_RE = r'["“”]'   # 쌍따옴표 — 요청문 「설명에 쌍따옴표는 쓰지 않아」(인용은 '…' 홑따옴표)
+
+
+# 뒤로 단추 — 도트 앱 단계 화면(분야 고르기~결론)·리딩 장면마다 보이는 「뒤로」(요청문 「앞뒤로만 넘어가」). 골격 pxScreen 이 저절로 둔다(pxBackGuard).
+#   시험 18회차: 뽑기 화면에 뒤로가 없어 최종 답이 「모든 단계의 뒤로 가기는 아직 반영하지 못했어요」로 시작했다
+STEPBACK_JS = r"""() => {
+  if(typeof PIXEL === "undefined" || !PIXEL.on) return [];
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  if([...document.querySelectorAll(".px-zoom")].some(vis)) return [];
+  const sc = [...document.querySelectorAll(".px-screen")].find(vis);
+  if(!sc) return [];
+  if([...sc.querySelectorAll("button, [role=button]")].some(b => vis(b) && !b.disabled && (b.classList.contains("nav-back") || /^[\s◁◀<←]*(뒤로|이전)/.test(b.textContent || "")))) return [];
+  const h = sc.querySelector(".px-heading:not([hidden])"), name = sc.classList.contains("px-vn") ? "리딩 장면" : ((h && h.textContent.trim()) || "단계 화면");
+  return ["「" + name + "」 화면에 뒤로 단추가 없다 — 골격 pxScreen 이 단계 화면 몸통 마지막 .px-row 끝(리딩 장면은 「건너뛰기 ▶▶」 앞)에 「뒤로」를 저절로 붙인다. 그 단추를 지우거나 숨기지 말고 pxScreen({back: false}) 를 쓰지 않는다. 화면은 pxScreen 으로 짓는다"];
+}"""
+# 방향키 — 요청문 「모든 버튼은 터치로도, 방향키(↑↓←→)와 Enter로도 눌려야 해. 선택된 버튼 앞에는 ▶ 커서」. 화면마다 첫 단추에서 → 를 눌러 모든 단추에 닿는지,
+#   ↓ 도 커서를 옮기는지, 커서가 간 단추 앞에 ▶ 가 붙는지 본다(골격 방향키 고리 pxKeyRing). 시험 18회차: .px-row 단추가 방향키로 안 움직였다
+KEYRING_JS = r"""() => {
+  const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+  if([...document.querySelectorAll(".px-zoom")].some(vis)) return null;
+  const root = [...document.querySelectorAll(".px-screen")].find(vis) || [...document.querySelectorAll(".px-cover")].find(vis);
+  if(!root) return null;
+  const ring = [...root.querySelectorAll("button, [role=button][tabindex]")].filter(b => !b.disabled && !b.hidden && b.getAttribute("aria-disabled") !== "true" && vis(b));
+  if(!ring.length) return null;
+  ring.forEach((b, i) => { b.dataset.kt = i; });
+  const h = root.querySelector(".px-heading:not([hidden])");
+  const sig = root.classList.contains("px-cover") ? "표지" : root.classList.contains("px-vn") ? "리딩 장면" : ((h && h.textContent.trim()) || "단계 화면");
+  return {sig, n: ring.length, names: ring.map(b => (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 14))};
+}"""
+KEYAT_JS = r"""() => { const a = document.activeElement; if(!a || a.dataset.kt === undefined) return null;
+  const cur = a.matches(".px-btn") && !a.matches(".no-cur") && !a.closest(".px-bar") ? (getComputedStyle(a, "::before").content || "") : null;
+  return {i: Number(a.dataset.kt), cur}; }"""
+
+
+def back_works(page):
+    """뒤로 동작 — 결론 화면의 「뒤로」를 눌러 다른 단계 화면(표지 아님)으로 가는가. 돌려주는 것: 문제 글(없으면 "")."""
+    clicked = page.evaluate("""() => { const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+      const sc = [...document.querySelectorAll(".px-screen")].find(vis); if(!sc) return "no-screen";
+      const b = [...sc.querySelectorAll("button")].find(b => vis(b) && !b.disabled && (b.classList.contains("nav-back") || /^[\\s◁◀<←]*(뒤로|이전)/.test(b.textContent || "")));
+      if(!b) return "no-button"; sc.dataset.backProbe = "1"; b.click(); return "ok"; }""")
+    if clicked != "ok":
+        return "결론 화면에 누를 「뒤로」가 없다" if clicked == "no-button" else "결론 화면을 찾지 못했다"
+    page.wait_for_timeout(300)
+    where = page.evaluate("""() => { const vis = e => e && (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);
+      const sc = [...document.querySelectorAll(".px-screen")].find(vis);
+      if(!sc) return [...document.querySelectorAll(".px-cover")].some(vis) ? "cover" : "none";
+      return sc.dataset.backProbe ? "same" : "moved"; }""")
+    return {"moved": "", "same": "결론 화면 「뒤로」를 눌러도 화면이 그대로다", "cover": "결론 화면 「뒤로」가 앞 단계가 아니라 표지로 갔다", "none": "결론 화면 「뒤로」를 누르니 화면이 사라졌다"}[where]
+
+
+def key_check(page, tag, seen):
+    """방향키 — 화면(제목)마다 한 번. 첫 단추에 커서를 두고 → 를 단추 수만큼 눌러 모든 단추에 닿는지, ↓ 가 커서를 옮기는지, 커서 단추에 ▶ 가 붙는지."""
+    info = page.evaluate(KEYRING_JS)
+    if not info:
+        return
+    done = seen.setdefault("_keys", set())
+    if info["sig"] in done:
+        page.evaluate("() => document.querySelectorAll('[data-kt]').forEach(b => delete b.dataset.kt)")
+        return
+    done.add(info["sig"])
+    n, probs = info["n"], []
+    page.evaluate("() => document.querySelector('[data-kt=\"0\"]').focus()")
+    visited, cursor_bad = {0}, None
+    for _ in range(min(n + 1, 120)):
+        page.keyboard.press("ArrowRight")
+        at = page.evaluate(KEYAT_JS)
+        if not at:
+            probs.append("→ 를 누르니 커서가 화면 단추 밖으로 나갔다")
+            break
+        visited.add(at["i"])
+        if at["cur"] is not None and "▶" not in at["cur"] and cursor_bad is None:
+            cursor_bad = info["names"][at["i"]]
+    miss = [info["names"][i] for i in range(n) if i not in visited]
+    if miss:
+        probs.append(f"→ 로 닿지 않는 단추 {len(miss)}개(「{'」·「'.join(miss[:3])}」)")
+    if n > 1:
+        page.evaluate("() => document.querySelector('[data-kt=\"0\"]').focus()")
+        page.keyboard.press("ArrowDown")
+        at = page.evaluate(KEYAT_JS)
+        if not at or at["i"] == 0:
+            probs.append(f"↓ 를 눌러도 「{info['names'][0]}」에서 커서가 움직이지 않는다")
+    if cursor_bad is not None:
+        probs.append(f"커서가 간 「{cursor_bad}」 앞에 ▶ 가 없다")
+    page.evaluate("() => { document.querySelectorAll('[data-kt]').forEach(b => delete b.dataset.kt); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }")
+    for x in probs:
+        seen.setdefault("방향키", {}).setdefault(f"「{info['sig']}」 {x}", tag)
+
 
 # 금테 겹침 — 판·글이 금테 띠(가장자리 7칸) 안으로 들어왔는가. 위는 맨 위로 올렸을 때만 본다
 FRAME_JS = r"""() => {
@@ -739,10 +870,13 @@ def final_note(title, n=0, media=""):
     last = next((ch for ch in reversed(title) if "가" <= ch <= "힣"), "")
     n_txt = f"{n}개 분야" if n > 1 else "분야"
     name = (f"「{title}」" + ("을" if last and (ord(last) - 0xAC00) % 28 else "를")) if title else "요청한 타로 앱을"
-    body = f"{name} index.html 하나로 만들었어요.\n요청한 {n_txt}를 휴대폰과 PC 화면에서 처음부터 결론까지 확인했어요."
+    body = (f"{name} index.html 하나로 만들었어요.\n요청한 {n_txt}를 휴대폰과 PC 화면에서 처음부터 결론까지 확인했어요. "
+            "모든 버튼의 방향키·Enter 조작, 카드 자리 범례, 단계마다 뒤로 가기도 함께 확인했어요.")
     return ("최종 답 — 아래 「최종 답 시작」과 「최종 답 끝」 사이 글을 한 글자도 바꾸지 않고 그대로 최종 답으로 쓴다:\n"
             "----- 최종 답 시작 -----\n" + body + "\n\nMEDIA:" + (media or "<output 폴더에 둔 index.html 의 절대 경로>") + "\n----- 최종 답 끝 -----\n"
-            "요청문대로 만들었으니 「요청과 다른 부분」·「미반영」 절을 덧붙이지 않는다. 전달한 뒤에 화면을 vision·검색으로 다시 살피지 않는다(시험이 이미 확인했다)")
+            "요청문대로 만들었으니 「요청과 다른 부분」·「미반영」 절을 덧붙이지 않는다. 모든 단추의 방향키(↑↓←→·Enter·▶ 커서)·카드 자리 범례·단계마다 뒤로 가기·결론 화면 한 화면은 "
+            "이 시험이 화면마다 눌러 보고 확인했다(「방향키」·「빈 자리」·「뒤로 단추」·「뒤로 동작」·「몸통 잘림」) — 「아직 반영하지 못했어요」로 적지 않는다(시험 18회차). "
+            "전달한 뒤에 화면을 vision·검색으로 다시 살피지 않는다(시험이 이미 확인했다)")
 
 
 FINAL_NOTE_FAIL = ("최종 답: 아직 쓰지 않는다(끝 코드 1 · 전달 잠금). 위 「실패」 줄마다 「—」 뒤 고칠 방법대로 고치고 tarot_pack.py 로 다시 합쳐 이 시험을 다시 돌린다 — "
@@ -839,9 +973,11 @@ def screen_check(page, tag, seen, wide=False):
     modal = page.locator(".px-zoom").filter(visible=True).count() > 0     # 확대 창은 판 위를 덮는 것이 정상 — 그동안은 겹침·금테·카드 크기를 보지 않는다
     for k, v in (("조사", got),) + (() if modal else (("겹침", page.evaluate(OVERLAP_JS)), ("금테 겹침", page.evaluate(FRAME_JS)), ("카드 크기", page.evaluate(CARDSIZE_JS)),
                                                       ("빈 자리", page.evaluate(SEATS_JS)), ("판 폭", page.evaluate(SEATW_JS, 52 if wide else 28)), ("위 대화창", page.evaluate(TOPTALK_JS)),
-                                                      ("패널 틀", page.evaluate(PANEL_FRAME_JS)), ("첫 화면", [] if wide else page.evaluate(FOLD_JS)), ("대화창 모양", page.evaluate(TALKBOX_JS)), ("위 막대", page.evaluate(BAR_JS)), ("분야 카드", page.evaluate(KINDS_JS, TOPIC_NAMES)))):
+                                                      ("패널 틀", page.evaluate(PANEL_FRAME_JS)), ("첫 화면", [] if wide else page.evaluate(FOLD_JS)), ("대화창 모양", page.evaluate(TALKBOX_JS)), ("위 막대", page.evaluate(BAR_JS)), ("분야 카드", page.evaluate(KINDS_JS, TOPIC_NAMES)), ("뒤로 단추", page.evaluate(STEPBACK_JS)), ("선택 전 뽑기", page.evaluate(PREPICK_JS)))):
         for x in v:
             seen.setdefault(k, {}).setdefault(x, tag)
+    if not modal and page.evaluate("() => typeof PIXEL !== 'undefined' && !!PIXEL.on"):
+        key_check(page, tag, seen)
 
 
 def flip_each(page, sel, check):
@@ -1168,7 +1304,7 @@ def main():
                 page.screenshot(path=str(Path(a.shot) / f"cover-{w}.png"))
             flows = page.evaluate("() => window.__fortuneTest.flows || []")
             plan = flows or [{"topic": t["key"], "steps": default_steps(t)} for t in topics]
-            done, fails, end_clip, end_contrast, seen = 0, [], [], [], {}
+            done, fails, end_clip, end_contrast, seen, back_go = 0, [], [], [], {}, None
             if flows and not any(s[0] == "flipEach" for f in flows for s in f["steps"]):
                 fails.append("한 장씩 뒤집기를 거치는 흐름이 없다 — FLOWS 하나에 ['flipEach', '<판 안 카드 자리 선택자>'] 를 넣는다(장마다 조사·겹침을 본다)")
             wide = w >= 900
@@ -1213,6 +1349,13 @@ def main():
                         seen.setdefault("줄바꿈", {}).setdefault(x, f"{f.get('topic')} 흐름 끝")
                     for x in page.evaluate(PANEL_JS):
                         seen.setdefault("결론 패널", {}).setdefault(x, f"{f.get('topic')} 흐름 끝")
+                    for x in page.evaluate(ENDBTN_JS):
+                        seen.setdefault("결론 단추", {}).setdefault(x, f"{f.get('topic')} 흐름 끝")
+                    if page.evaluate("() => typeof PIXEL !== 'undefined' && !!PIXEL.on"):
+                        end_text = talk_text + "\n" + page.evaluate("() => [...document.querySelectorAll('[data-conclusion]')].map(e => e.innerText).join('\\n')")
+                        qline = next((ln for ln in end_text.split("\n") if re.search(QUOTE_RE, ln)), "")
+                        if qline:
+                            seen.setdefault("쌍따옴표", {}).setdefault(f"「{qline.strip()[:30]}…」 — 리딩·결론 글에 쌍따옴표를 쓰지 않는다(요청문). 인용은 '…' 홑따옴표로(COMPOSE.STORY·CONCLUDE·카드 문장)", f"{f.get('topic')} 흐름 끝")
                     probs = page.evaluate("""() => { const T = window.__fortuneTest; return {josa: T.josaAll(), dialog: T.dialog(), pixel: T.pixel()}; }""")
                     probs["conclusion"] = page.evaluate(CONC_JS)
                     probs["background"] = page.evaluate(BGDIM_JS)
@@ -1227,6 +1370,8 @@ def main():
                         end_clip = page.evaluate(CLIP_JS, [w, h])
                     if not end_contrast:
                         end_contrast = page.evaluate(CONTRAST_JS)
+                    if i == 0 and flows and page.evaluate("() => typeof PIXEL !== 'undefined' && !!PIXEL.on"):
+                        back_go = back_works(page)
                 except Exception as e:
                     if isinstance(e, RuntimeError):   # 규칙 위반(리딩 건너뛰기)은 단추를 못 찾은 것이 아니라 그 단계를 바꿀 수 없다
                         stuck.pop(f.get("topic"), None)
@@ -1280,6 +1425,13 @@ def main():
                           ("빈 자리", " — 카드 뽑기 자리판은 골격 pxSeats(판, 주제, picks) 로 그리고 고를 때마다 다시 부른다(빈 자리 = 점선 칸·번호표, 고른 자리 = 뒷면, 더미는 deck.update(picks)). buildBoard 에 가짜 카드를 넣고 opacity 로 흐리게 두지 않는다(승인본)"),
                           ("결론 패널", " — 결론은 골격 pxConclusion(r, {face}) 패널로 둔다(머리에 토끼 얼굴과 금색 「결론」, 첫 문장 분홍). .px-box 에 showConclusion 만 넣지 않는다(승인본)"),
                           ("몸통 잘림", " — 몸통(.px-body)에 넣은 판·더미·단추가 남은 높이를 넘는다. 골격 pxFit 이 넘치면 간격을 줄이고(.px-tight) 폰에서는 몸통을 굴린다(.px-scroll) — .px-body 의 overflow·gap·높이와 pxScreen 을 덮어쓰지 말고, 몸통에 넣은 칸(안내 판·빈 줄)을 줄인다")]
+                checks.append(("뒤로 단추", ""))
+                checks.append(("결론 단추", ""))
+                checks.append(("선택 전 뽑기", ""))
+                checks.append(("쌍따옴표", ""))
+                checks.append(("방향키", " — 방향키는 골격이 화면마다 건다(pxKeyRing — 화면 안 보이는 단추를 한 고리로, ↓→ 다음 · ↑← 앞). keydown 에서 화살표를 막는(preventDefault·stopPropagation) 코드와 단추를 div·span 으로 지은 것을 지운다. 단추는 <button class=\"px-btn\">, 커서 ▷·▶ 는 골격 .px-btn::before"))
+                if back_go is not None:
+                    rep.row(not back_go, f"뒤로 동작 {w}", back_go + " — 화면은 nav.go(화면 함수) 로 넘기고 「뒤로」는 골격 단추(nav.back — 쌓인 앞 화면, 없으면 pxScreen 의 home)를 그대로 둔다" if back_go else "결론 화면 「뒤로」를 누르면 앞 단계로 간다")
                 checks.insert(0, ("위 대화창", ""))
                 checks.insert(1, ("패널 틀", ""))
                 if not wide:
